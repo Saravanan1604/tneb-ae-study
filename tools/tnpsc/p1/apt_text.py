@@ -226,3 +226,7 @@ A.update(_m.A); SQ.update(_m.SQ); IMG |= _m.IMG; MIS.update(_m.MIS)
 # May 2018 (scanned) paper
 import apt_2018may as _m
 A.update(_m.A); SQ.update(_m.SQ); IMG |= _m.IMG; MIS.update(_m.MIS)
+
+# Feb 2018 (scanned) paper
+import apt_2018feb as _m
+A.update(_m.A); SQ.update(_m.SQ); IMG |= _m.IMG; MIS.update(_m.MIS)
