@@ -214,3 +214,7 @@ MIS = {**globals().get('MIS', {}), **_j.MIS}
 # July 2025: answer changed to the TNPSC tentative key
 import key_2025jul as _k
 A.update(_k.APT); MIS.update(_k.APT_MIS)
+
+# May 2023 (scanned) paper
+import apt_2023may as _m
+A.update(_m.A); SQ.update(_m.SQ); IMG |= _m.IMG; MIS.update(_m.MIS)

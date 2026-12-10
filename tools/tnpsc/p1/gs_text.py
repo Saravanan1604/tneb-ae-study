@@ -505,3 +505,7 @@ A.update(_j.A); MIS.update(_j.MIS); SQ = dict(_j.SQ)
 import key_2025jul as _k
 A.update(_k.GS); MIS.update(_k.GS_MIS)
 for _q in ('2025jul.139', '2025jul.142', '2025jul.162', '2025jul.170'): MIS.pop(_q, None)
+
+# May 2023 (scanned) paper
+import gs_2023may as _m
+A.update(_m.A); MIS.update(_m.MIS); SQ.update(_m.SQ)
