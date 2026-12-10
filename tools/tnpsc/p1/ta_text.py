@@ -436,3 +436,7 @@ A.update(_j.A); MIS.update(_j.MIS); SQ.update(_j.SQ)
 # May 2023 (scanned) paper
 import ta_2023may as _m
 A.update(_m.A); MIS.update(_m.MIS); SQ.update(_m.SQ)
+
+# Notfn 09/2024 (scanned) paper
+import ta_2024ni as _x
+A.update(_x.A); MIS.update(_x.MIS); SQ.update(_x.SQ)
