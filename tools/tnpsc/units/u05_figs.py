@@ -4,7 +4,8 @@ DROP: old study-site pictures that were wrong, unclear, or belong to another uni
 DROP = {'img/475-d1.webp', 'img/475-d2.webp', 'img/475-d3.webp', 'img/475-d5.webp', 'img/475-d6.webp', 'img/475-d7.webp',
         'img/497-d2.webp', 'img/497-d8.webp', 'img/497-d9.webp', 'img/497-d10.webp',
         'img/526-d3.webp', 'img/526-d4.webp', 'img/526-d7.webp', 'img/526-d8.webp', 'img/526-d10.webp',
-        'img/550-d1.webp', 'img/550-d2.webp', 'img/550-d5.webp'}
+        'img/550-d1.webp', 'img/550-d2.webp', 'img/550-d5.webp',
+        'img/526-d1.webp'}   # 526-d1: resultant arrow was not B_A+B_B+B_C and turned the wrong way
 MOVE = {'img/526-d9.webp': 'i2'}     # induction-motor power flow was filed under transformers
 
 def F(name, title, boxes, bottom, qq='', qa=''):
@@ -81,7 +82,12 @@ ADD = {
            ('Copper saved', 'Saving = K × copper of a two-winding unit (K = V<sub>2</sub>/V<sub>1</sub>, near 1 is best).', 'yellow'),
            ('Drawback', 'No electrical isolation between primary and secondary.', 'pink')],
           'Used for motor starting, variacs and interconnecting 220/110 kV systems.')],
- 'i1': [F('im-torque-slip', 'Induction machine: torque at every speed',
+ 'i1': [F('im-rmf', 'Rotating magnetic field: three pulsing fields make one turning field',
+          [('Space', 'Three windings A, B, C placed 120° apart round the stator.', 'blue'),
+           ('Time', 'Fed by currents 120° apart: i<sub>A</sub> = cos ωt, i<sub>B</sub> = cos(ωt − 120°), i<sub>C</sub> = cos(ωt − 240°).', 'yellow'),
+           ('Result', 'Sum is always 1.5 B<sub>m</sub> and turns with the supply at N<sub>s</sub> = 120f/P. Swap any two lines → it turns the other way.', 'green')],
+          'Constant size, constant speed N<sub>s</sub>: the rotor is dragged along by this field.', 'Resultant flux of a 3-phase winding = ? × B<sub>m</sub>', '1.5'),
+        F('im-torque-slip', 'Induction machine: torque at every speed',
           [('Motoring', '0 < s < 1. Stable on the right of T<sub>max</sub> (near N<sub>s</sub>).', 'blue'),
            ('Generating', 's < 0: driven above N<sub>s</sub>, torque reverses, power goes back.', 'green'),
            ('Plugging', 's > 1: rotor turns against the field – braking.', 'pink')],

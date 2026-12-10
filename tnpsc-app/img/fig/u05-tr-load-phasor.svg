@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-10T04:46:15.629517</dc:date>
+    <dc:date>2026-12-10T06:54:47.457686</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -520,8 +520,8 @@ z
 " style="fill: #6d3fc0; stroke: #6d3fc0; stroke-width: 2.4; stroke-linecap: round"/>
    </g>
    <g id="text_5">
-    <!-- $E_2 \approx V_1/K$ (no-load) -->
-    <g style="fill: #6d3fc0" transform="translate(93.114824 61.365849) scale(0.11 -0.11)">
+    <!-- $E_2 = KV_1$ (no-load $V_2$) -->
+    <g style="fill: #6d3fc0" transform="translate(87.394824 61.365849) scale(0.11 -0.11)">
      <defs>
       <path id="STIXGeneral-Italic-28" d="M 4058 4179 
 L 3859 3194 
@@ -561,64 +561,17 @@ L 877 4179
 L 4058 4179 
 z
 " transform="scale(0.015625)"/>
-      <path id="STIXGeneral-Regular-45b" d="M 3866 3040 
-L 4077 3040 
-Q 4045 2566 3769 2150 
-Q 3494 1734 3066 1734 
-Q 2803 1734 2460 1939 
-Q 2118 2144 1804 2349 
-Q 1491 2554 1306 2554 
-Q 992 2554 800 2304 
-Q 608 2054 518 1670 
-L 307 1670 
-Q 333 2189 617 2582 
-Q 902 2976 1350 2976 
-Q 1613 2976 1955 2771 
-Q 2298 2566 2611 2361 
-Q 2925 2157 3117 2157 
-Q 3680 2157 3866 3040 
+      <path id="STIXGeneral-Regular-20" d="M 4077 2048 
+L 307 2048 
+L 307 2470 
+L 4077 2470 
+L 4077 2048 
 z
-M 3866 1530 
-L 4077 1530 
-Q 4045 1056 3769 640 
-Q 3494 224 3066 224 
-Q 2803 224 2460 429 
-Q 2118 634 1804 838 
-Q 1491 1043 1306 1043 
-Q 992 1043 800 793 
-Q 608 544 518 160 
-L 307 160 
-Q 333 678 617 1072 
-Q 902 1466 1350 1466 
-Q 1613 1466 1955 1261 
-Q 2298 1056 2611 851 
-Q 2925 646 3117 646 
-Q 3680 646 3866 1530 
-z
-" transform="scale(0.015625)"/>
-      <path id="STIXGeneral-Regular-14" d="M 2522 0 
-L 755 0 
-L 755 96 
-Q 1107 115 1235 227 
-Q 1363 339 1363 608 
-L 1363 3482 
-Q 1363 3795 1171 3795 
-Q 1082 3795 883 3718 
-L 710 3654 
-L 710 3744 
-L 1856 4326 
-L 1914 4307 
-L 1914 486 
-Q 1914 275 2042 185 
-Q 2170 96 2522 96 
-L 2522 0 
-z
-" transform="scale(0.015625)"/>
-      <path id="STIXGeneral-Regular-12" d="M 1837 4326 
-L 378 -90 
-L -58 -90 
-L 1408 4326 
-L 1837 4326 
+M 4077 768 
+L 307 768 
+L 307 1190 
+L 4077 1190 
+L 4077 768 
 z
 " transform="scale(0.015625)"/>
       <path id="STIXGeneral-Italic-2e" d="M 4621 4179 
@@ -664,6 +617,24 @@ Q 3590 4032 3360 4058
 L 3206 4077 
 L 3206 4179 
 L 4621 4179 
+z
+" transform="scale(0.015625)"/>
+      <path id="STIXGeneral-Regular-14" d="M 2522 0 
+L 755 0 
+L 755 96 
+Q 1107 115 1235 227 
+Q 1363 339 1363 608 
+L 1363 3482 
+Q 1363 3795 1171 3795 
+Q 1082 3795 883 3718 
+L 710 3654 
+L 710 3744 
+L 1856 4326 
+L 1914 4307 
+L 1914 486 
+Q 1914 275 2042 185 
+Q 2170 96 2522 96 
+L 2522 0 
 z
 " transform="scale(0.015625)"/>
       <path id="DejaVuSans-51" d="M 3513 2113 
@@ -742,21 +713,23 @@ z
      </defs>
      <use xlink:href="#STIXGeneral-Italic-28" transform="translate(0 0.015625)"/>
      <use xlink:href="#STIXGeneral-Regular-15" transform="translate(61.099945 -14.984375) scale(0.7)"/>
-     <use xlink:href="#STIXGeneral-Regular-45b" transform="translate(120.599913 0.015625)"/>
-     <use xlink:href="#STIXGeneral-Italic-39" transform="translate(209.099852 0.015625)"/>
-     <use xlink:href="#STIXGeneral-Regular-14" transform="translate(270.199797 -14.984375) scale(0.7)"/>
-     <use xlink:href="#STIXGeneral-Regular-12" transform="translate(309.699765 0.015625)"/>
-     <use xlink:href="#STIXGeneral-Italic-2e" transform="translate(337.499738 0.015625)"/>
-     <use xlink:href="#DejaVuSans-3" transform="translate(404.199673 0.015625)"/>
-     <use xlink:href="#DejaVuSans-b" transform="translate(435.986783 0.015625)"/>
-     <use xlink:href="#DejaVuSans-51" transform="translate(475.000455 0.015625)"/>
-     <use xlink:href="#DejaVuSans-52" transform="translate(538.379361 0.015625)"/>
-     <use xlink:href="#DejaVuSans-10" transform="translate(601.561002 0.015625)"/>
-     <use xlink:href="#DejaVuSans-4f" transform="translate(637.644986 0.015625)"/>
-     <use xlink:href="#DejaVuSans-52" transform="translate(665.428189 0.015625)"/>
-     <use xlink:href="#DejaVuSans-44" transform="translate(726.60983 0.015625)"/>
-     <use xlink:href="#DejaVuSans-47" transform="translate(787.889127 0.015625)"/>
-     <use xlink:href="#DejaVuSans-c" transform="translate(851.365689 0.015625)"/>
+     <use xlink:href="#STIXGeneral-Regular-20" transform="translate(120.599913 0.015625)"/>
+     <use xlink:href="#STIXGeneral-Italic-2e" transform="translate(209.099852 0.015625)"/>
+     <use xlink:href="#STIXGeneral-Italic-39" transform="translate(275.799788 0.015625)"/>
+     <use xlink:href="#STIXGeneral-Regular-14" transform="translate(336.899733 -14.984375) scale(0.7)"/>
+     <use xlink:href="#DejaVuSans-3" transform="translate(376.399701 0.015625)"/>
+     <use xlink:href="#DejaVuSans-b" transform="translate(408.18681 0.015625)"/>
+     <use xlink:href="#DejaVuSans-51" transform="translate(447.200482 0.015625)"/>
+     <use xlink:href="#DejaVuSans-52" transform="translate(510.579388 0.015625)"/>
+     <use xlink:href="#DejaVuSans-10" transform="translate(573.761029 0.015625)"/>
+     <use xlink:href="#DejaVuSans-4f" transform="translate(609.845013 0.015625)"/>
+     <use xlink:href="#DejaVuSans-52" transform="translate(637.628217 0.015625)"/>
+     <use xlink:href="#DejaVuSans-44" transform="translate(698.809857 0.015625)"/>
+     <use xlink:href="#DejaVuSans-47" transform="translate(760.089154 0.015625)"/>
+     <use xlink:href="#DejaVuSans-3" transform="translate(823.565717 0.015625)"/>
+     <use xlink:href="#STIXGeneral-Italic-39" transform="translate(855.352826 0.015625)"/>
+     <use xlink:href="#STIXGeneral-Regular-15" transform="translate(916.452771 -14.984375) scale(0.7)"/>
+     <use xlink:href="#DejaVuSans-c" transform="translate(955.952739 0.015625)"/>
     </g>
    </g>
    <g id="text_6">

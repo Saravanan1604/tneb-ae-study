@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-10T04:46:15.586840</dc:date>
+    <dc:date>2026-12-10T06:55:27.567058</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -33,7 +33,7 @@ z
    <g id="line2d_1">
     <path d="M 199.503122 126.984 
 L 199.503122 105.483917 
-" clip-path="url(#p9f4b599b52)" style="fill: none; stroke-dasharray: 1.5,2.475; stroke-dashoffset: 0; stroke: #8a96ab; stroke-width: 1.5"/>
+" clip-path="url(#p2ec7eaa55f)" style="fill: none; stroke-dasharray: 1.5,2.475; stroke-dashoffset: 0; stroke: #8a96ab; stroke-width: 1.5"/>
    </g>
    <g id="line2d_2">
     <path d="M 143.264781 119.50571 
@@ -66,21 +66,21 @@ L 117.499415 96.362565
 L 116.094867 96.201253 
 L 114.684412 96.10433 
 L 113.271 96.072 
-" clip-path="url(#p9f4b599b52)" style="fill: none; stroke: #2e7d32; stroke-linecap: square"/>
+" clip-path="url(#p2ec7eaa55f)" style="fill: none; stroke: #2e7d32; stroke-linecap: square"/>
    </g>
    <g id="patch_2">
     <path d="M 113.271 126.984 
-Q 175.095 126.984 234.235718 126.984 
+Q 182.823 126.984 249.691718 126.984 
 " style="fill: none; stroke: #13265a; stroke-width: 2.4; stroke-linecap: round"/>
-    <path d="M 227.835718 123.784 
-L 234.235718 126.984 
-L 227.835718 130.184 
+    <path d="M 243.291718 123.784 
+L 249.691718 126.984 
+L 243.291718 130.184 
 z
 " style="fill: #13265a; stroke: #13265a; stroke-width: 2.4; stroke-linecap: round"/>
    </g>
    <g id="text_1">
     <!-- $\Phi_m$ (reference) -->
-    <g style="fill: #13265a" transform="translate(155.019 140.921794) scale(0.12 -0.12)">
+    <g style="fill: #13265a" transform="translate(165.855 139.3488) scale(0.12 -0.12)">
      <defs>
       <path id="STIXGeneral-Regular-265" d="M 2765 3712 
 L 2765 3584 
@@ -1335,7 +1335,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p9f4b599b52">
+  <clipPath id="p2ec7eaa55f">
    <rect x="66.903" y="7.2" width="197.064" height="255.024"/>
   </clipPath>
  </defs>

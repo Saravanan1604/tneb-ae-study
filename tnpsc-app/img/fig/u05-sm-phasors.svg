@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-10T04:46:16.189173</dc:date>
+    <dc:date>2026-12-10T06:54:48.634670</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -262,6 +262,89 @@ L 210.456898 155.881397
 z
 " style="fill: #e67e00; stroke: #e67e00; stroke-width: 2; stroke-linecap: round"/>
    </g>
+   <g id="text_3">
+    <!-- $IR_a$ -->
+    <g style="fill: #e67e00" transform="translate(221.99001 169.828179) scale(0.1 -0.1)">
+     <defs>
+      <path id="STIXGeneral-Italic-35" d="M 845 4179 
+L 2458 4179 
+Q 3078 4179 3420 3936 
+Q 3763 3693 3763 3277 
+Q 3763 2778 3341 2458 
+Q 3091 2266 2502 2131 
+L 3072 627 
+Q 3181 333 3299 217 
+Q 3418 102 3629 102 
+L 3629 0 
+L 2688 0 
+L 1901 2074 
+L 1478 2106 
+L 1126 806 
+Q 1043 512 1043 403 
+Q 1043 256 1126 192 
+Q 1210 128 1472 102 
+L 1472 0 
+L -83 0 
+L -83 102 
+Q 173 134 278 243 
+Q 384 352 461 646 
+L 1222 3405 
+Q 1299 3699 1299 3808 
+Q 1299 3923 1210 3987 
+Q 1133 4038 845 4077 
+L 845 4179 
+z
+M 1958 3795 
+L 1555 2342 
+Q 1754 2310 1882 2310 
+Q 2451 2310 2771 2566 
+Q 3091 2822 3091 3270 
+Q 3091 3603 2892 3795 
+Q 2694 3987 2323 3987 
+Q 2010 3987 1958 3795 
+z
+" transform="scale(0.015625)"/>
+      <path id="STIXGeneral-Italic-44" d="M 2963 710 
+L 3046 640 
+Q 2688 205 2518 70 
+Q 2349 -64 2157 -64 
+Q 1901 -64 1901 198 
+Q 1901 358 2048 934 
+Q 1690 397 1389 163 
+Q 1088 -70 749 -70 
+Q 467 -70 288 125 
+Q 109 320 109 672 
+Q 109 1158 387 1664 
+Q 666 2170 1094 2496 
+Q 1523 2822 1939 2822 
+Q 2368 2822 2451 2451 
+L 2522 2758 
+L 2541 2778 
+L 2931 2822 
+L 2976 2803 
+Q 2970 2778 2938 2669 
+Q 2368 595 2368 346 
+Q 2368 262 2458 262 
+Q 2554 262 2790 525 
+L 2963 710 
+z
+M 2336 2310 
+Q 2336 2477 2240 2579 
+Q 2144 2682 1978 2682 
+Q 1542 2682 1139 2093 
+Q 928 1779 787 1395 
+Q 646 1011 646 717 
+Q 646 243 1030 243 
+Q 1408 243 1843 870 
+Q 2336 1581 2336 2310 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#STIXGeneral-Italic-2c" transform="translate(0 0.703125)"/>
+     <use xlink:href="#STIXGeneral-Italic-35" transform="translate(33.299973 0.703125)"/>
+     <use xlink:href="#STIXGeneral-Italic-44" transform="translate(94.399918 -14.296875) scale(0.7)"/>
+    </g>
+   </g>
    <g id="patch_5">
     <path d="M 219.535952 157.42815 
 Q 239.140698 123.471734 257.403803 91.839108 
@@ -272,7 +355,7 @@ L 256.975084 98.981671
 z
 " style="fill: #2e7d32; stroke: #2e7d32; stroke-width: 2.4; stroke-linecap: round"/>
    </g>
-   <g id="text_3">
+   <g id="text_4">
     <!-- $jIX_s$ -->
     <g style="fill: #2e7d32" transform="translate(256.041545 126.329156) scale(0.11 -0.11)">
      <defs>
@@ -397,7 +480,7 @@ L 250.718178 94.835941
 z
 " style="fill: #6d3fc0; stroke: #6d3fc0; stroke-width: 2.4; stroke-linecap: round"/>
    </g>
-   <g id="text_4">
+   <g id="text_5">
     <!-- $E$ -->
     <g style="fill: #6d3fc0" transform="translate(122.3334 106.407566) scale(0.12 -0.12)">
      <defs>
@@ -443,7 +526,7 @@ z
      <use xlink:href="#STIXGeneral-Italic-28" transform="translate(0 0.703125)"/>
     </g>
    </g>
-   <g id="text_5">
+   <g id="text_6">
     <!-- $\delta$ -->
     <g style="fill: #6d3fc0" transform="translate(78.699661 141.052421) scale(0.13 -0.13)">
      <defs>
@@ -494,7 +577,7 @@ z
      <use xlink:href="#STIXGeneral-Italic-203" transform="translate(0 0.203125)"/>
     </g>
    </g>
-   <g id="text_6">
+   <g id="text_7">
     <!-- Generator, lagging pf -->
     <g style="fill: #13265a" transform="translate(84.291641 19.441728) scale(0.11 -0.11)">
      <defs>
@@ -717,79 +800,6 @@ L 4070 1830
 L 4070 1408 
 z
 " transform="scale(0.015625)"/>
-      <path id="STIXGeneral-Italic-35" d="M 845 4179 
-L 2458 4179 
-Q 3078 4179 3420 3936 
-Q 3763 3693 3763 3277 
-Q 3763 2778 3341 2458 
-Q 3091 2266 2502 2131 
-L 3072 627 
-Q 3181 333 3299 217 
-Q 3418 102 3629 102 
-L 3629 0 
-L 2688 0 
-L 1901 2074 
-L 1478 2106 
-L 1126 806 
-Q 1043 512 1043 403 
-Q 1043 256 1126 192 
-Q 1210 128 1472 102 
-L 1472 0 
-L -83 0 
-L -83 102 
-Q 173 134 278 243 
-Q 384 352 461 646 
-L 1222 3405 
-Q 1299 3699 1299 3808 
-Q 1299 3923 1210 3987 
-Q 1133 4038 845 4077 
-L 845 4179 
-z
-M 1958 3795 
-L 1555 2342 
-Q 1754 2310 1882 2310 
-Q 2451 2310 2771 2566 
-Q 3091 2822 3091 3270 
-Q 3091 3603 2892 3795 
-Q 2694 3987 2323 3987 
-Q 2010 3987 1958 3795 
-z
-" transform="scale(0.015625)"/>
-      <path id="STIXGeneral-Italic-44" d="M 2963 710 
-L 3046 640 
-Q 2688 205 2518 70 
-Q 2349 -64 2157 -64 
-Q 1901 -64 1901 198 
-Q 1901 358 2048 934 
-Q 1690 397 1389 163 
-Q 1088 -70 749 -70 
-Q 467 -70 288 125 
-Q 109 320 109 672 
-Q 109 1158 387 1664 
-Q 666 2170 1094 2496 
-Q 1523 2822 1939 2822 
-Q 2368 2822 2451 2451 
-L 2522 2758 
-L 2541 2778 
-L 2931 2822 
-L 2976 2803 
-Q 2970 2778 2938 2669 
-Q 2368 595 2368 346 
-Q 2368 262 2458 262 
-Q 2554 262 2790 525 
-L 2963 710 
-z
-M 2336 2310 
-Q 2336 2477 2240 2579 
-Q 2144 2682 1978 2682 
-Q 1542 2682 1139 2093 
-Q 928 1779 787 1395 
-Q 646 1011 646 717 
-Q 646 243 1030 243 
-Q 1408 243 1843 870 
-Q 2336 1581 2336 2310 
-z
-" transform="scale(0.015625)"/>
       <path id="STIXGeneral-Regular-21" d="M 3974 1594 
 L 358 -154 
 L 358 250 
@@ -833,7 +843,7 @@ L 467.916718 134.104082
 z
 " style="fill: #13265a; stroke: #13265a; stroke-width: 2.4; stroke-linecap: round"/>
    </g>
-   <g id="text_7">
+   <g id="text_8">
     <!-- $V$ -->
     <g style="fill: #13265a" transform="translate(386.88 121.06127) scale(0.12 -0.12)">
      <use xlink:href="#STIXGeneral-Italic-39" transform="translate(0 0.703125)"/>
@@ -849,7 +859,7 @@ L 358.753382 96.611871
 z
 " style="fill: #c62839; stroke: #c62839; stroke-width: 2.4; stroke-linecap: round"/>
    </g>
-   <g id="text_8">
+   <g id="text_9">
     <!-- $I$ -->
     <g style="fill: #c62839" transform="translate(321.439263 102.159543) scale(0.12 -0.12)">
      <use xlink:href="#STIXGeneral-Italic-2c" transform="translate(0 0.703125)"/>
@@ -865,7 +875,7 @@ L 484.831243 136.509226
 z
 " style="fill: #2e7d32; stroke: #2e7d32; stroke-width: 2.4; stroke-linecap: round"/>
    </g>
-   <g id="text_9">
+   <g id="text_10">
     <!-- $jIX_s$ -->
     <g style="fill: #2e7d32" transform="translate(517.989577 167.379504) scale(0.11 -0.11)">
      <use xlink:href="#STIXGeneral-Italic-4d" transform="translate(0 0.703125)"/>
@@ -884,13 +894,13 @@ L 514.457159 198.544074
 z
 " style="fill: #6d3fc0; stroke: #6d3fc0; stroke-width: 2.4; stroke-linecap: round"/>
    </g>
-   <g id="text_10">
+   <g id="text_11">
     <!-- $E$ -->
     <g style="fill: #6d3fc0" transform="translate(410.419577 182.759269) scale(0.12 -0.12)">
      <use xlink:href="#STIXGeneral-Italic-28" transform="translate(0 0.703125)"/>
     </g>
    </g>
-   <g id="text_11">
+   <g id="text_12">
     <!-- Motor, OVER-excited -->
     <g style="fill: #13265a" transform="translate(370.845312 16.659355) scale(0.11 -0.11)">
      <defs>
@@ -1212,7 +1222,7 @@ L 751.956718 134.104082
 z
 " style="fill: #13265a; stroke: #13265a; stroke-width: 2.4; stroke-linecap: round"/>
    </g>
-   <g id="text_12">
+   <g id="text_13">
     <!-- $V$ -->
     <g style="fill: #13265a" transform="translate(670.92 121.06127) scale(0.12 -0.12)">
      <use xlink:href="#STIXGeneral-Italic-39" transform="translate(0 0.703125)"/>
@@ -1228,7 +1238,7 @@ L 639.122493 170.438866
 z
 " style="fill: #c62839; stroke: #c62839; stroke-width: 2.4; stroke-linecap: round"/>
    </g>
-   <g id="text_13">
+   <g id="text_14">
     <!-- $I$ -->
     <g style="fill: #c62839" transform="translate(605.479263 165.882996) scale(0.12 -0.12)">
      <use xlink:href="#STIXGeneral-Italic-2c" transform="translate(0 0.703125)"/>
@@ -1244,7 +1254,7 @@ L 758.45133 140.180115
 z
 " style="fill: #2e7d32; stroke: #2e7d32; stroke-width: 2.4; stroke-linecap: round"/>
    </g>
-   <g id="text_14">
+   <g id="text_15">
     <!-- $jIX_s$ -->
     <g style="fill: #2e7d32" transform="translate(754.950423 167.379504) scale(0.11 -0.11)">
      <use xlink:href="#STIXGeneral-Italic-4d" transform="translate(0 0.703125)"/>
@@ -1263,13 +1273,13 @@ L 704.44197 196.678233
 z
 " style="fill: #6d3fc0; stroke: #6d3fc0; stroke-width: 2.4; stroke-linecap: round"/>
    </g>
-   <g id="text_15">
+   <g id="text_16">
     <!-- $E$ -->
     <g style="fill: #6d3fc0" transform="translate(647.380423 152.519269) scale(0.12 -0.12)">
      <use xlink:href="#STIXGeneral-Italic-28" transform="translate(0 0.703125)"/>
     </g>
    </g>
-   <g id="text_16">
+   <g id="text_17">
     <!-- Motor, UNDER-excited -->
     <g style="fill: #13265a" transform="translate(650.505937 16.659355) scale(0.11 -0.11)">
      <defs>
