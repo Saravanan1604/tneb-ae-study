@@ -40,6 +40,7 @@ def build(n):
         return not hit(MOVE_OUT)
     SB = {s: i[0] for i in M.ITEMS for s in i[3]}
     PIN = getattr(M, 'PIN', {})
+    PLACE = getattr(M, 'PLACE', [])                         # (regex, item) for reading notes the keywords misplace
     def item_of(t, sb, text, qid=''):
         if qid in PIN: return PIN[qid]
         if getattr(M, 'SB_FIRST', False) and sb in SB: return SB[sb]   # the study site's own sub-topic label wins
@@ -68,7 +69,7 @@ def build(n):
     # ---- reading material from the study-site chapters ----
     for t in TOPICS:
         d = J(f'data/t/{t}.json'); ch = d.get('ch') or {}; sh = d['sheets']
-        def place(text): return item_of(t, None, text)
+        def place(text): return next((k for r, k in PLACE if re.search(r, text, re.I)), None) or item_of(t, None, text)
         for g in ch.get('diagrams') or []:
             if not g.get('sp'): continue
             s, y, w, h = g['sp']
@@ -95,7 +96,7 @@ def build(n):
     # ---- past questions ----
     def opts_of(x):
         oh = x.get('oh') or []
-        return [[a, b] for a, b in oh if a != 'E' and 'Answer not known' not in plain(b)] if len(oh) >= 4 else None
+        return [[a, re.sub(r'\s*\(E\)\s*Answer not known.*$', '', b)] for a, b in oh if a != 'E' and plain(b).strip() != 'Answer not known'] if len(oh) >= 4 else None   # D often carries '(E) Answer not known'
     for x in J('data/u.json'):
         t = x['t']
         if t not in TOPICS or x['ex'] not in ('TNPSC', 'GATE', 'ESE', 'APGENCO'): continue
