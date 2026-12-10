@@ -513,3 +513,7 @@ A.update(_m.A); MIS.update(_m.MIS); SQ.update(_m.SQ)
 # Aug 2019 (scanned) paper
 import gs_2019aug as _m
 A.update(_m.A); MIS.update(_m.MIS); SQ.update(_m.SQ)
+
+# May 2018 (scanned) paper
+import gs_2018may as _m
+A.update(_m.A); MIS.update(_m.MIS); SQ.update(_m.SQ)
