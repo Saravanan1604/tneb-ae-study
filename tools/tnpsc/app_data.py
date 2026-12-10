@@ -40,6 +40,7 @@ def build(n):
         return not hit(MOVE_OUT)
     SB = {s: i[0] for i in M.ITEMS for s in i[3]}
     PIN = getattr(M, 'PIN', {})
+    KEY = getattr(TX, 'KEY', {})                            # corrected answer letter where the printed key is plainly a misprint
     PLACE = getattr(M, 'PLACE', [])                         # (regex, item) for reading notes the keywords misplace
     def item_of(t, sb, text, qid=''):
         if qid in PIN: return PIN[qid]
@@ -114,7 +115,8 @@ def build(n):
         mis = next((v for kk, v in x.get('sh', []) if kk == 'mis'), '')
         L = [l for l in x.get('L', []) if l != 'E']
         Q[x['id']] = dict(ex=x['ex'], src=x['src'], sb=x.get('sb') or '', img=crop(f, y, w, h, 'q' + x['id'].replace('.', '-')),
-                          o=opts_of(x), L=L, ok=L.index(x['ok'][0]) if x['ok'] and x['ok'][0] in L else -1, ans=plain(x.get('ans')),
+                          o=opts_of(x), L=L, ok=L.index(KEY.get(x['id']) or x['ok'][0]) if (KEY.get(x['id']) or (x['ok'] and x['ok'][0])) in L else -1,
+                          ans=(f"({KEY[x['id']]}) – the printed key says {plain(x.get('ans'))}, a misprint" if x['id'] in KEY else plain(x.get('ans'))),
                           num=isnum(x), sol=sol, why=why, mis=mis, exp=TX.E.get(x['id']) if x['ex'] == 'TNPSC' else None)
         items[k][{'TNPSC': 'tn', 'GATE': 'gate'}.get(x['ex'], 'ese')].append(x['id'])
         tag = {'TNPSC': 'TNPSC', 'GATE': 'GATE 1-mark', 'ESE': 'ESE', 'APGENCO': 'APGENCO'}[x['ex']]
