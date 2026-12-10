@@ -205,3 +205,8 @@ A.update({
 '2024ni.112': ('C', 'area', ['Side a: incircle r = a/2, circumcircle R = a/√2.', 'Areas ∝ r² : R² = a²/4 : a²/2 = 1 : 2.'],
     ['Reversed.', '4 : 1 compares radii wrongly.', '✓ 1 : 2.', '1 : 4 compares the wrong lengths.']),
 })
+
+# January 2024 (scanned) paper lives in its own file
+import apt_2024jan as _j
+A.update(_j.A); SQ.update(_j.SQ); IMG |= _j.IMG
+MIS = {**globals().get('MIS', {}), **_j.MIS}

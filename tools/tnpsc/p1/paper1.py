@@ -60,7 +60,7 @@ def build(kind):
         if qid in SQ:
             t = SQ[qid]; q = dict(en=t[0], ta='', o={k: dict(en=v, ta=v) for k, v in zip('ABCD', t[1:5])})
         else:
-            q = QS[qid]
+            q = QS.get(qid)   # None only for picture questions (IMG)
         e = dict(ex='TNPSC', src=f'{SRC[src]} · Q{num}', sb=items[tid]['title'], L=list('ABCD'), ok='ABCD'.index(ans), ans=f'({ans})',
                  num=kind == 'apt', sol=[f'{i}. {s}' for i, s in enumerate(steps, 1)] if len(steps) > 1 else steps, exp=exp)
         if qid in getattr(X, 'IMG', set()):

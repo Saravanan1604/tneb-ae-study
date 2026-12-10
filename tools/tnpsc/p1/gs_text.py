@@ -496,3 +496,7 @@ A = {
 '2024nov.175': ('B', 'hist', ['Strabo – Roman-era writer/traveller; Dubois – French missionary; Megasthenes – Greek; Fa-Hien – Chinese.'],
     ['Strabo is not French.', '✓ 2 4 1 3.', 'Dubois is not Chinese.', 'Wrong pairs.']),
 }
+
+# January 2024 (scanned) paper lives in its own file
+import gs_2024jan as _j
+A.update(_j.A); MIS.update(_j.MIS); SQ = dict(_j.SQ)
