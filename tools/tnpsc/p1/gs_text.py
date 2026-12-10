@@ -500,3 +500,8 @@ A = {
 # January 2024 (scanned) paper lives in its own file
 import gs_2024jan as _j
 A.update(_j.A); MIS.update(_j.MIS); SQ = dict(_j.SQ)
+
+# July 2025: answers changed to the TNPSC tentative key (checked against the owner's Drive notes)
+import key_2025jul as _k
+A.update(_k.GS); MIS.update(_k.GS_MIS)
+for _q in ('2025jul.139', '2025jul.142', '2025jul.162', '2025jul.170'): MIS.pop(_q, None)

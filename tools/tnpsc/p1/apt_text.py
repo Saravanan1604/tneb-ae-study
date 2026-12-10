@@ -210,3 +210,7 @@ A.update({
 import apt_2024jan as _j
 A.update(_j.A); SQ.update(_j.SQ); IMG |= _j.IMG
 MIS = {**globals().get('MIS', {}), **_j.MIS}
+
+# July 2025: answer changed to the TNPSC tentative key
+import key_2025jul as _k
+A.update(_k.APT); MIS.update(_k.APT_MIS)
