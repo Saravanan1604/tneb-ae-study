@@ -72,7 +72,7 @@ def build(kind):
                 en = q['en'].strip()
                 if en and q['ta'] and not en.startswith('(a)'): tq += f' — <b>{esc(en)}</b>'
             e['q'] = tq
-            e['o'] = [[k, esc(tfix(q['o'][k]['ta']) if kind == 'tamil' else q['o'][k]['en'] or q['o'][k]['ta'])] for k in 'ABCD' if k in q['o']]
+            e['o'] = [[k, esc(tfix(q['o'][k]['ta'] or q['o'][k]['en']) if kind == 'tamil' else q['o'][k]['en'] or q['o'][k]['ta'])] for k in 'ABCD' if k in q['o']]
         if getattr(X, 'MIS', {}).get(qid): e['mis'] = '<b>⚠ Note:</b> ' + X.MIS[qid]
         Q['p' + qid] = e; items[tid]['tn'].append('p' + qid)
     for it in items.values():   # newest paper first inside each topic
