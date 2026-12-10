@@ -794,7 +794,7 @@
   function sideHtml() {
     const g = {}; IX.T.forEach(t => (g[t.s] ||= []).push(t));
     const TP = topicProgress();
-    side.innerHTML = `<div class="sidetop"><b>AE Study</b><button class="sidex" id="sidex" aria-label="Close the menu">✕</button></div><div class="sideh"><a href="#home">🏠 All topics</a><a href="#progress">📊 My progress console</a><a href="#mock">⏱ Mock test</a><a href="#sims">⚡ Simulation Lab</a><a href="#ref">📚 Look-up shelf</a><a href="#cards">🖼 Visual cards</a><a href="#pe">⚡ Power electronics atlas</a><a href="#qbook">📘 Question Book (2,620)</a><a href="#read">📖 Theory to read</a><a href="#mem">🃏 Formula memory cards</a><a href="#base">🧮 Maths base for EEE</a><a href="#practice">📝 Practice papers & drills</a><a href="#starred">⭐ My starred</a><a href="#today">📅 Today's 20</a></div>` +
+    side.innerHTML = `<div class="sidetop"><b>AE Study</b><button class="sidex" id="sidex" aria-label="Close the menu">✕</button></div><div class="sideh"><a href="#home">🏠 All topics</a><a href="#tnpsc">🎯 TNPSC AE plan & books</a><a href="#progress">📊 My progress console</a><a href="#mock">⏱ Mock test</a><a href="#sims">⚡ Simulation Lab</a><a href="#ref">📚 Look-up shelf</a><a href="#cards">🖼 Visual cards</a><a href="#pe">⚡ Power electronics atlas</a><a href="#qbook">📘 Question Book (2,620)</a><a href="#read">📖 Theory to read</a><a href="#mem">🃏 Formula memory cards</a><a href="#base">🧮 Maths base for EEE</a><a href="#practice">📝 Practice papers & drills</a><a href="#starred">⭐ My starred</a><a href="#today">📅 Today's 20</a></div>` +
       IX.S.map(([k, n]) => { const ts = (g[k] || []).map(t => TP[t.id]), cov = Math.round(ts.reduce((a, x) => a + x.cov, 0) / Math.max(1, ts.length) * 100), ac = ts.filter(x => x.acc != null), acc = ac.length ? Math.round(ac.reduce((a, x) => a + x.acc * x.a, 0) / ac.reduce((a, x) => a + x.a, 0) * 100) : null;
         return `<details class="sg" data-s="${k}"><summary style="--c:${SC[k]}"><h4><i></i>${esc(n)}</h4><span class="sgp"><span class="bar" style="--col:${SC[k]}"><i style="width:${cov}%"></i></span><small>${cov} % covered${acc != null ? ` · ${acc} % right` : ''}</small></span></summary>` + (g[k] || []).map(t => `<a href="#t-${t.id}" data-tid="${t.id}"><em></em><span>${esc(short(t))}</span></a>`).join('') + '</details>'; }).join('');
     $('#sidex').onclick = () => drawer(false);
@@ -1224,6 +1224,7 @@
       if (a === 'progress') return await viewConsole(tok, keep);
       if (a === 'mock') return await viewMock(tok);
       if (a === 'more') return await viewMore(tok);
+      if (a === 'tnpsc') return await viewTnpsc(tok);
       if (a === 'sims') return await viewLab(tok);
       const smm = h.match(/^sims-([a-z]+)$/); if (smm) return smm[1] === 'topics' ? await viewSims(tok) : await viewLab(tok, catOf(smm[1]) ? smm[1] : undefined);
       if (a === 'cards') return await viewCards(tok);
@@ -1283,7 +1284,7 @@
     return `<section class="subj reco"><h2>🎯 Recommended for you <small>from your answers and your revision history</small></h2><div class="recs">
       ${rec.map((r, i) => `<div class="rc"><i>${i + 1}</i><span><b>${esc(short(r.t))}</b>${r.t.pr ? `<span class="prc ${r.t.pr}">${r.t.pr}</span>` : ''}<small>${esc(r.why)}</small></span><span class="acts"><a class="btn" href="#t-${r.t.id}">Study</a><a class="btn go" href="#t-${r.t.id}-prac">Practise</a></span></div>`).join('')}</div>
       <div class="acts">${stale.length ? `<span class="pg">Not revised for 10+ days: ${stale.map(t => `<a href="#t-${t.id}-prac">${esc(short(t))}</a>`).join(', ')}</span>` : ''}</div>
-      <div class="acts"><button class="btn go" data-h="today">📅 Today's 20</button>${wf ? `<a class="btn" href="#progress">✍ ${wf} formulas to revise</a>` : ''}<button class="btn" data-h="weakmock">⏱ Next mock: 25 questions on your weakest topics</button><a class="btn" href="#drill">🔢 Numericals drill</a></div></section>`;
+      <div class="acts"><a class="btn go" href="#tnpsc">🎯 TNPSC AE plan & books</a><button class="btn go" data-h="today">📅 Today's 20</button>${wf ? `<a class="btn" href="#progress">✍ ${wf} formulas to revise</a>` : ''}<button class="btn" data-h="weakmock">⏱ Next mock: 25 questions on your weakest topics</button><a class="btn" href="#drill">🔢 Numericals drill</a></div></section>`;
   }
   // the topics you opened last, with how much of each topic's questions you have tried
   function contHtml() {
@@ -2501,6 +2502,44 @@
         opts: x.L.map(l => ({ l, h: oh && oh[l] || '' })), r: x.L.indexOf(x.ok[0]), ex: x.sh ? solHtml(x) : spu(x.ss, 'Answer and working') }; });
     M = { qs, ans: qs.map(() => -1), flag: qs.map(() => false), vis: qs.map(() => false), tq: qs.map(() => 0), tab: '', i: 0, end: Date.now() + 120 * 60 * 1000, total: 7200, neg: true, t0: Date.now(), title: X.t };
     showMock(); startTick();
+  }
+  /* ---------- TNPSC AE (EEE, Code 400): the 10 syllabus units, plan, toppers' method and the PDF book (data/tnpsc.json from tools/tnpsc/build.py) ---------- */
+  let TNP = null;
+  const TNPDF = n => `tnpsc/TNPSC-AE-EEE-${n ? 'U' + String(n).padStart(2, '0') + '-' + ['', 'Circuits', 'Fields', 'Measurements', 'Control', 'Machines', 'Power-Systems', 'Analog-Digital', 'Power-Electronics', 'Processors-Communication', 'Renewable-Energy'][n] : '0-Start-here'}.pdf`;
+  function sayToggle(btn, text) {
+    const S = window.speechSynthesis; if (!S) { toast('Read-aloud is not available in this browser.'); return; }
+    if (S.speaking) { S.cancel(); $$('.say').forEach(b => b.textContent = '🔊 Read aloud'); if (btn.dataset.on) { delete btn.dataset.on; return; } }
+    $$('.say').forEach(b => delete b.dataset.on);
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'en-IN'; u.rate = 0.95;
+    u.onend = u.onerror = () => { btn.textContent = '🔊 Read aloud'; delete btn.dataset.on; };
+    btn.dataset.on = 1; btn.textContent = '⏹ Stop'; S.speak(u);
+  }
+  async function viewTnpsc(tok) {
+    setShell('home'); document.title = 'TNPSC AE · EEE Code 400 · TNEB AE Study Site';
+    TNP ||= await get('data/tnpsc.json'); if (tok !== RT) return;
+    const D = TNP, mx = Math.max(...D.units.flatMap(u => u.act.concat(u.q)));
+    const say = id => `<button class="btn say" data-say="${id}">🔊 Read aloud</button>`;
+    const unit = u => `<article class="tnu" id="tnu-${u.n}" style="--c:${u.col}"><header><span class="tnn">Unit ${u.n}</span><h3>${esc(u.name)}</h3></header>
+      <div class="tns"><span><b>${u.q}</b>official</span><span><b>${Math.min(...u.act)}–${Math.max(...u.act)}</b>asked in last 4 papers</span><span><b>${100 - u.num}%</b>theory</span><span><b>${u.tn}</b>TNPSC past Qs</span></div>
+      <div class="tnb">${u.act.map((v, i) => `<i title="${['Oct 2024', 'Aug 2025', 'Mar 2026', 'Aug 2026'][i]}: ${v}" style="height:${v / mx * 100}%"></i>`).join('')}<i class="of" title="Official: ${u.q}" style="height:${u.q / mx * 100}%"></i></div>
+      <details><summary>How to approach this unit</summary><div id="tnh-${u.n}"><ul>${u.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>${say('tnh-' + u.n)}
+        <p class="tnsy"><b>Syllabus:</b> ${esc(u.syl)}</p></details>
+      <div class="tnc">${u.topics.map(id => T(id) ? `<a href="#t-${id}">${esc(short(T(id)))}</a>` : '').join('')}</div>
+      <div class="acts"><a class="btn go" href="${TNPDF(u.n)}" target="_blank" rel="noopener">📕 Unit ${u.n} book (PDF)</a>${u.topics.filter(T).length ? `<a class="btn" href="#t-${u.topics.find(T)}-prac">📝 Practise</a>` : ''}</div></article>`;
+    main.innerHTML = `<div class="crumbs"><a href="#home">All topics</a> › TNPSC AE</div><div class="con tnp">
+      <section class="panel tnhero"><h2>🎯 TNPSC AE · Electrical & Electronics (Code 400) <small>top priority · apply by 6 Jan 2027</small></h2>
+        <p>The whole syllabus in 10 units, each with its textbook PDF: diagrams, key formulas, a formula page, solved examples, Tamil story pages and every TNPSC past question with its answer.</p>
+        <div class="acts"><a class="btn go" href="${TNPDF(0)}" target="_blank" rel="noopener">📗 Start here (PDF): exam, toppers' method, plan, Paper I</a><a class="btn" href="#qbook">📘 Question Book</a><a class="btn" href="#mock">⏱ Mock test</a></div></section>
+      <section class="panel"><h2>The exam in one page</h2><table class="tnt">${D.exam.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</table>
+        <h3>Is it mostly theory?</h3><p id="tnth">${esc(D.theory)}</p>${say('tnth')}</section>
+      <section class="panel"><h2>The 10 units <small>bars: questions in Oct 24, Aug 25, Mar 26, Aug 26 and the official count (grey)</small></h2><div class="tnus">${D.units.map(unit).join('')}</div></section>
+      <section class="panel"><h2>How the toppers prepared <small>11 interviews · Saral Talks</small></h2><div class="tnth">${D.themes.map(([a, n]) => `<div><span>${esc(a)}</span><i style="--w:${n / 11 * 100}%"></i><b>${n}/11</b></div>`).join('')}</div>
+        <h3>Mistakes they warned about</h3><ul id="tnmi">${D.mistakes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${say('tnmi')}</section>
+      <section class="panel"><h2>Your plan</h2><div class="tn2"><div><h3>December – first pass <small>on your dashboard, tag tnpsc</small></h3><table class="tnt">${D.dec.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</table></div>
+        <div><h3>Then 12 weeks, ~20 h a week</h3><table class="tnt"><tr><th>Wk</th><th>Focus</th><th>Hours</th></tr>${D.weeks.map(([a, b, c]) => `<tr><td>${a}</td><td>${esc(b)}</td><td>${esc(c)}</td></tr>`).join('')}</table></div></div></section>
+      <section class="panel"><h2>Where to get help</h2><table class="tnt">${D.help.map(([a, b]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</table></section></div>`;
+    main.onclick = e => { const b = e.target.closest('[data-say]'); if (b) sayToggle(b, $('#' + b.dataset.say).textContent); };
+    toTop();
   }
   function viewMore() {
     setShell('home'); document.title = 'Other past questions · TNEB AE Study Site';
