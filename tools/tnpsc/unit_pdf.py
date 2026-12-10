@@ -73,14 +73,18 @@ def item_page(n, k, it, D, part_name):
     cnt = dict(tn=len(it['tn']), tneb=len(it['tneb']), gate=len(it['gate']), ese=len(it['ese']))
     pr = 'HIGH PRIORITY' if cnt['tn'] >= 7 else 'MEDIUM PRIORITY' if cnt['tn'] >= 3 else 'LOW – LEARN THE BASICS' if cnt['tn'] else 'NOT ASKED YET – BASICS'
     nf = len(r.get('f', [])); nd = len(r.get('fig', [])); ns = len(r.get('sums', []))
-    o = [f'<div class="top">{BULB}<div class="ttl">{esc(it["title"])}</div><div class="num">{tag}</div>'
-         f'<div class="chip">{esc(part_name)} · {nf} formulas · {nd} diagrams · {ns} solved sums</div></div>'
-         f'<div class="stats"><div><b style="color:#13265a">{cnt["tn"]}</b>TNPSC<br>questions</div>'
-         f'<div><b style="color:#2e7d32">{cnt["tneb"]}</b>TNEB / TANGEDCO<br>+ book MCQs</div>'
-         f'<div><b style="color:#1d5fc4">{cnt["gate"]}</b>GATE<br>1-mark</div>'
-         f'<div><b style="color:#6d3fc0">{cnt["ese"]}</b>ESE / APGENCO<br>theory</div>'
-         f'<div><span class="pr">{pr}</span><br>for TNPSC</div></div>'
-         f'<p class="syl"><b>Syllabus words:</b> {esc(it["syl"])}</p>']
+    P1 = D.get('paper1')
+    chip = (f'{esc(part_name)} · {nf} rule cards · {cnt["tn"]} past questions' if P1
+            else f'{esc(part_name)} · {nf} formulas · {nd} diagrams · {ns} solved sums')
+    stats = (f'<div class="stats"><div><b style="color:#13265a">{cnt["tn"]}</b>TNPSC Paper I<br>questions explained</div>'
+             f'<div><span class="pr">{pr}</span><br>for TNPSC</div></div>' if P1 else
+             f'<div class="stats"><div><b style="color:#13265a">{cnt["tn"]}</b>TNPSC<br>questions</div>'
+             f'<div><b style="color:#2e7d32">{cnt["tneb"]}</b>TNEB / TANGEDCO<br>+ book MCQs</div>'
+             f'<div><b style="color:#1d5fc4">{cnt["gate"]}</b>GATE<br>1-mark</div>'
+             f'<div><b style="color:#6d3fc0">{cnt["ese"]}</b>ESE / APGENCO<br>theory</div>'
+             f'<div><span class="pr">{pr}</span><br>for TNPSC</div></div>')
+    o = [f'<div class="top">{BULB}<div class="ttl">{esc(it["title"])}</div><div class="num">{tag}</div><div class="chip">{chip}</div></div>'
+         + stats + f'<p class="syl"><b>Syllabus words:</b> {esc(it["syl"])}</p>']
     s = 0
     def S(colour, title, body, note=''):
         nonlocal s; s += 1; o.append(sec(s, colour, title, body, note))
@@ -188,10 +192,26 @@ def front(D):
                   f'<p class="mu" style="margin:0 0 2mm;font-size:8.4pt">Official words (Notification 14/2026): {esc(D["syl"])}</p>'
                   f'<table class="chk"><tr><th>#</th><th>Topic and syllabus words</th><th>TNPSC</th><th>TNEB</th><th>GATE</th><th>ESE/AP</th></tr>{rows}</table>'))
 
+def front_p1(D):
+    parts = {p['k']: p['name'] for p in D['parts']}; rows = ''; cur = None
+    for k, it in enumerate(D['items'], 1):
+        if it['part'] != cur:
+            cur = it['part']; rows += f'<tr class="pt"><td colspan="3">{esc(parts[cur])}</td></tr>'
+        rows += f'<tr><td class="c">{D["n"]}.{k}</td><td><b>{esc(it["title"])}</b><br><span class="mu">{esc(it["syl"])}</span></td><td class="c">{len(it["tn"]) or "–"}</td></tr>'
+    how = ''.join(f'<li>{h}</li>' for h in D['how'])
+    papers = sorted({q['src'].split(' · Q')[0] for q in D['Q'].values()})
+    return (f'<div class="cover"><div class="vol">TNPSC AE · Paper I (common to all branches) · Review copy</div>'
+            f'<h1>{esc(D["name"])}</h1><p>Topic-wise study material built only from TNPSC Paper I past questions: a warm-up and the rules for each topic, then every past question with all 4 options explained.</p>'
+            f'<p><b>{len(D["Q"])}</b> TNPSC questions explained, from {len(papers)} papers: {esc("; ".join(papers))}.</p></div>'
+            + sec('i', 'yellow', 'How to approach this part', f'<ul>{how}</ul>')
+            + sec('ii', 'green', 'Syllabus checklist — every topic is a chapter in this book',
+                  f'<p class="mu" style="margin:0 0 2mm;font-size:8.4pt">Official words: {esc(D["syl"])}</p>'
+                  f'<table class="chk"><tr><th>#</th><th>Topic and syllabus words</th><th>TNPSC Qs</th></tr>{rows}</table>'))
+
 def build(n, out):
     D = json.load(open(f'{APP}/data/u{n:02d}.json'))
     parts = {p['k']: p['name'] for p in D['parts']}
-    body = [front(D)]; cur = None
+    body = [front_p1(D) if D.get('paper1') else front(D)]; cur = None
     for k, it in enumerate(D['items'], 1):
         if it['part'] != cur:
             cur = it['part']; its = [x for x in D['items'] if x['part'] == cur]
@@ -202,7 +222,8 @@ def build(n, out):
             body.append(item_page(n, k, it, D, parts[cur]))
     os.makedirs(out, exist_ok=True)
     f = os.path.join(out, f'U{n:02d}.html')
-    open(f, 'w').write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>TNPSC AE EEE · Unit {n} · {esc(D["name"])}</title>'
+    ttl = f'TNPSC AE · Paper I · {esc(D["name"])}' if D.get('paper1') else f'TNPSC AE EEE · Unit {n} · {esc(D["name"])}'
+    open(f, 'w').write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{ttl}</title>'
                        f'<style>{CSS}</style></head><body>{"".join(body)}</body></html>')
     print(f)
 

@@ -166,6 +166,12 @@ def index():
         d = json.load(open(f)) if os.path.exists(f) else None
         out.append(dict(n=u['n'], name=u['name'], col=u['col'], q=u['q'], act=u['act'], num=STAT[u['n']]['num'], ready=bool(d),
                         tn=sum(len(i['tn']) for i in d['items']) if d else STAT[u['n']]['tn'], nq=len(d['Q']) if d else 0))
+    for n in (11, 12, 13):   # Paper I parts (tools/tnpsc/p1/paper1.py)
+        f = f'{APP}/data/u{n}.json'
+        if os.path.exists(f):
+            d = json.load(open(f))
+            out.append(dict(n=n, name='Paper I · ' + d['name'], col=d['col'], q=d['q'], act=d['act'], num=0, ready=True,
+                            tn=sum(len(i['tn']) for i in d['items']), nq=len(d['Q'])))
     json.dump(dict(units=out), open(f'{APP}/data/units.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 
 if __name__ == '__main__':
