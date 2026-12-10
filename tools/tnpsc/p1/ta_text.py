@@ -428,3 +428,7 @@ A = {
 # November 2024 paper lives in its own file
 import ta_2024nov as _n
 A.update(_n.A); MIS.update(_n.MIS)
+
+# January 2024 (scanned) paper lives in its own file
+import ta_2024jan as _j
+A.update(_j.A); MIS.update(_j.MIS); SQ.update(_j.SQ)
