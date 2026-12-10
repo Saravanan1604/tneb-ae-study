@@ -14,7 +14,6 @@ from build import isnum, qtext   # same theory/numerical rule as the PDF book
 APP = os.path.join(ROOT, 'tnpsc-app')
 J = lambda p: json.load(open(os.path.join(ROOT, p)))
 plain = lambda s: html.unescape(re.sub('<[^>]+>', '', s or '')).strip()
-OTHER_UNIT = re.compile(r'\brelay|protection|circuit breaker|buchholz', re.I)   # protection belongs to Unit 6 (Power Systems)
 
 _img = {}
 def crop(src, y, w, h, name):
@@ -29,9 +28,21 @@ def crop(src, y, w, h, name):
 def build(n):
     U = next(u for u in UNITS if u['n'] == n)
     M = importlib.import_module(f'u{n:02d}'); TX = importlib.import_module(f'u{n:02d}_text')
-    KW = [(i[0], re.compile(i[4], re.I)) for i in M.ITEMS if i[4]]
+    RX = {i[0]: re.compile(i[4], re.I) for i in M.ITEMS if i[4]}
+    KW = [(k, RX[k]) for k in getattr(M, 'KW_ORDER', [i[0] for i in M.ITEMS]) if k in RX]
+    OTHER = getattr(M, 'OTHER', None)                      # questions that belong to another unit
+    SKIP_READ = getattr(M, 'SKIP_READ', None)              # reading notes outside the syllabus
+    MOVE_OUT, TAKE = getattr(M, 'MOVE_OUT', None), getattr(M, 'TAKE', None)   # whole sub-topics that live in another unit
+    TOPICS = list(getattr(M, 'TOPICS', U['topics'])) + [t for t in getattr(M, 'EXTRA_TOPICS', []) if t not in getattr(M, 'TOPICS', U['topics'])]
+    def wanted(t, label, qid=''):
+        hit = lambda R: bool(R) and qid not in R.get('keep', ()) and (qid in R['ids'] or bool(R['re'].search(label or '')))
+        if TAKE and t in getattr(M, 'EXTRA_TOPICS', []): return hit(TAKE)
+        return not hit(MOVE_OUT)
     SB = {s: i[0] for i in M.ITEMS for s in i[3]}
-    def item_of(t, sb, text):
+    PIN = getattr(M, 'PIN', {})
+    def item_of(t, sb, text, qid=''):
+        if qid in PIN: return PIN[qid]
+        if getattr(M, 'SB_FIRST', False) and sb in SB: return SB[sb]   # the study site's own sub-topic label wins
         for k, r in KW:
             if r.search(text or ''): return k
         return SB.get(sb) or M.DEFAULT[t]
@@ -55,24 +66,30 @@ def build(n):
             items[k]['read']['fig'].append(dict(img=[g['svg'], round(float(m.group(1))), round(float(m.group(2)))], title=g['title'], cap='',
                                                 boxes=g['boxes'], bottom=g['bottom'], qq=g['qq'], qa=g['qa']))
     # ---- reading material from the study-site chapters ----
-    for t in U['topics']:
+    for t in TOPICS:
         d = J(f'data/t/{t}.json'); ch = d.get('ch') or {}; sh = d['sheets']
         def place(text): return item_of(t, None, text)
         for g in ch.get('diagrams') or []:
             if not g.get('sp'): continue
             s, y, w, h = g['sp']
             path = f'img/{t}-{g["i"]}.webp'
-            if path in FG.get('DROP', ()): continue
+            if path in FG.get('DROP', ()) or not wanted(t, g.get('title', '')): continue
             items[FG.get('MOVE', {}).get(path) or place(g.get('title', '') + ' ' + g.get('cap', ''))]['read']['fig'].append(dict(img=crop(sh[s][0], y, w, h, f'{t}-{g["i"]}'), title=g.get('title', ''), cap=g.get('cap', ''), qq=g.get('qq', ''), qa=g.get('qa', '')))
         for f in ch.get('formulas') or []:
+            if not wanted(t, f['name']) or (SKIP_READ and SKIP_READ.search(f['name'])): continue
             k = SB.get(f['name']) or place(f['name'] + ' ' + ' '.join(f.get('f', [])))
             items[k]['read']['f'].append(dict(name=f['name'], f=f.get('f', []), notes=[z for z in f.get('notes', []) if not re.match(r'(GATE|TNPSC|ESE|APGENCO)[^:]*PYQ', plain(z))]))
         for tb in ch.get('tables') or []:
+            if not wanted(t, tb.get('title', '')): continue
             items[place(tb.get('title', ''))]['read']['tab'].append(tb)
-        for x in ch.get('terms') or []: items[place(x['term'] + ' ' + x['mean'])]['read']['terms'].append([x['term'], x['mean']])
-        for x in ch.get('why') or []: items[place(x['cause'] + ' ' + x['effect'])]['read']['why'].append([x['cause'], x['effect']])
-        for x in ch.get('mistakes') or []: items[place(x['m'] + ' ' + x['c'])]['read']['mis'].append([x['m'], x['c']])
+        for x in ch.get('terms') or []:
+            if wanted(t, x['term'] + ' ' + x['mean']): items[place(x['term'] + ' ' + x['mean'])]['read']['terms'].append([x['term'], x['mean']])
+        for x in ch.get('why') or []:
+            if wanted(t, x['cause'] + ' ' + x['effect']): items[place(x['cause'] + ' ' + x['effect'])]['read']['why'].append([x['cause'], x['effect']])
+        for x in ch.get('mistakes') or []:
+            if wanted(t, x['m'] + ' ' + x['c']): items[place(x['m'] + ' ' + x['c'])]['read']['mis'].append([x['m'], x['c']])
         for s in (ch.get('sums') or []) + (ch.get('ratio') or []):   # TNEB book solved sums
+            if not wanted(t, s['title']): continue
             items[place(s['title'])]['read']['sums'].append(dict(title=s['title'], steps=s.get('steps', []), trap=s.get('trap', '')))
 
     # ---- past questions ----
@@ -81,14 +98,15 @@ def build(n):
         return [[a, b] for a, b in oh if a != 'E' and 'Answer not known' not in plain(b)] if len(oh) >= 4 else None
     for x in J('data/u.json'):
         t = x['t']
-        if t not in U['topics'] or x['ex'] not in ('TNPSC', 'GATE', 'ESE', 'APGENCO'): continue
+        if t not in TOPICS or x['ex'] not in ('TNPSC', 'GATE', 'ESE', 'APGENCO'): continue
         text = qtext(x)
-        if OTHER_UNIT.search(text): continue
+        if OTHER and OTHER.search(text): continue
+        if not wanted(t, x.get('sb') or text, x['id']): continue
         if x['ex'] == 'GATE':
             if not (re.search(r'\b1 mark', x['src']) and x['ty'] == 'mcq'): continue          # 1-mark MCQs only
             if isnum(x) and sum(k == 'st' for k, _ in x.get('sh', [])) > 2: continue       # no long sums
         if x['ex'] in ('ESE', 'APGENCO') and (x['ty'] != 'mcq' or isnum(x)): continue     # theory MCQs only
-        k = item_of(t, x.get('sb'), text)
+        k = item_of(t, x.get('sb'), text, x['id'])
         f, W, H, y, w, h = x['qs']
         sol = [v for kk, v in x.get('sh', []) if kk in ('con', 'st')]
         why = next((v for kk, v in x.get('sh', []) if kk == 'why'), '')
@@ -102,7 +120,7 @@ def build(n):
         first = next((v for kk, v in x.get('sh', []) if kk == ('con' if x['ex'] == 'GATE' else 'st')), '')
         if first: concept(k, first, tag)
     for x in J('data/q.json'):     # TNEB: TANGEDCO 2018 paper + TNEB book chapter MCQs + question bank
-        if x['t'] not in U['topics'] or OTHER_UNIT.search(x['q']): continue
+        if x['t'] not in TOPICS or (OTHER and OTHER.search(x['q'])) or not wanted(x['t'], x['q'], x['id']): continue
         k = item_of(x['t'], None, x['q'])
         lab = [re.match(r'\((\w)\)', o).group(1).upper() if re.match(r'\((\w)\)', o) else str(i + 1) for i, o in enumerate(x['o'])]
         wrong = {re.match(r'\((\w)\)', w).group(1).upper(): re.sub(r'^\(\w\)\s*', '', w) for w in x.get('wrong', []) if re.match(r'\((\w)\)', w)}

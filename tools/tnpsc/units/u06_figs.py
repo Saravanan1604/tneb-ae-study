@@ -1,0 +1,58 @@
+"""Unit 6 pictures: new textbook diagrams (tools/tnpsc/figs_u06.py) as infographic cards, plus the study-site
+pictures, all checked on 10 Dec 2026. None of the old Unit 6 pictures was wrong, so nothing is dropped."""
+DROP = set()
+MOVE = {'img/723-d3.webp': 'r2'}     # distance-relay R–X diagram belongs with the relays
+
+def F(name, title, boxes, bottom, qq='', qa=''):
+    return dict(svg=f'img/fig/u06-{name}.svg', title=title, boxes=boxes, bottom=bottom, qq=qq, qa=qa)
+
+ADD = {
+ 'p2': [F('thermal-cycle', 'Thermal power station: where the heat goes',
+          [('Economiser', 'Flue gas preheats the boiler FEED WATER.', 'yellow'),
+           ('Air pre-heater', 'Flue gas then warms the combustion AIR.', 'teal'),
+           ('Super-heater', 'Raises steam above saturation before the turbine.', 'pink')],
+          'Rankine cycle: boiler → super-heater → turbine → condenser → feed pump → economiser → boiler.',
+          'Economiser heats ___ ?', 'feed water'),
+        F('hydro-turbines', 'Hydro station: choose the turbine by the head',
+          [('Pelton', 'Impulse turbine for high head (> 300 m); low specific speed.', 'pink'),
+           ('Francis', 'Reaction turbine for medium head (30–300 m); N<sub>s</sub> ≈ 50–300.', 'blue'),
+           ('Kaplan', 'Propeller with adjustable blades for low head (< 30 m) and large flow.', 'green')],
+          'Power P = 9.81 Q H η kW. Pumped storage = a hydro plant that pumps at night → peak-load plant.',
+          'Q = 1 m³/s, H = 1 m, η = 1: P = ?', '9.81 kW')],
+ 'p3': [F('load-curve', 'Load curve, load-duration curve and load factor (TNPSC data)',
+          [('Load curve', 'Load hour by hour; its peak is the maximum demand.', 'blue'),
+           ('Load-duration curve', 'Same loads sorted largest first; area = energy (kWh).', 'purple'),
+           ('Load factor', 'Average ÷ maximum demand. Base-load plants (nuclear) ≈ 80–90 %.', 'green')],
+          'LF = 132 000 kWh ÷ (10 000 kW × 24 h) = 55 % — the TNPSC answer.',
+          'Average load 6 MW, maximum 10 MW. Load factor?', '60 %')],
+ 'a2': [F('droop-sharing', 'Frequency control: governor droop decides load sharing',
+          [('Droop R', 'Frequency falls R % from no load to full load (here 4 %: 50 → 48 Hz).', 'blue'),
+           ('Same frequency', 'Machines in parallel must run at one frequency.', 'yellow'),
+           ('Sharing', 'Equal % droop → load shared in proportion to rating: 6 MW and 4 MW.', 'green')],
+          'Load-frequency control then resets the frequency to 50 Hz (secondary control).',
+          '15 MW + 5 MW machines, same droop, 8 MW load. Share?', '6 MW and 2 MW'),
+        F('series-comp', 'Series compensation raises the power limit',
+          [('Series capacitor', 'Cuts net reactance: X = X<sub>L</sub> − X<sub>C</sub>.', 'green'),
+           ('More power', 'P<sub>max</sub> = EV/(X<sub>L</sub> − X<sub>C</sub>) rises; smaller δ for the same load.', 'blue'),
+           ('Shunt devices', 'Shunt C raises voltage; shunt L absorbs Q at light load (Ferranti).', 'yellow')],
+          'Series = power transfer and stability. Shunt = voltage profile. STATCOM/SVC are shunt, SSSC is series.',
+          'Which FACTS device is shunt only?', 'STATCOM (or SVC)')],
+ 'a5': [F('travelling-waves', 'Travelling waves at the end of a line',
+          [('Open end', 'Γ = +1: voltage doubles, current becomes zero.', 'pink'),
+           ('Short end', 'Γ = −1: voltage becomes zero, current doubles.', 'blue'),
+           ('Matched end', 'Z<sub>2</sub> = Z<sub>c</sub>: no reflection (this is the surge-impedance load).', 'green')],
+          'Γ = (Z<sub>2</sub> − Z<sub>1</sub>)/(Z<sub>2</sub> + Z<sub>1</sub>); speed v = 1/√(LC) ≈ 3 × 10<sup>8</sup> m/s on overhead lines.',
+          'Incident 100 kV reaches an open end. Voltage there?', '200 kV')],
+ 'r1': [F('restriking', 'Restriking voltage after the arc goes out',
+          [('Current zero', 'The arc goes out at a natural current zero.', 'blue'),
+           ('Restriking voltage', 'L and C of the system ring: peak up to 2V<sub>m</sub> at f<sub>n</sub> = 1/(2π√LC).', 'pink'),
+           ('Resistance switching', 'R = ½√(L/C) across the contacts damps it: no overshoot, lower RRRV.', 'green')],
+          'If the gap recovers its strength faster than RRRV rises, the arc stays out.',
+          'L = 25 mH, C = 0.025 µF. R for no oscillation?', '500 Ω')],
+ 'e1': [F('deregulation', 'Regulated vs deregulated power system',
+          [('Unbundling', 'Generation, transmission and distribution become separate companies.', 'blue'),
+           ('Competition', 'GENCOs sell through contracts and the power exchange; open access on the grid.', 'yellow'),
+           ('Regulation', 'CERC/SERCs set rules and tariffs; meter service providers install and maintain meters.', 'green')],
+          'Electricity Act 2003 started unbundling (TNEB → TANGEDCO + TANTRANSCO).',
+          'Key feature of deregulation?', 'Separation of G, T and D')],
+}

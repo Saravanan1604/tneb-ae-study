@@ -1,5 +1,6 @@
 """Unit 5 – Electrical Machines: syllabus items (Notification 14/2026 wording, split into study items),
 how each study-site sub-topic maps to them, and the warm-up / ideas cards."""
+import re
 
 # id, title, part of the official syllabus it covers, sub-topics (sb) that belong here, keyword override (regex on question text)
 ITEMS = [
@@ -55,3 +56,6 @@ ITEMS = [
 DEFAULT = {"475": "d3", "497": "t1", "526": "i2", "550": "s4", "572": "i5"}
 ORDER = ["d", "t", "i", "s"]
 PART = {"d": "DC Machines", "t": "Transformers", "i": "Induction Machines", "s": "Synchronous Machines & Special Motors"}
+
+# protection belongs to Unit 6 (Power Systems)
+OTHER = re.compile(r"\brelay|protection|circuit breaker|buchholz", re.I)
