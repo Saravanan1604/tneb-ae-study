@@ -16,6 +16,16 @@ J = lambda p: json.load(open(os.path.join(ROOT, p)))
 plain = lambda s: html.unescape(re.sub('<[^>]+>', '', s or '')).strip()
 
 _img = {}
+
+def _clean(o):
+    """Drop the source book's '☰ Contents' link text and un-escape <sub>/<sup> left escaped in sum titles."""
+    if isinstance(o, dict): return {k: _clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)): return [_clean(v) for v in o]
+    if not isinstance(o, str): return o
+    o = re.sub(r'\s*☰ Contents', '', o)
+    return re.sub(r'&lt;(/?su[bp])&gt;', r'<\1>', o)
+
+
 def crop(src, y, w, h, name):
     out = f'{APP}/img/{name}.webp'
     if not os.path.exists(out):
@@ -141,6 +151,7 @@ def build(n):
     out = dict(n=n, name=U['name'], col=U['col'], q=U['q'], act=U['act'], syl=U['syl'], how=U['how'],
                parts=[dict(k=p, name=M.PART[p]) for p in M.ORDER], items=[items[i[0]] for i in M.ITEMS], Q=Q,
                gaps=__import__('content').GAPS.get(n, []))
+    out = _clean(out)
     json.dump(out, open(f'{APP}/data/u{n:02d}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     cnt = collections.Counter(q['ex'] for q in Q.values())
     print(f'unit {n}: {len(Q)} questions {dict(cnt)}; items without TNPSC questions:', [i['id'] for i in out['items'] if not i['tn']])
