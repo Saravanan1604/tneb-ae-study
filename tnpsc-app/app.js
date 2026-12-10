@@ -105,7 +105,7 @@
   const pctUnit = u => { const U = UD[u.n]; if (!U) return 0; const L = Object.keys(U.Q); return Math.round(L.filter(q => P.a[q]).length / L.length * 100); };
 
   async function vUnits() { setNav('units'); const I = await units(); for (const u of ready()) await unit(u.n);
-    main.innerHTML = `<h1>Syllabus</h1><p class="muted">The official TNPSC Code 400 syllabus in 10 units. Open a unit to study it item by item.</p><div class="units">${I.units.map(unitCard).join('')}</div>`; }
+    main.innerHTML = `<h1>Syllabus</h1><p class="muted">The official TNPSC Code 400 syllabus in 10 units, plus Paper I (Aptitude, General Studies, Tamil). Open a unit to study it item by item.</p><div class="units">${I.units.map(unitCard).join('')}</div>`; }
 
   async function vUnit(n) {
     setNav('units'); const U = await unit(n);
@@ -114,7 +114,7 @@
       return `<a class="item" href="#u${n}-${it.id}" style="--u:${U.col}"><span class="n">${it.id.toUpperCase()}</span><span class="t"><b>${esc(it.title)}</b><span class="tiny">${it.tn.length} TNPSC · ${it.tneb.length + it.gate.length + it.ese.length} practice${d ? ` · <span class="done">${d}% done</span>` : ''}</span></span><span>›</span></a>`; }).join('')}</div>`).join('');
     main.innerHTML = `${crumbs(['#units', 'Syllabus'], [0, 'Unit ' + n])}<div class="card" style="border-top:5px solid ${U.col}"><div class="tiny">Unit ${n}</div><h1>${esc(U.name)}</h1>
       <div class="row small"><span class="chip">${U.q} official questions</span><span class="chip">${Math.min(...U.act)}–${Math.max(...U.act)} asked in the last 4 papers</span></div>
-      <h3>How to approach this unit</h3><ul id="how">${U.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="row">${sayBtn('how')}<button class="btn sm" id="off">⬇ Save this unit for offline</button><a class="btn sm" href="../tnpsc/TNPSC-AE-EEE-U${String(n).padStart(2, '0')}-${['', 'Circuits', 'Fields', 'Measurements', 'Control', 'Machines', 'Power-Systems', 'Analog-Digital', 'Power-Electronics', 'Processors-Communication', 'Renewable-Energy'][n]}.pdf" target="_blank" rel="noopener">📕 Unit PDF</a><a class="btn sm" href="#mock-${n}">⏱ Mock on this unit</a></div>
+      <h3>How to approach this unit</h3><ul id="how">${U.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="row">${sayBtn('how')}<button class="btn sm" id="off">⬇ Save this unit for offline</button><a class="btn sm" href="../tnpsc/TNPSC-AE-${n > 10 ? 'Paper1' : 'EEE'}-U${String(n).padStart(2, '0')}-${['', 'Circuits', 'Fields', 'Measurements', 'Control', 'Machines', 'Power-Systems', 'Analog-Digital', 'Power-Electronics', 'Processors-Communication', 'Renewable-Energy', 'Aptitude', 'General-Studies', 'Tamil'][n]}.pdf" target="_blank" rel="noopener">📕 Unit PDF</a><a class="btn sm" href="#mock-${n}">⏱ Mock on this unit</a></div>
       <details><summary class="small"><b>Official syllabus text</b></summary><p class="small muted">${esc(U.syl)}</p></details></div>${parts}`;
     $('#off').onclick = () => saveOffline(U);
   }

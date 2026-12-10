@@ -43,7 +43,7 @@ def tfix(s):
     for a, b in FIX.items(): s = s.replace(a, b)
     return s
 
-FIX = {'ஙெ்கீø μ': 'செங்கீரை', 'ஙெ்கீரை': 'செங்கீரை'}
+FIX = {'ஙெ்கீ': 'செங்கீ', 'ø μ': 'ரை', 'ஒழுக்கம்றூ': 'ஒழுக்கம்'}
 
 def build(kind):
     n, tmod, xmod, col = UNIT[kind]
