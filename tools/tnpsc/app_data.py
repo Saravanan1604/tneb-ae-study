@@ -46,6 +46,14 @@ def build(n):
         if key in seen_c[k]: seen_c[k][key]['s'].add(tag); return
         c = dict(t=t, s={tag}); seen_c[k][key] = c; items[k]['concepts'].append(c)
 
+    # ---- redrawn textbook pictures (units/uNN_figs.py), shown first in each item ----
+    try: FG = vars(importlib.import_module(f'u{n:02d}_figs'))
+    except ModuleNotFoundError: FG = {}
+    for k, figs in FG.get('ADD', {}).items():
+        for g in figs:
+            m = re.search(r'width="([\d.]+)pt" height="([\d.]+)pt"', open(os.path.join(APP, g['svg'])).read(2000))
+            items[k]['read']['fig'].append(dict(img=[g['svg'], round(float(m.group(1))), round(float(m.group(2)))], title=g['title'], cap='',
+                                                boxes=g['boxes'], bottom=g['bottom'], qq=g['qq'], qa=g['qa']))
     # ---- reading material from the study-site chapters ----
     for t in U['topics']:
         d = J(f'data/t/{t}.json'); ch = d.get('ch') or {}; sh = d['sheets']
@@ -53,7 +61,9 @@ def build(n):
         for g in ch.get('diagrams') or []:
             if not g.get('sp'): continue
             s, y, w, h = g['sp']
-            items[place(g.get('title', '') + ' ' + g.get('cap', ''))]['read']['fig'].append(dict(img=crop(sh[s][0], y, w, h, f'{t}-{g["i"]}'), title=g.get('title', ''), cap=g.get('cap', ''), qq=g.get('qq', ''), qa=g.get('qa', '')))
+            path = f'img/{t}-{g["i"]}.webp'
+            if path in FG.get('DROP', ()): continue
+            items[FG.get('MOVE', {}).get(path) or place(g.get('title', '') + ' ' + g.get('cap', ''))]['read']['fig'].append(dict(img=crop(sh[s][0], y, w, h, f'{t}-{g["i"]}'), title=g.get('title', ''), cap=g.get('cap', ''), qq=g.get('qq', ''), qa=g.get('qa', '')))
         for f in ch.get('formulas') or []:
             k = SB.get(f['name']) or place(f['name'] + ' ' + ' '.join(f.get('f', [])))
             items[k]['read']['f'].append(dict(name=f['name'], f=f.get('f', []), notes=[z for z in f.get('notes', []) if not re.match(r'(GATE|TNPSC|ESE|APGENCO)[^:]*PYQ', plain(z))]))

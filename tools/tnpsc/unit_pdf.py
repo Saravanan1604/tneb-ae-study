@@ -19,8 +19,10 @@ img = lambda p: f'file://{APP}/{p}'
 ISF = lambda z: re.search(r'[=∝≈<>]|class=.fr', z)
 
 def sec(n, colour, title, body, note=''):
-    return (f'<div class="sec {colour}"><h3><span class="n">{n}</span>{title}{f"<em>{note}</em>" if note else ""}</h3>'
-            f'<div class="in">{body}</div></div>')
+    # pieces are joined with \x1f; the heading is kept on the same page as the first piece (no lonely headings)
+    parts = [x for x in body.split('\x1f') if x]
+    return (f'<div class="sec {colour}"><div class="keep"><h3><span class="n">{n}</span>{title}{f"<em>{note}</em>" if note else ""}</h3>'
+            f'<div class="in in1">{parts[0] if parts else ""}</div></div><div class="in in2">{"".join(parts[1:])}</div></div>')
 
 def where(z):
     z = SUBS(z)
@@ -55,16 +57,16 @@ def tn_question(i, q):
                     + (f'<span class="ot">{txt}</span> – ' if txt else '') + f'{e}</div></div>')
     sol = ''.join(f'<div>{SUBS(s)}</div>' for s in q.get('sol') or [] if q.get('num'))
     mis = f'<div>{SUBS(q["mis"])}</div>' if q.get('mis') else ''
-    return (f'<div class="q">{qhead(i, q)}{qbody(q)}<div class="ansp">✔ Answer {esc(q["ans"] or "")}</div>'
+    return (f'<div class="q"><div class="keep">{qhead(i, q)}{qbody(q)}<div class="ansp">✔ Answer {esc(q["ans"] or "")}</div></div>'
             f'<div class="opx"><div class="lab">All 4 options explained</div>{"".join(rows)}</div>'
-            + (f'<div class="sol">{sol}{mis}</div>' if sol or mis else '') + '</div>')
+            + (f'<div class="sol">{sol}{mis}</div>' if sol or mis else '') + '</div>\x1f')
 
 def practice_q(i, q):
     sol = [SUBS(s) for s in q.get('sol') or []][:3]
     why = SUBS(q.get('why') or '')
     if q['ex'] == 'TNEB' and why and not why.startswith('<b>'): why = '<b>Why:</b> ' + why
     return (f'<div class="q">{qhead(i, q)}{qbody(q)}<div class="ansp">✔ Answer {esc(q["ans"] or "")}</div>'
-            f'<div class="sol">{"".join(f"<div>{s}</div>" for s in sol)}' + (f'<div>{why}</div>' if why else '') + '</div></div>')
+            f'<div class="sol">{"".join(f"<div>{s}</div>" for s in sol)}' + (f'<div>{why}</div>' if why else '') + '</div></div>\x1f')
 
 def item_page(n, k, it, D, part_name):
     Q = D['Q']; r = it['read']; w = it['warm']; tag = f'{n}.{k}'
@@ -95,8 +97,13 @@ def item_page(n, k, it, D, part_name):
         for g in r['fig']:
             p, ww, hh = g['img']
             qc = f'<div class="qc"><b>Quick check:</b> {g["qq"]} <span class="a">→ {g["qa"]}</span></div>' if g.get('qq') else ''
-            b += (f'<figure><div class="ct" style="--t:#6d3fc0">{esc(g["title"])}</div><img src="{img(p)}" style="aspect-ratio:{ww}/{hh}">'
-                  f'<figcaption>{g.get("cap","")}{qc}</figcaption></figure>')
+            if g.get('boxes'):     # redrawn textbook picture as an infographic card
+                bx = ''.join(f'<div class="ib {c}"><b>{h}</b>{t}</div>' for h, t, c in g['boxes'])
+                b += (f'<figure class="info"><div class="iban">{g["title"]}</div><img src="{img(p)}" style="aspect-ratio:{ww}/{hh};width:{min(100, ww / 4.6):.0f}%;max-height:95mm;object-fit:contain;margin:auto">'
+                      f'<div class="iboxes">{bx}</div><div class="ibot">{g["bottom"]}</div>{qc}</figure>\x1f')
+            else:
+                b += (f'<figure><div class="ct" style="--t:#6d3fc0">{esc(g["title"])}</div><img src="{img(p)}" style="aspect-ratio:{ww}/{hh}">'
+                      f'<figcaption>{g.get("cap","")}{qc}</figcaption></figure>\x1f')
         S('blue', 'See it — look at the picture first', b, 'படம் பார்')
     # 3 formulas
     if r.get('f'):
@@ -105,7 +112,7 @@ def item_page(n, k, it, D, part_name):
             lines = ''.join(f'<div class="fm{"" if ISF(z) else " p"}">{mathify(z)}</div>' for z in f.get('f', []))
             notes = ''.join(where(z) for z in f.get('notes', []))
             b += (f'<div class="fr2 c{j % 5}"><div class="fl"><div class="fn"><span>{j+1}.</span>{f["name"]}</div>{lines}</div>'
-                  + (f'<div class="fw">{notes}</div>' if notes else '<div></div>') + '</div>')
+                  + (f'<div class="fw">{notes}</div>' if notes else '<div></div>') + '</div>\x1f')
         S('green', 'Learn the formulas', b, 'சூத்திரங்கள்')
     # 4 key points from past papers
     if it.get('concepts'):
@@ -115,7 +122,7 @@ def item_page(n, k, it, D, part_name):
         S('teal', 'Key points — what past papers tested', b, 'TNPSC + TNEB + GATE 1-mark + ESE')
     # 5 extra notes
     if r.get('notes'):
-        S('blue', 'Read this — notes for the syllabus words', ''.join(f'<div class="note">{SUBS(z)}</div>' for z in r['notes']))
+        S('blue', 'Read this — notes for the syllabus words', ''.join(f'<div class="note">{SUBS(z)}</div>\x1f' for z in r['notes']))
     # 6 key words
     if r.get('terms'):
         S('purple', 'Key words — what the exam terms mean', '<div class="kw">' + ''.join(f'<div><b>{a}</b>{m}</div>' for a, m in r['terms']) + '</div>')
@@ -130,7 +137,7 @@ def item_page(n, k, it, D, part_name):
     # 8 compare
     if r.get('tab'):
         b = ''.join(f'<div class="keep"><div class="tt">{tb.get("title","")}</div><table class="ct2"><tr>' + ''.join(f'<th>{c}</th>' for c in tb.get('head', [])) + '</tr>'
-                    + ''.join('<tr>' + ''.join(f'<td>{c}</td>' for c in row) + '</tr>' for row in tb.get('rows', [])) + '</table></div>' for tb in r['tab'])
+                    + ''.join('<tr>' + ''.join(f'<td>{c}</td>' for c in row) + '</tr>' for row in tb.get('rows', [])) + '</table></div>\x1f' for tb in r['tab'])
         S('yellow', 'Compare & revise', b)
     # 9 solved sums
     if r.get('sums'):
@@ -139,7 +146,7 @@ def item_page(n, k, it, D, part_name):
             t = re.match(r'(Sum \d+\.|R\d+\.)\s*(.*)', x['title'])
             head = f'<span>{t.group(1)}</span> {t.group(2)}' if t else x['title']
             st = ''.join(f'<div class="stp{" ans" if a.lower().startswith("answer") else ""}"><span>{a}</span><div>{"<br>".join(mathify(z) for z in fix_split(bb))}</div></div>' for a, bb in x['steps'])
-            b += f'<div class="sum"><div class="st">{head}</div>{st}' + (f'<div class="trap">⚠ Trap: {x["trap"]}</div>' if x.get('trap') else '') + '</div>'
+            b += f'<div class="sum"><div class="st">{head}</div>{st}' + (f'<div class="trap">⚠ Trap: {x["trap"]}</div>' if x.get('trap') else '') + '</div>\x1f'
         S('pink', 'Solved sums — cover the steps and try first', b, 'from the TNEB book')
     # 10 TNPSC questions
     if it['tn']:

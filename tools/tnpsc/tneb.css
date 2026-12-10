@@ -33,9 +33,9 @@ img{max-width:100%;display:block}
 .syl{font-size:8.6pt;color:#5b6b85;margin:-2mm 0 3mm}.syl b{color:#a86a00}
 /* numbered panels */
 .sec{border:1.5px solid var(--bd);border-radius:4mm;background:var(--bg);margin:0 0 4mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.sec>h3{display:flex;align-items:center;gap:3mm;margin:0;background:var(--hd);border-bottom:1px solid var(--bd);border-radius:3.5mm 3.5mm 0 0;padding:2.2mm 4mm;font:700 12.5pt 'DejaVu Sans';color:#1b2a4a;break-after:avoid}
-.sec>h3 .n{flex:none;width:7.5mm;height:7.5mm;border-radius:50%;background:var(--k);color:#fff;font-size:10pt;display:flex;align-items:center;justify-content:center}
-.sec>h3 em{font-style:normal;font-weight:400;font-size:8.5pt;color:#5b6b85;margin-left:auto}
+.sec .keep>h3{display:flex;align-items:center;gap:3mm;margin:0;background:var(--hd);border-bottom:1px solid var(--bd);border-radius:3.5mm 3.5mm 0 0;padding:2.2mm 4mm;font:700 12.5pt 'DejaVu Sans';color:#1b2a4a;break-after:avoid}
+.sec .keep>h3 .n{flex:none;width:7.5mm;height:7.5mm;border-radius:50%;background:var(--k);color:#fff;font-size:10pt;display:flex;align-items:center;justify-content:center}
+.sec .keep>h3 em{font-style:normal;font-weight:400;font-size:8.5pt;color:#5b6b85;margin-left:auto}
 .in{padding:3mm 3.5mm}
 .card{background:#fff;border:1px solid #d3dbe7;border-radius:3mm;padding:2.5mm 3.5mm;margin:0 0 2.5mm;break-inside:avoid}
 .card:last-child{margin-bottom:0}
@@ -99,7 +99,8 @@ table.ct2{width:100%;border-collapse:separate;border-spacing:0;font-size:8.4pt;m
 .stp.ans{background:#e8f6ea;border-radius:1.5mm;padding:.6mm 1.5mm;margin-top:.8mm}.stp.ans>span{color:#2e7d32}
 .trap{color:#c62839;font-size:8.4pt;margin-top:.8mm}
 /* questions */
-.q{background:#fff;border:1px solid #d3dbe7;border-radius:3mm;padding:2.5mm 3.5mm;margin:0 0 3mm;break-inside:avoid}
+.q{background:#fff;border:1px solid #d3dbe7;border-radius:3mm;padding:2.5mm 3.5mm;margin:0 0 3mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ox,.sol>div{break-inside:avoid}
 .qh{display:flex;gap:2mm;align-items:center;flex-wrap:wrap;margin-bottom:1.5mm;font-size:7.8pt}
 .qn{font-weight:700;color:#fff;background:var(--k);border-radius:99px;padding:.3mm 2.4mm;font-size:8pt}
 .src{font-weight:700;border-radius:99px;padding:.3mm 2.2mm;color:#fff}
@@ -131,3 +132,14 @@ table.chk{width:100%;border-collapse:separate;border-spacing:0;font-size:8.4pt;b
 .part small{font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff0b8}.part h2{font:700 21pt 'DejaVu Sans';margin:1mm 0}
 .part p{margin:0;font-size:9.5pt;color:#dcebfb}
 .keep{break-inside:avoid}
+
+.in1{padding-bottom:0}.in1>:last-child{margin-bottom:2.5mm}.in2{padding-top:0}.in2:empty{padding:0 0 .5mm}
+/* infographic picture card (title banner + drawing + what-controls-what boxes + takeaway bar) */
+figure.info{padding:0;overflow:hidden;border:1.5px solid #9ec3ee}
+.iban{background:#13265a;color:#fff;font:700 11.5pt 'DejaVu Sans';text-align:center;padding:2mm 4mm;margin-bottom:3mm}
+figure.info img{padding:0 4mm}
+.iboxes{display:grid;grid-template-columns:repeat(3,1fr);gap:2.2mm;padding:3mm 3.5mm 0}
+.ib{border-radius:2.5mm;padding:1.8mm 2.5mm;font-size:8.3pt;line-height:1.4;border:1px solid var(--bd);background:var(--hd)}
+.ib b{display:block;color:var(--t);font-size:8.9pt;margin-bottom:.4mm}
+.ibot{margin:2.5mm 3.5mm 3mm;background:#6d3fc0;color:#fff;border-radius:2.5mm;padding:1.8mm 3mm;font-weight:700;font-size:9pt;text-align:center}
+figure.info .qc{margin:0 3.5mm 3mm}
