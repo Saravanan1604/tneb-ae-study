@@ -218,3 +218,7 @@ A.update(_k.APT); MIS.update(_k.APT_MIS)
 # May 2023 (scanned) paper
 import apt_2023may as _m
 A.update(_m.A); SQ.update(_m.SQ); IMG |= _m.IMG; MIS.update(_m.MIS)
+
+# Aug 2019 (scanned) paper
+import apt_2019aug as _m
+A.update(_m.A); SQ.update(_m.SQ); IMG |= _m.IMG; MIS.update(_m.MIS)
