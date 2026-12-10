@@ -525,3 +525,7 @@ A.update(_m.A); MIS.update(_m.MIS); SQ.update(_m.SQ)
 # Oct 2017 (scanned) paper
 import gs_2017oct as _m
 A.update(_m.A); MIS.update(_m.MIS); SQ.update(_m.SQ)
+
+# Notfn 09/2024 (scanned) paper, Q113-200
+import gs_2024ni as _m
+A.update(_m.A); MIS.update(_m.MIS); SQ.update(_m.SQ)
