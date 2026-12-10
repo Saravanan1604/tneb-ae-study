@@ -238,3 +238,4 @@ A.update(_m.A); SQ.update(_m.SQ); IMG |= _m.IMG; MIS.update(_m.MIS)
 # Notfn 09/2024 (scanned) paper, Q149-161
 import apt_2024ni as _m
 A.update(_m.A); SQ.update(_m.SQ); IMG |= _m.IMG; MIS.update(_m.MIS)
+MIS['2024ni.104'] = 'TNPSC final key accepts B or C (B/C).'

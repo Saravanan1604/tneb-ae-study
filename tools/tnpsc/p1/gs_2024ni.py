@@ -118,7 +118,7 @@ _A = {
 148: ('B', 'chem', ['BHT (2,6-di-tert-butyl-4-methylphenol) stops oxidation and gum in petrol.'], ['Anti-knock.', '✓ BHT – antioxidant.', 'Cetane improver (diesel).', 'Not this use.']),
 162: ('B', 'tn', ["Neyveli lignite – TN is India's top lignite producer."], ['Karnataka.', '✓ Lignite.', 'Cauvery basin, small.', 'Odisha/MP.']),
 163: ('D', 'econ', ['Second Plan (1956–61), Mahalanobis model – heavy industry.'], ['First Plan.', 'No.', 'No.', '✓ Rapid industrialisation.']),
-164: ('A', 'polity', ['TNPSC key: III only.', 'Panchayat = council of five; Raj = rule. So I is not a literal meaning of “Panchayat Raj”.'], ['✓ Key.', 'Key leaves out II.', 'I not exact.', 'I not exact.']),
+164: ('B', 'polity', ['TNPSC final key: III, II only.', 'Panchayat = council of five; Raj = rule. So I is not a literal meaning of “Panchayat Raj”. II and III are correct.'], ['Leaves out II.', '✓ Final key.', 'I not exact.', 'I not exact.']),
 165: ('A', 'tnadm', ['A steady income comes first; education, housing and other needs follow from it.'], ['✓ First need.', 'Important, but after livelihood.', 'Later.', 'Not the first step.']),
 166: ('B', 'tnadm', ['CSWB (set up 1953) was registered in 1969 as a charitable company under Sec. 25 of the Companies Act, 1956.'], ['No.', '✓ Companies Act.', 'No.', 'No such act.']),
 167: ('C', 'tn', ['Neill statue 1927; Purna Swaraj Day 26 Jan 1930; Duke of Connaught boycott 1921; Justice Party lost 1926.'], ['Wrong.', 'c, d swapped.', '✓ Correct.', 'Wrong.']),
@@ -129,7 +129,7 @@ _A = {
 172: ('C', 'tn', ['Bharatha Sakthi Mahakaviyam – Kavi Yogi Suddhananda Bharathiyar.'], ['No.', 'No.', '✓ Suddhananda.', 'No.']),
 173: ('C', 'tn', ['Thiruvempavai (20 songs) by Manikkavasagar is in Thiruvasagam (8th Thirumurai). Thiruppavai (Andal) is in Divya Prabandham.'], ['That has Thiruppavai.', 'Also Manikkavasagar, but not this.', '✓ Thiruvasagam.', '9th Thirumurai.']),
 174: ('D', 'tn', ['Toyyakam – a head ornament (Sangam). Kurinjipattu lists many flowers – not related to A.'], ['Key says R true.', 'No link.', 'A true.', '✓ Key.']),
-175: ('A', 'inm', ['Wishing well even to the one who hurts you = love for all.'], ['✓ Implied.', 'Not in passage.', 'Gandhi called it the weapon of the strong.', 'Opposite – soul force.']),
+175: ('B', 'inm', ['TNPSC final key: B – Satyagraha is the weapon for agitation.', 'The passage itself stresses wishing well to the one who hurts you (love for all), so A also looks right.'], ['Fits the passage, but not the final key.', '✓ Final key.', 'Gandhi called it the weapon of the strong.', 'Opposite – soul force.']),
 176: ('A', 'inm', ['Meston Award – 1920; Non-Cooperation – 1920. Ashe – 1911, Swadeshi Steam Navigation – 1906 are right.'], ['✓ Both wrong.', '(1) right.', '(1) right.', 'Both right.']),
 177: ('B', 'inm', ['Mooknayak (Leader of the Voiceless), 1920 – Ambedkar.'], ['Deenbandhu.', '✓ Ambedkar.', 'Vanguard.', 'New India, Commonweal.']),
 178: ('D', 'inm', ['Barrackpore, 29 March 1857 attack; hanged 8 April 1857.'], ['Meerut sepoys jailed.', 'No.', 'Meerut revolt.', '✓ 8 April.']),
@@ -160,7 +160,11 @@ _A = {
 SQ = {P + str(k): v for k, v in _Q.items()}
 A = {P + str(k): v for k, v in _A.items()}
 MIS = {
-P + '144': 'The Kyoto Protocol came into force on 16 February 2005. None of the options is right; the key gives February 2015.',
-P + '164': 'Key gives III only. Statement II also looks correct, so the key is doubtful.',
+P + '141': 'TNPSC final key accepts B or C (B/C).',
+P + '144': 'TNPSC final key: ALL options given marks (question void). The Kyoto Protocol came into force on 16 February 2005. None of the options is right; the key gives February 2015.',
+P + '164': 'Tentative key gave III only; TNPSC final key changed it to III, II only.',
+P + '174': 'TNPSC final key accepts A or D (A/D).',
+P + '175': 'Tentative key A; TNPSC final key changed it to B. A (law of love) also fits the passage.',
+P + '180': 'TNPSC final key: ALL options given marks (question void).',
 P + '199': 'Wood lighter than 0.79 g/cc (most dry wood) still floats in alcohol, only lower. Key says it sinks.',
 }
