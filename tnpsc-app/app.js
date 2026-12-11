@@ -1,6 +1,6 @@
 /* TNPSC AE · EEE (Code 400) – a separate study app. Vanilla JS, no build step.
    Data: data/units.json (all 10 units) + data/uNN.json (one per unit, made by tools/tnpsc/app_data.py).
-   Views (hash): #home  #units  #u5  #u5-d3[-warm|-read|-tn|-tneb|-gate|-ese]  #tnq[-tneb]  #tnq-5[-gate]  #mock  #me */
+   Views (hash): #home  #units  #u5  #u5-d3[-warm|-read|-tn|-tneb|-gate|-ese]  #tnq[-tneb]  #tnq-5[-gate]  #mock  #me  #notes (discussion key points) */
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const main = $('#main');
@@ -150,6 +150,32 @@
   const setNav = v => $$('nav.bot a').forEach(a => a.dataset.nav === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const crumbs = (...c) => `<div class="tiny" style="margin:2px 0 6px">${c.map(([h, t]) => h ? `<a href="${h}">${esc(t)}</a>` : esc(t)).join(' › ')}</div>`;
 
+  /* ---------- discussion key points: one-page sheets made after a study discussion (tools/tnpsc/key_points.py) ---------- */
+  const NOTES = [
+    { id: '2026-12-11', date: '11 Dec 2026', title: 'Network theorems: key points', unit: 1, file: 'TNPSC-AE-Key-Points-2026-12-11-Network-Theorems',
+      say: ['Millman: 50 volt with 10 ohm and 25 volt with 5 ohm in parallel give 33.3 volt, not the simple average 37.5. The answer leans to the source with the smaller resistance.',
+        'Current divider: 12 volt, 2 ohm in series with 6 ohm parallel 3 ohm. Total 4 ohm, 3 ampere. The 6 ohm gets 1 ampere and the 3 ohm gets 2 ampere. Do not drop the series 2 ohm.',
+        'Maximum power transfer: load R equals Thevenin R. 10 volt with 2 ohm gives 12.5 watt. 25 watt is the trap. The load gets half the voltage, so efficiency is only 50 percent.',
+        'Ideal voltage source: internal R is zero, short it. Ideal current source: internal R is infinite, open it.',
+        'Thevenin: remove the load, find R th, then V th as the open-circuit voltage. 4 ampere with 6 ohm and 3 ohm in series: R th 9 ohm, V th 24 volt, P max 16 watt.',
+        'Load voltage: V L equals V th times R L over R th plus R L. A resistor across the terminals is part of the circuit, not the load.',
+        'When R L equals R th is not the answer: if R L is fixed, source R zero gives max power. A C: conjugate load. Pure resistive A C load: R L equals mod Z th. TNPSC asks D C level only.',
+        'Norton: current source I N in parallel with R N, which equals R th. 20 volt, 4 ohm series, 4 ohm across: R N 2 ohm, I N 5 ampere, check 10 volt.',
+        'TNPSC past questions: 09 2025 Q57, Q62, PG paper Q85, and definition questions. Practise in Unit 1, Thevenin and Norton.'] }
+  ];
+  function notesCard() {
+    const n = NOTES[0]; if (!n) return '';
+    return `<a class="unit" href="#notes" style="--c:#0f766e;display:block;margin:12px 0"><div class="k">${ic('notebook-pen')} Discussion key points · ${NOTES.length} sheet${NOTES.length > 1 ? 's' : ''}</div><h3>${esc(n.title)}</h3><div class="small muted">Latest: ${esc(n.date)} · Unit ${n.unit} · one page, PDF and picture</div></a>`;
+  }
+  function vNotes() {
+    setNav('home');
+    main.innerHTML = `${crumbs(['#home', 'Home'], [0, 'Discussion key points'])}<h1>Discussion key points</h1><p class="muted">One page for each study discussion: the sums we worked, the traps and short Tamil hints. Open the PDF to print or save it.</p>` +
+      NOTES.map(n => `<div class="card"><div class="tiny">${esc(n.date)} · Unit ${n.unit}</div><h2>${esc(n.title)}</h2>
+        <div class="row">${sayBtn('kp-' + n.id)}<a class="btn sm go" href="../tnpsc/${n.file}.pdf" target="_blank" rel="noopener">${ic('file-text')} Open PDF</a><a class="btn sm" href="#u${n.unit}">${ic('book-open')} Unit ${n.unit}</a></div>
+        <a href="img/notes/${n.file}.webp" target="_blank" rel="noopener"><img src="img/notes/${n.file}.webp" alt="${esc(n.title)}, one-page sheet" loading="lazy" style="width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line);margin-top:10px;background:#fff"></a>
+        <h3 style="margin-top:14px">Key points in short</h3><ol class="small" id="kp-${n.id}">${n.say.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>`).join('');
+  }
+
   async function vHome() {
     setNav('home'); const I = await units(), R = ready();
     const U = R.length ? await unit(R[0].n) : null;
@@ -160,7 +186,7 @@
     const tot = Object.keys(P.a).length, right = Object.values(P.a).filter(x => x[0]).length;
     main.innerHTML = `<div class="card hero"><h1>TNPSC AE · Electrical (Code 400)</h1><p>Every question is an MCQ with the same marks, and about 7 in 10 are theory. So: no theory point missed, short sums only, and lots of TNPSC-style practice.</p>
       <div class="tiles"><div><b>200</b>MCQs · Paper II</div><div><b>54 s</b>per question</div><div><b>~70%</b>theory</div><div><b>${tot}</b>answered${tot ? ` · ${Math.round(right / tot * 100)}% right` : ''}</div></div></div>
-      ${P.last ? `<a class="btn go" href="${P.last}">${ic('play')} Continue where you stopped</a>` : ''}${warm}
+      ${P.last ? `<a class="btn go" href="${P.last}">${ic('play')} Continue where you stopped</a>` : ''}${warm}${notesCard()}
       <h2>Syllabus units</h2><div class="units">${I.units.map(unitCard).join('')}</div>
       <div class="card"><h3>How to use this app</h3><ul class="small"><li><b>Warm-up</b> – 1 minute to get into a topic, with a memory hook and how TNPSC asks it.</li><li><b>Read</b> – the theory for each syllabus item: key points from TNPSC, TNEB and GATE 1-mark questions, diagrams, formulas, tables, traps and TNEB solved sums.</li><li><b>TNPSC</b> – real TNPSC questions topic-wise, with every option explained.</li><li><b>TNEB · GATE 1-mark · ESE</b> – separate tabs of extra MCQs on the same item; the <b>Questions</b> menu has them unit-wise too. Use <b>Theory only</b> / <b>Numerical only</b> to filter.</li><li><b>Mock</b> – a timed CBT-style test, 54 s a question.</li><li>Works offline once a unit is saved; ${ic('moon')} for night reading; ${ic('volume-2')} to listen while travelling.</li></ul></div>`;
   }
@@ -348,6 +374,7 @@
       if ((m = h.match(/^u(\d+)-([a-z]\d)(?:-(warm|read|tn|prac))?$/))) return await vItem(+m[1], m[2], m[3]);
       if ((m = h.match(/^tnq(?:-(\d+))?(?:-(tn|tneb|gate|ese))?$/))) return await vTnq(m[1], m[2]);
       if ((m = h.match(/^mock(?:-(\d+))?$/))) return await vMock(m[1]);
+      if (h === 'notes') return vNotes();
       if (h === 'me') return await vMe();
       return await vHome();
     } catch (e) { main.innerHTML = `<div class="card">Could not load this page (${esc(e.message)}). Check your connection and try again.</div>`; }
