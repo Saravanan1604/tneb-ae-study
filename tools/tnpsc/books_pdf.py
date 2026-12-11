@@ -29,6 +29,7 @@ def bars(rows, title, w=170, note=''):
     g = ''
     for i, (lab, v, hi) in enumerate(rows):
         y = i * (bh + gap) + 1; bw = max(.6, cw * v / mx)
+        lab = lab if len(lab) <= 34 else lab[:33] + '…'
         g += (f'<text x="{lw-1.5}" y="{y+bh*.78}" text-anchor="end" font-size="2.9">{esc(lab)}</text>'
               f'<rect x="{lw}" y="{y}" width="{bw:.1f}" height="{bh}" rx="0.8" fill="{GREY if hi else BLUE}"/>'
               f'<text x="{lw+bw+1.2:.1f}" y="{y+bh*.78}" font-size="2.9" fill="#1b2a4a">{v}</text>')
@@ -79,9 +80,23 @@ def build(u, out):
         if it['id'] in skip: trows += f'<tr><td>{esc(it["title"])}</td><td class="r">{n}</td><td class="r" colspan="2">not checked</td><td></td></tr>'; continue
         f = sum(1 for q in it['tn'] if M.get(q)); b = collections.Counter(short_book(M[q]) for q in it['tn'] if M.get(q)).most_common(1)
         trows += f'<tr><td>{esc(it["title"])}</td><td class="r">{n}</td><td class="r">{f}</td><td class="r">{n-f}</td><td>{esc(b[0][0]) + f" ({b[0][1]})" if b else "–"}</td></tr>'
+    # syllabus coverage: topic -> past Qs -> % in books -> lesson to read -> priority
+    qn = sorted((len(it['tn']) for it in D['items']), reverse=True); cut3, cut2 = qn[len(qn)//3], qn[2*len(qn)//3]
+    crow = ''
+    for k, it in enumerate(D['items'], 1):
+        n = len(it['tn']); star = '⭐⭐⭐' if n >= cut3 else '⭐⭐' if n >= cut2 else '⭐'
+        if it['id'] in skip:
+            crow += f'<tr><td>{u}.{k}</td><td><b>{esc(it["title"])}</b><br><span class="mu">{esc(it["syl"])}</span></td><td class="r">{n}</td><td class="r">–</td><td>Not in school books — use our notes and past questions</td><td>{star}</td></tr>'; continue
+        hit = [M[q] for q in it['tn'] if M.get(q)]
+        les = collections.Counter((short_book(m), m.get('unit') or '') for m in hit).most_common(2)
+        read = '<br>'.join(f'{esc(b)}' + (f' · <i>{esc(l)}</i>' if l else '') + f' ({c} Qs)' for (b, l), c in les) or '–'
+        crow += f'<tr><td>{u}.{k}</td><td><b>{esc(it["title"])}</b><br><span class="mu">{esc(it["syl"])}</span></td><td class="r">{n}</td><td class="r">{100*len(hit)//max(1,n)}%</td><td>{read}</td><td>{star}</td></tr>'
+    cov = ('<p class="mu">One row per syllabus topic: how many past TNPSC questions it has, how many of them are in the school books, and the lesson to read first. '
+           '⭐⭐⭐ = most asked third of topics — study these first.</p>'
+           f'<table class="t"><tr><th>#</th><th>Syllabus topic</th><th class="r">Past Qs</th><th class="r">In books</th><th>Read first (book · lesson)</th><th>Priority</th></tr>{crow}</table>')
     a1 = (kpi + f'<p>Book that gives the most questions: <b>{esc(top[0])}</b> — {top[1]} questions.</p>'
           + bars([(k, v, False) for k, v in byb.most_common(25)], 'Questions per school book (top 25)')
-          + '\x1f' + bars([(k, bycls[k], False) for k in sorted(bycls)], 'Questions per class')
+          + '\x1f' + bars([(k, bycls[k], False) for k in sorted(bycls, key=lambda x: int(x.split()[-1]))], 'Questions per class')
           + bars([(k, v, False) for k, v in bysub.most_common()] + [('Not in any book', len(nf), True)], C['sub'])
           + '\x1f' + bars([(titles[t], sum(1 for x, q in found if x == t), False) for t in titles if t not in skip], f'Found questions per {C["name"]} topic')
           + f'<table class="t"><tr><th>{C["name"]} topic</th><th class="r">Qs</th><th class="r">In book</th><th class="r">Not in book</th><th>Top book</th></tr>{trows}</table>')
@@ -96,8 +111,8 @@ def build(u, out):
            f'<li>{esc(", ".join(titles[s] for s in skip))}: not school-book topics, so not checked.</li></ul>')
     body = [f'<div class="cover"><div class="vol">TNPSC AE · Paper I · Unit {u} · School-book map</div><h1>{C["h1"]}</h1>'
             f'<p>Every {C["name"]} past question, topic-wise: the question, the answer, all 4 options explained, and the school book it comes from — class, term, lesson and page — with the book\'s own lines.</p></div>',
-            sec('i', 'yellow', 'How this was checked', how), sec('ii', 'green', 'Analysis — where the questions come from', a1),
-            sec('iii', 'red', f'Questions not found in any school book ({len(nf)})', a2)]
+            sec('i', 'yellow', 'How this was checked', how), sec('ii', 'blue', 'Syllabus coverage — what to study first', cov), sec('iii', 'green', 'Analysis — where the questions come from', a1),
+            sec('iv', 'red', f'Questions not found in any school book ({len(nf)})', a2)]
     n = 0
     for k, it in enumerate(D['items'], 1):
         qs = ''
