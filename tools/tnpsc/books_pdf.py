@@ -5,7 +5,7 @@ Front: analysis pages with bar charts (which book / class / topic gives most que
 Then topic-wise: question, answer, all 4 options explained, and the school-book source with bullet points.
 Usage: python3 tools/tnpsc/books_pdf.py 12 OUT_DIR   (11, 12 or 13)
 then:  node tools/tnpsc/print_unit.js OUT_DIR/U12_BOOKS.html OUT.pdf "Paper I · GS from school books" """
-import json, os, sys, collections
+import json, os, sys, collections, re
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from unit_pdf import CSS, sec, tn_question, esc, APP
 
@@ -29,12 +29,13 @@ def bars(rows, title, w=170, note=''):
     g = ''
     for i, (lab, v, hi) in enumerate(rows):
         y = i * (bh + gap) + 1; bw = max(.6, cw * v / mx)
-        lab = lab if len(lab) <= 34 else lab[:33] + '…'
+        cut = 22 if re.search(r'[\u0B80-\u0BFF]', lab) else 34
+        lab = lab if len(lab) <= cut else lab[:cut - 1] + '…'
         g += (f'<text x="{lw-1.5}" y="{y+bh*.78}" text-anchor="end" font-size="2.9">{esc(lab)}</text>'
               f'<rect x="{lw}" y="{y}" width="{bw:.1f}" height="{bh}" rx="0.8" fill="{GREY if hi else BLUE}"/>'
               f'<text x="{lw+bw+1.2:.1f}" y="{y+bh*.78}" font-size="2.9" fill="#1b2a4a">{v}</text>')
     return (f'<div class="keep"><p style="margin:2mm 0 1mm;font-weight:700">{title}</p>'
-            f'<svg viewBox="0 0 {w} {h}" style="width:100%;font-family:'DejaVu Sans','Tamil',sans-serif" fill="#2b3a55">'
+            f'<svg viewBox="0 0 {w} {h}" style="width:100%;font-family:DejaVu Sans,Tamil,sans-serif" fill="#2b3a55">'
             f'<line x1="{lw}" y1="0" x2="{lw}" y2="{h}" stroke="#c9d2de" stroke-width=".3"/>{g}</svg>'
             + (f'<p class="mu" style="font-size:7.8pt;margin:0">{note}</p>' if note else '') + '</div>')
 
@@ -68,7 +69,8 @@ def build(u, out):
     nf = [(t, q) for t, q in chk if not M.get(q)]
     byb = collections.Counter(short_book(M[q]) for _, q in found)
     bycls = collections.Counter(f'Class {M[q]["cls"]}' for _, q in found)
-    if u == 13: bysub = collections.Counter((M[q].get('unit') or 'Lesson not read').split(' – ')[0] for _, q in found)
+    SEC = ('கற்கண்டு', 'கவிதைப்பேழை', 'உரைநடை உலகம்', 'விரிவானம்', 'திருக்குறள்')
+    if u == 13: bysub = collections.Counter(next((x for x in SEC if (M[q].get('unit') or '').startswith(x)), 'Other / lesson name not read') for _, q in found)
     elif u == 11: bysub = collections.Counter(f"Class {M[q]['cls']} " + ((M[q].get('unit') or '').split(' – ')[-1][:24] or M[q]['term']) for _, q in found)
     else: bysub = collections.Counter(M[q]['subj'] for _, q in found)
     top = byb.most_common(1)[0] if byb else ('–', 0)
