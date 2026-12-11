@@ -35,7 +35,9 @@
   /* ---------- data ---------- */
   let IDX = null; const UD = {};
   const units = async () => IDX ||= await get('data/units.json');
-  const unit = async n => UD[n] ||= await get(`data/u${String(n).padStart(2, '0')}.json`);
+  const unit = async n => UD[n] ||= await get(`data/u${String(n).padStart(2, '0')}.json`).then(async U => {
+    if (n > 10) U.B = await get(`data/u${n}_books.json`).catch(() => null);   // Paper I: school-book map
+    return U; });
   const ready = () => IDX.units.filter(u => u.ready);
   const itemOf = (U, id) => U.items.find(i => i.id === id);
   const qsOf = (U, it) => [...it.tn, ...it.tneb, ...it.gate, ...it.ese];
@@ -52,6 +54,17 @@
   }
   // I_a -> I<sub>a</sub> (subscripts typed with an underscore in the source notes)
   const sub = h => h.replace(/(^|[^A-Za-z0-9])([A-Za-zφωθδ])_\{?([A-Za-z0-9]{1,4})\}?/g, '$1$2<sub>$3</sub>');
+  // where a Paper I question is in the Samacheer school books (made by tools/tnpsc/books_pdf.py's data)
+  const bkName = m => `Class ${m.cls} ${m.subj}` + (m.term ? ` · ${m.term}` : '');
+  function bookHtml(U, id) {
+    const B = U && U.B; if (!B) return '';
+    const it = U.items.find(i => i.tn.includes(id)); if (it && B.skip.includes(it.id)) return '';
+    const m = B.map[id];
+    if (!m) return `<div class="bk no">📘 Not found in the Class 6–12 school books we checked</div>`;
+    return `<div class="bk"><b>📘 ${esc(bkName(m))} · ${m.page ? 'page ' + m.page : 'PDF page ' + m.pdf}</b> <span class="chip">${m.conf === 'H' ? 'Sure' : 'Likely'}</span>`
+      + (m.unit ? `<div>Lesson: <b>${esc(m.unit)}</b></div>` : '') + (m.lines.length ? `<ul>${m.lines.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
+      + (m.also || []).map(a => `<div class="tiny">Also: ${esc(bkName(a))}, ${a.page ? 'page ' + a.page : 'PDF page ' + a.pdf}</div>`).join('') + '</div>';
+  }
   function expHtml(q) {
     const L = q.L.length ? q.L : ['A', 'B', 'C', 'D'];
     let h = `<span class="ans">✔ Answer: ${esc(q.ans || L[q.ok])}</span>`;
@@ -68,7 +81,7 @@
   function reveal(card, pick) {
     const U = UD[card.dataset.u], q = U.Q[card.dataset.q], btns = [...card.querySelectorAll('.opt')];
     btns.forEach((b, i) => { b.classList.toggle('ok', i === q.ok); b.classList.toggle('bad', pick != null && i === pick && i !== q.ok); b.disabled = true; });
-    const e = card.querySelector('.exp'); e.innerHTML = expHtml(q); e.classList.remove('hide');
+    const e = card.querySelector('.exp'); e.innerHTML = expHtml(q) + bookHtml(U, card.dataset.q); e.classList.remove('hide');
     const rv = card.querySelector('.rv'); if (rv) rv.remove();
   }
   // shared click handling: answer a question, reveal, read aloud
@@ -115,8 +128,24 @@
     main.innerHTML = `${crumbs(['#units', 'Syllabus'], [0, 'Unit ' + n])}<div class="card" style="border-top:5px solid ${U.col}"><div class="tiny">Unit ${n}</div><h1>${esc(U.name)}</h1>
       <div class="row small"><span class="chip">${U.q} official questions</span><span class="chip">${Math.min(...U.act)}–${Math.max(...U.act)} asked in the last 4 papers</span></div>
       <h3>How to approach this unit</h3><ul id="how">${U.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="row">${sayBtn('how')}<button class="btn sm" id="off">⬇ Save this unit for offline</button><a class="btn sm" href="../tnpsc/TNPSC-AE-${n > 10 ? 'Paper1' : 'EEE'}-U${String(n).padStart(2, '0')}-${['', 'Circuits', 'Fields', 'Measurements', 'Control', 'Machines', 'Power-Systems', 'Analog-Digital', 'Power-Electronics', 'Processors-Communication', 'Renewable-Energy', 'Aptitude', 'General-Studies', 'Tamil'][n]}.pdf" target="_blank" rel="noopener">📕 Unit PDF</a><a class="btn sm" href="#mock-${n}">⏱ Mock on this unit</a></div>
-      <details><summary class="small"><b>Official syllabus text</b></summary><p class="small muted">${esc(U.syl)}</p></details></div>${parts}`;
+      <details><summary class="small"><b>Official syllabus text</b></summary><p class="small muted">${esc(U.syl)}</p></details></div>${coverage(U)}${parts}`;
     $('#off').onclick = () => saveOffline(U);
+  }
+  // Paper I: syllabus topic -> past Qs -> % in school books -> lesson to read first, and the school-book PDFs
+  function coverage(U) {
+    const B = U.B; if (!B) return '';
+    const tag = { 11: 'U11-Aptitude', 12: 'U12-GS', 13: 'U13-Tamil' }[U.n];
+    const rows = U.items.map(it => {
+      const n = it.tn.length;
+      if (B.skip.includes(it.id)) return `<tr><td>${esc(it.title)}</td><td>${n}</td><td>–</td><td class="tiny">Not in school books – use the past questions</td></tr>`;
+      const hit = it.tn.map(q => B.map[q]).filter(Boolean), c = {};
+      hit.forEach(m => { const k = bkName(m) + (m.unit ? ' · ' + m.unit : ''); c[k] = (c[k] || 0) + 1; });
+      const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
+      return `<tr><td>${esc(it.title)}</td><td>${n}</td><td>${n ? Math.round(hit.length / n * 100) : 0}%</td><td class="tiny">${top ? esc(top[0]) + ` (${top[1]})` : '–'}</td></tr>`; }).join('');
+    const pdf = k => `../tnpsc/school-books/TNPSC-AE-Paper1-${tag}-School-Books-part${k}.pdf`;
+    return `<div class="card"><h3>📘 Syllabus → past questions → school book</h3><p class="small muted">For each topic: how many TNPSC questions, how many are in the Samacheer school books, and the lesson to read first. Open any question and press "Show answer" to see its book, class, term, lesson and page.</p>
+      <div class="tw"><table class="cov"><tr><th>Topic</th><th>Qs</th><th>In books</th><th>Read first</th></tr>${rows}</table></div>
+      <div class="row"><a class="btn sm" href="${pdf(1)}" target="_blank" rel="noopener">📘 School-book PDF · part 1</a><a class="btn sm" href="${pdf(2)}" target="_blank" rel="noopener">📘 Part 2</a></div></div>`;
   }
   async function saveOffline(U) {
     const L = [...new Set([...Object.values(U.Q).map(q => q.img && q.img[0]), ...U.items.flatMap(i => (i.read.fig || []).map(f => f.img[0]))].filter(Boolean))];
