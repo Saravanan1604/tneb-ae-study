@@ -42,6 +42,16 @@
   const itemOf = (U, id) => U.items.find(i => i.id === id);
   const qsOf = (U, it) => [...it.tn, ...it.tneb, ...it.gate, ...it.ese];
   const done = (U, it) => { const L = qsOf(U, it); return L.length ? L.filter(q => P.a[q]).length / L.length : 0; };
+  // question id -> its syllabus item (for "where am I weak")
+  const itemOfQ = (U, id) => { if (!U.QI) { U.QI = {}; U.items.forEach(it => qsOf(U, it).forEach(q => U.QI[q] = it)); } return U.QI[id]; };
+  // rows of [unit, id, right?] -> topic list, weakest first, with links to read and practise
+  function weakHtml(rows, max) {
+    const g = {};
+    rows.forEach(([u, id, ok]) => { const U = UD[u], it = itemOfQ(U, id); if (!it) return; const k = u + '-' + it.id; (g[k] ||= [U, it, 0, 0])[3]++; if (ok) g[k][2]++; });
+    const L = Object.values(g).sort((a, b) => a[2] / a[3] - b[2] / b[3] || b[3] - a[3]).slice(0, max || 99);
+    return L.map(([U, it, r, a]) => { const p = Math.round(r / a * 100), c = p < 50 ? 'var(--bad)' : p < 70 ? 'var(--acc)' : 'var(--ok)';
+      return `<a class="item" href="#u${U.n}-${it.id}-read" style="--u:${U.col}"><span class="n">${it.id.toUpperCase()}</span><span class="t"><b>${esc(it.title)}</b><span class="tiny">Unit ${U.n} · ${esc(U.name)} · <b style="color:${c}">${r}/${a} right (${p}%)</b>${p < 50 ? ' · ⚠️ weak' : p < 70 ? ' · revise' : ''}</span><div class="bar"><i style="width:${p}%;background:${c}"></i></div></span>›</a>`; }).join('');
+  }
 
   /* ---------- a question ---------- */
   function qCard(U, id, o = {}) {
@@ -197,7 +207,7 @@
   }
 
   /* ---------- mock test (CBT style: one question at a time, palette, mark for review) ---------- */
-  let MK = null;
+  let MK = null, wantWeak = 0;
   async function vMock(n) {
     setNav('mock'); await units(); for (const u of ready()) await unit(u.n);
     if (MK && !MK.done) return mockQ();
@@ -208,6 +218,7 @@
       <h3>From</h3><div class="seg" id="ms"><label><input type="radio" name="ms" value="all" checked><span>All sources</span></label><label><input type="radio" name="ms" value="tn"><span>TNPSC only</span></label><label><input type="radio" name="ms" value="weak"><span>My wrong answers</span></label></div>
       <div class="row" style="margin-top:14px"><button class="btn go" id="start">▶ Start</button></div></div>
       ${P.mocks.length ? `<div class="card"><h3>Past mocks</h3>${P.mocks.slice(-8).reverse().map(m => `<div class="concept"><p>${new Date(m.d).toLocaleDateString('en-IN')} · Unit ${m.u} · ${m.n} Qs</p><b>${m.r}/${m.n}</b></div>`).join('')}</div>` : ''}`;
+    if (wantWeak) { wantWeak = 0; $$('#mu input').forEach(i => i.checked = true); $('#ms input[value=weak]').checked = true; }
     $('#start').onclick = () => {
       const us = $$('#mu input:checked').map(i => +i.value), cnt = +$('#mn input:checked').value, src = $('#ms input:checked').value;
       let pool = us.flatMap(u => Object.keys(UD[u].Q).map(id => [u, id]));
@@ -246,7 +257,7 @@
     P.mocks.push({ d: Date.now(), n: MK.q.length, r, u: MK.u }); save();
     main.innerHTML = `<div class="card" style="text-align:center"><div class="tiny">Your score</div><div class="score">${r} / ${MK.q.length}</div><div class="muted">${(r * 1.5).toFixed(1)} marks of ${MK.q.length * 1.5} · ${Math.round(r / MK.q.length * 100)}%</div>
       <div class="row" style="justify-content:center;margin-top:8px">${Object.entries(by).map(([s, [a, b]]) => `<span class="chip">${esc(s)} ${a}/${b}</span>`).join('')}</div>
-      <div class="row" style="justify-content:center;margin-top:12px"><a class="btn go" href="#mock" id="again">New mock</a></div></div><h2>Review</h2>` +
+      <div class="row" style="justify-content:center;margin-top:12px"><a class="btn go" href="#mock" id="again">New mock</a></div></div><div class="card"><h3>📊 Topic-wise result (weakest first)</h3><p class="tiny">Red = below 50% · Orange = below 70%. Tap a topic to read it again.</p>${weakHtml(MK.q.map(([u, id], k) => [u, id, MK.a[k] === UD[u].Q[id].ok]))}</div><h2>Review</h2>` +
       MK.q.map(([u, id], k) => `<div class="tiny">Q${k + 1} · ${MK.a[k] == null ? 'not answered' : MK.a[k] === UD[u].Q[id].ok ? '✔ right' : '✗ wrong'}</div>` + qCard(UD[u], id, { noReveal: true })).join('');
     $$('.q').forEach((c, k) => reveal(c, MK.a[k]));
     $('#again').onclick = () => { MK = null; };
@@ -257,11 +268,17 @@
     setNav('me'); await units(); for (const u of ready()) await unit(u.n);
     const rows = ready().map(u => { const U = UD[u.n]; return U.items.map(it => { const L = qsOf(U, it).filter(q => P.a[q]), r = L.filter(q => P.a[q][0]).length; return [U, it, L.length, r, qsOf(U, it).length]; }); }).flat();
     const tried = rows.filter(x => x[2]), weak = tried.filter(x => x[3] / x[2] < 0.7).sort((a, b) => a[3] / a[2] - b[3] / b[2]);
+    const all = ready().flatMap(u => Object.keys(UD[u.n].Q).filter(id => P.a[id]).map(id => [u.n, id, P.a[id][0]]));
+    const ut = ready().map(u => { const A = all.filter(x => x[0] === u.n), r = A.filter(x => x[2]).length; return [UD[u.n], A.length, r]; }).filter(x => x[1]);
+    const wrong = all.filter(x => !x[2]).length;
     main.innerHTML = `<h1>My progress</h1><p class="small muted">Saved on this phone only.</p>
-      ${weak.length ? `<div class="card"><h3>Revise these first</h3>${weak.slice(0, 6).map(([U, it, a, r]) => `<a class="item" href="#u${U.n}-${it.id}-read" style="--u:${U.col}"><span class="n">${it.id.toUpperCase()}</span><span class="t"><b>${esc(it.title)}</b><span class="tiny">${r}/${a} right</span></span>›</a>`).join('')}</div>` : ''}
+      ${ut.length ? `<div class="card"><h3>📊 Unit-wise result</h3>${ut.sort((a, b) => a[2] / a[1] - b[2] / b[1]).map(([U, a, r]) => { const p = Math.round(r / a * 100), c = p < 50 ? 'var(--bad)' : p < 70 ? 'var(--acc)' : 'var(--ok)'; return `<a class="item" href="#u${U.n}" style="--u:${U.col}"><span class="n">${U.n}</span><span class="t"><b>${esc(U.name)}</b><span class="tiny"><b style="color:${c}">${r}/${a} right (${p}%)</b>${p < 50 ? ' · ⚠️ weak' : ''}</span><div class="bar"><i style="width:${p}%;background:${c}"></i></div></span>›</a>`; }).join('')}</div>` : '<div class="card"><p>Answer some questions or take a mock – your weak topics will show here.</p></div>'}
+      ${weak.length ? `<div class="card"><h3>⚠️ Where I am weak – revise these first</h3><p class="tiny">Topics below 70% right, weakest first. Tap to read again.</p>${weakHtml(all.filter(([u, id]) => weak.some(([U, it]) => U.n === u && itemOfQ(U, id) === it)))}
+        ${wrong ? `<div class="row" style="margin-top:8px"><a class="btn go" href="#mock" id="redo">🔁 Mock on my ${wrong} wrong answers</a></div>` : ''}</div>` : ''}
       <div class="card"><h3>Every syllabus item</h3>${rows.map(([U, it, a, r, t]) => `<a class="item" href="#u${U.n}-${it.id}" style="--u:${U.col}"><span class="n">${it.id.toUpperCase()}</span><span class="t"><b>${esc(it.title)}</b><span class="tiny">${a}/${t} tried${a ? ` · ${Math.round(r / a * 100)}% right` : ''}</span><div class="bar"><i style="width:${t ? a / t * 100 : 0}%;background:${U.col}"></i></div></span></a>`).join('')}</div>
       <div class="card"><h3>Read-aloud speed</h3><input type="range" min="0.7" max="1.3" step="0.05" value="${localStorage.getItem('tn-rate') || 0.95}" id="rate" style="width:100%"></div>
       <div class="row"><button class="btn sm" id="reset">Reset my progress</button></div>`;
+    if ($('#redo')) $('#redo').onclick = () => { MK = null; wantWeak = 1; };
     $('#rate').onchange = e => localStorage.setItem('tn-rate', e.target.value);
     $('#reset').onclick = () => { if (confirm('Clear all your answers and mock history on this phone?')) { localStorage.removeItem('tn-p'); location.reload(); } };
   }
