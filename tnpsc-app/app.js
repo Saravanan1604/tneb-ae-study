@@ -119,12 +119,18 @@
     const e = card.querySelector('.exp'); e.innerHTML = expHtml(q) + bookHtml(U, card.dataset.q); e.classList.remove('hide');
     const rv = card.querySelector('.rv'); if (rv) rv.remove();
   }
+  // answers are saved on tap (P.a); show them again when a page is opened
+  const restore = () => $$('.q').forEach(c => { if (c.closest('.mockq')) return; const a = P.a[c.dataset.q]; if (a) reveal(c, a[1]); });
+  // top bar on question lists: score so far + clear to retest
+  const scoreBar = ids => { const A = ids.filter(q => P.a[q]), r = A.filter(q => P.a[q][0]).length;
+    return `<div class="card sbar" data-ids="${ids.join(',')}"><span><b>${A.length}/${ids.length}</b> answered${A.length ? ` · <b style="color:var(--ok)">${r} right</b> · <b style="color:var(--bad)">${A.length - r} wrong</b>` : ''}</span>${A.length ? `<button class="btn sm clr">${ic('repeat')} Clear &amp; retest</button>` : '<span class="tiny">Answers save automatically</span>'}</div>`; };
   // shared click handling: answer a question, reveal, read aloud
   main.addEventListener('click', e => {
     const sb = e.target.closest('[data-say]'); if (sb) { const el = $('#' + sb.dataset.say); if (el) say(sb, el.innerText); return; }
+    const cb = e.target.closest('.clr'); if (cb) { const ids = cb.closest('.sbar').dataset.ids.split(','); if (confirm(`Clear your ${ids.filter(q => P.a[q]).length} answer(s) here and test again?`)) { ids.forEach(q => delete P.a[q]); save(); route(); } return; }
     const card = e.target.closest('.q'); if (!card || card.closest('.mockq')) return;
     const ob = e.target.closest('.opt'), rv = e.target.closest('.rv');
-    if (ob && !ob.disabled) { const i = +ob.dataset.i, q = UD[card.dataset.u].Q[card.dataset.q]; P.a[card.dataset.q] = [i === q.ok ? 1 : 0, i, Date.now()]; save(); reveal(card, i); }
+    if (ob && !ob.disabled) { const i = +ob.dataset.i, q = UD[card.dataset.u].Q[card.dataset.q]; P.a[card.dataset.q] = [i === q.ok ? 1 : 0, i, Date.now()]; save(); reveal(card, i); const sb = $('.sbar'); if (sb) sb.outerHTML = scoreBar(sb.dataset.ids.split(',')); }
     else if (rv) reveal(card, null);
   });
 
@@ -199,13 +205,13 @@
         <h3>How TNPSC asks it</h3><ul>${it.warm.asks.map(a => `<li>${esc(a)}</li>`).join('')}</ul><h3>Study idea</h3><p>${esc(it.warm.idea)}</p></div>${sayBtn('wm')}</div>
         <div class="card"><div class="tiny">Syllabus words</div><p class="small">${esc(it.syl)}</p><div class="row"><a class="btn go" href="#u${n}-${id}-read">${ic('book-open-text')} Read the theory</a><a class="btn" href="#u${n}-${id}-tn">${ic('circle-help')} See how TNPSC asks</a></div></div>`;
     if (tab === 'read') body = readHtml(U, it);
-    if (tab === 'tn') body = it.tn.length ? `<p class="muted small">Real TNPSC questions on this item. Tap an option to answer, or “Show answer” to study. Every option is explained.</p>${it.tn.map(q => qCard(U, q)).join('')}`
+    if (tab === 'tn') body = it.tn.length ? `<p class="muted small">Real TNPSC questions on this item. Tap an option to answer, or “Show answer” to study. Every option is explained.</p>${scoreBar(it.tn)}${it.tn.map(q => qCard(U, q)).join('')}`
       : `<div class="card">No TNPSC question has been asked on this item in the papers we have – it can still come. Read it and try the Practice tab.</div>`;
-    if (tab === 'prac') { const L = [...it.tneb, ...it.gate, ...it.ese]; body = L.length ? `<p class="muted small">TNEB/TANGEDCO, GATE 1-mark and ESE/APGENCO theory MCQs on this item.</p>${L.map(q => qCard(U, q)).join('')}` : `<div class="card">No practice questions for this item yet.</div>`; }
+    if (tab === 'prac') { const L = [...it.tneb, ...it.gate, ...it.ese]; body = L.length ? `<p class="muted small">TNEB/TANGEDCO, GATE 1-mark and ESE/APGENCO theory MCQs on this item.</p>${scoreBar(L)}${L.map(q => qCard(U, q)).join('')}` : `<div class="card">No practice questions for this item yet.</div>`; }
     main.innerHTML = `${crumbs(['#units', 'Syllabus'], ['#u' + n, 'Unit ' + n], [0, it.id.toUpperCase()])}<h1 style="--u:${U.col}">${esc(it.title)}</h1>
       <div class="tabs" style="--u:${U.col}">${tabs.map(([t, l]) => `<a href="#u${n}-${id}-${t}" ${t === tab ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</div>${body}
       <div class="row" style="justify-content:space-between;margin-top:18px">${prev ? `<a class="btn sm" href="#u${n}-${prev.id}-${tab}">‹ ${esc(prev.title.slice(0, 26))}</a>` : '<span></span>'}${next ? `<a class="btn sm go" href="#u${n}-${next.id}-${tab}">${esc(next.title.slice(0, 26))} ›</a>` : ''}</div>`;
-    scrollTo(0, 0);
+    restore(); scrollTo(0, 0);
   }
   function readHtml(U, it) {
     const r = it.read, o = [];
@@ -228,7 +234,8 @@
     setNav('tnq'); await units();
     if (!n) { main.innerHTML = `<h1>TNPSC questions, topic-wise</h1><p class="muted">See exactly how TNPSC asks each syllabus item. Every option of every question is explained.</p><div class="units">${IDX.units.map(u => u.ready ? `<a class="unit" href="#tnq-${u.n}" style="--c:${u.col}"><div class="k">Unit ${u.n}</div><h3>${esc(u.name)}</h3><div class="small muted">${u.tn} TNPSC questions</div></a>` : unitCard(u)).join('')}</div>`; return; }
     const U = await unit(n);
-    main.innerHTML = `${crumbs(['#tnq', 'TNPSC Qs'], [0, 'Unit ' + n])}<h1>${esc(U.name)} – TNPSC questions</h1>` + U.parts.map(p => `<div class="part" style="--u:${U.col}"><h2>${esc(p.name)}</h2>${U.items.filter(i => i.part === p.k && i.tn.length).map(it => `<h3>${esc(it.title)} <span class="tiny">${it.tn.length}</span></h3>${it.tn.map(q => qCard(U, q)).join('')}`).join('') || '<p class="tiny">No TNPSC questions yet in this part.</p>'}</div>`).join('');
+    main.innerHTML = `${crumbs(['#tnq', 'TNPSC Qs'], [0, 'Unit ' + n])}<h1>${esc(U.name)} – TNPSC questions</h1>${scoreBar(U.items.flatMap(i => i.tn))}` + U.parts.map(p => `<div class="part" style="--u:${U.col}"><h2>${esc(p.name)}</h2>${U.items.filter(i => i.part === p.k && i.tn.length).map(it => `<h3>${esc(it.title)} <span class="tiny">${it.tn.length}</span></h3>${it.tn.map(q => qCard(U, q)).join('')}`).join('') || '<p class="tiny">No TNPSC questions yet in this part.</p>'}</div>`).join('');
+    restore();
   }
 
   /* ---------- mock test (CBT style: one question at a time, palette, mark for review) ---------- */
