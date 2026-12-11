@@ -1,12 +1,11 @@
 # One-page "Discussion key points" sheet -> PNG (A4 at 200 dpi) and a one-page PDF.
-# Usage: python3 key_points.py OUT_DIR TAMIL_FONT_DIR
+# Usage: python3 key_points.py SHEET OUT_DIR TAMIL_FONT_DIR   (SHEET: a key of SHEETS below, e.g. network, capind)
 # Tamil text is shaped with Pillow's Raqm layout; Latin text and symbols use DejaVu Sans.
 import sys, os, re
 from PIL import Image, ImageDraw, ImageFont
 
-OUT, TFD = sys.argv[1], sys.argv[2]
+SHEET, OUT, TFD = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(OUT, exist_ok=True)
-NAME = 'TNPSC-AE-Key-Points-2026-12-11-Network-Theorems'
 W, H = 1654, 2339
 M, GAP = 52, 26
 COLW = (W - 2 * M - GAP) // 2
@@ -65,7 +64,7 @@ def draw_line(d, x, y, line, fill):
 
 # ---------- content (checked by hand: every number below was recomputed) ----------
 # Line kinds: '' plain, '!' trap (red), '~' Tamil hint (green), '>' example (blue tint)
-CARDS = [
+CARDS_NETWORK = [
  ('1', 'Two sources in parallel (Millman)', '#2563eb', [
    ('', '50 V with 10 Ω and 25 V with 5 Ω, in parallel:'),
    ('>', 'V = (50/10 + 25/5) ÷ (1/10 + 1/5) = 10 ÷ 0.3 = **33.3 V**'),
@@ -125,6 +124,79 @@ CARDS = [
    ('', 'Practise in the app: Unit 1 → Thevenin & Norton.')]),
 ]
 
+CARDS_CAPIND = [
+ ('1', 'Why the ½ in stored energy', '#0d9488', [
+   ('', 'Charging: the voltage rises from 0 to V gradually, so the average is **V/2**.'),
+   ('>', 'W = Q × V/2 = **½QV = ½CV² = Q²/2C**'),
+   ('', 'Inductor: flux linkage ψ = LI, so W = ½ψI = **½LI²**.'),
+   ('', 'The square comes from multiplying (Q = CV, then × V), not from adding.'),
+   ('', 'Memory hook: same shape as ½mv².'),
+   ('~', 'மெதுவா ஏறுது, அதனால சராசரி V/2.')]),
+ ('2', 'Capacitors in series and parallel', '#2563eb', [
+   ('', '**Series:** product/sum, Cs = C1C2/(C1 + C2). Same Q, so **V ∝ 1/C**.'),
+   ('>', '100 µF + 25 µF in series on 100 V: Cs = 20 µF, V(100 µF) = 100 × 25/125 = **20 V**, V(25 µF) = **80 V**'),
+   ('!', 'Trap: the SMALLER C takes the BIGGER voltage. Do not swap them.'),
+   ('', '**Parallel:** add, Cp = C1 + C2. Same V, and Q = CV for each.'),
+   ('>', '1 µF and 2 µF in parallel on 100 V → Q = **100 µC** and **200 µC**'),
+   ('~', 'Series-ல சின்ன C-க்கு அதிக V.')]),
+ ('3', 'Inductors in series and parallel', '#7c3aed', [
+   ('', 'Uncoupled L follows the resistor rules: series **L1 + L2**, parallel **L1L2/(L1 + L2)**.'),
+   ('', 'Capacitors are the opposite way round.'),
+   ('~', 'L-ஐ R மாதிரியே சேர். C மட்டும் தலைகீழ்.')]),
+ ('4', 'Time constant and damping', '#ea580c', [
+   ('', '**τ = Rth·C** or **τ = L/Rth**. Rth is the R the C or L sees with sources killed.'),
+   ('>', 'C = 0.002 F sees 30 Ω ∥ 60 Ω = 20 Ω → τ = 20 × 0.002 = **40 ms**'),
+   ('', 'From energy and power: W = ½LI², P = I²R → **τ = L/R = 2W/P**.'),
+   ('>', 'W = 2000 J, P = 2000 W → τ = 2 × 2000/2000 = **2 s**'),
+   ('', 'After 1τ: rise to 63.2%, or decay to 36.8%.'),
+   ('', 'Series RLC, critical damping: **R = 2√(L/C)**.'),
+   ('~', 'C பார்க்கும் R தான் Rth.')]),
+ ('5', 'Size formulas', '#16a34a', [
+   ('>', 'Parallel plates: **C = ε₀εᵣA/d**'),
+   ('>', 'Coil: **L = μ₀μᵣN²A/l**    Reluctance: **S = l/(μ₀μᵣA)**'),
+   ('>', 'Mutual: **M = μ₀μᵣN1N2A/l**'),
+   ('', 'ε₀ = 8.854 × 10⁻¹² F/m, μ₀ = 4π × 10⁻⁷ H/m.'),
+   ('>', '100 turns, 5 cm², 10 cm, air core → L = 4π × 10⁻⁷ × 100² × 5 × 10⁻⁴/0.1 = **62.8 µH**'),
+   ('', 'An air-core L does not depend on the current (μᵣ stays 1). An iron core saturates.'),
+   ('~', 'A, N கூடினா C, L கூடும்; d, l கூடினா குறையும்.')]),
+ ('6', 'Unit traps', '#db2777', [
+   ('!', 'cm² = 10⁻⁴ m², mm² = 10⁻⁶ m², mm = 10⁻³ m. Change to metres first.'),
+   ('!', 'µF = 10⁻⁶ F, nF = 10⁻⁹ F, mH = 10⁻³ H.'),
+   ('~', 'முதல்ல எல்லாத்தையும் metre-க்கு மாத்து.')]),
+ ('7', 'Supernode and supermesh', '#4f46e5', [
+   ('', '**Supernode:** a voltage source between two nodes. Treat both nodes as one for KCL, and add the source equation.'),
+   ('', '**Supermesh:** a current source shared by two meshes. Write KVL around the outer loop, and add the current equation.'),
+   ('~', 'Supernode → V source. Supermesh → I source.')]),
+ ('8', 'Common slips to watch', '#dc2626', [
+   ('!', 'Series C voltages swapped: the small C gets the big V.'),
+   ('!', 'The ½ forgotten: ½ × 2 mH × 5² = 25 mJ, not 50 mJ.'),
+   ('!', 'Arithmetic slips: write the powers of 10 on paper.'),
+   ('~', '½ மறக்காதே!')]),
+ ('9', 'TNPSC past questions on this', '#b45309', [
+   ('', '**09/2025 Q78:** energy in C → **½CV²**'),
+   ('', '**04/2026 Q147:** 100 µF + 25 µF series, 100 V → **20 V, 80 V**'),
+   ('', '**09/2025 Q85:** 1 µF ∥ 2 µF, 100 V → **100 µC, 200 µC**'),
+   ('', '**PG paper Q99:** 2 mH, 5 A → **25 mJ**, v = 50e^(−5000t) V'),
+   ('', '**04/2026 Q149:** τ = 20 Ω × 0.002 F = **40 ms**'),
+   ('', '**04/2026 Q142:** τ = 2W/P = **2 s**'),
+   ('', '**09/2025 Q77:** ε₀εᵣA/d → **1.349 nF**; **04/2026 Q101:** μ₀N²A/l → **62.8 µH**'),
+   ('', '**04/2026 Q102:** S = l/(μ₀A) → **1.25 × 10⁹ AT/Wb**'),
+   ('!', 'Depth: only one-formula questions. Never a DC steady-state or t = 0⁺ sum, an air-gap circuit or a two-layer dielectric.'),
+   ('~', 'TNPSC-க்கு ஒரு formula போதும்.')]),
+]
+
+SHEETS = {
+ 'network': dict(name='TNPSC-AE-Key-Points-2026-12-11-Network-Theorems', cards=CARDS_NETWORK,
+   title='Network theorems: key points', sub='TNPSC AE · EEE · Unit 1 Electrical Circuits', date='From our discussion, 11 Dec 2026',
+   box=('Order of work', 'Rth → Vth → formula', 'Redraw after each step'),
+   foot='TNPSC AE study app · Discussion key points · practise these in Unit 1 → Thevenin & Norton'),
+ 'capind': dict(name='TNPSC-AE-Key-Points-2026-12-11-Capacitors-Inductors', cards=CARDS_CAPIND,
+   title='Capacitors and inductors: key points', sub='TNPSC AE · EEE · Unit 1 Circuits and Unit 2 Fields', date='From our discussion, 11 Dec 2026',
+   box=('Energy', '½CV²  ·  ½LI²', 'Same shape as ½mv²'),
+   foot='TNPSC AE study app · Discussion key points · practise in Unit 1 → Inductor and capacitor, Transients; Unit 2 → Capacitance'),
+}
+S = SHEETS[SHEET]; NAME, CARDS = S['name'], S['cards']
+
 BODY, HEAD, PAD, LG = 25, 28, 20, 9
 def tint(hexc, a):
     r, g, b = int(hexc[1:3], 16), int(hexc[3:5], 16), int(hexc[5:7], 16)
@@ -148,12 +220,14 @@ def render():
     d.rounded_rectangle((M, 36, W - M, 196), 26, fill='#0f766e')
     d.rounded_rectangle((W - M - 330, 36, W - M, 196), 26, fill='#0e7490')
     d.rectangle((W - M - 330, 36, W - M - 300, 196), fill='#0e7490')
-    d.text((M + 34, 58), 'Network theorems: key points', font=font('b', 46), fill='white')
-    d.text((M + 34, 120), 'TNPSC AE · EEE · Unit 1 Electrical Circuits', font=font('r', 26), fill='#ccfbf1')
-    d.text((M + 34, 156), 'From our discussion, 11 Dec 2026', font=font('r', 24), fill='#ccfbf1')
-    d.text((W - M - 300, 70), 'Order of work', font=font('b', 26), fill='white')
-    d.text((W - M - 300, 110), 'Rth → Vth → formula', font=font('r', 25), fill='#e0f2fe')
-    d.text((W - M - 300, 146), 'Redraw after each step', font=font('r', 23), fill='#e0f2fe')
+    tsize = 46
+    while font('b', tsize).getlength(S['title']) > W - 2 * M - 400: tsize -= 2
+    d.text((M + 34, 58 + (46 - tsize) // 2), S['title'], font=font('b', tsize), fill='white')
+    d.text((M + 34, 120), S['sub'], font=font('r', 26), fill='#ccfbf1')
+    d.text((M + 34, 156), S['date'], font=font('r', 24), fill='#ccfbf1')
+    d.text((W - M - 300, 70), S['box'][0], font=font('b', 26), fill='white')
+    d.text((W - M - 300, 110), S['box'][1], font=font('r', 25), fill='#e0f2fe')
+    d.text((W - M - 300, 146), S['box'][2], font=font('r', 23), fill='#e0f2fe')
     # cards: masonry into the shorter column
     ys = [228, 228]
     L = [(c, layout(c)) for c in CARDS]
@@ -182,8 +256,7 @@ def render():
             yy += bh - len(wl) * (BODY + LG)
         ys[c] = y + h + GAP
     bottom = max(ys)
-    d.text((W // 2, H - 40), 'TNPSC AE study app · Discussion key points · practise these in Unit 1 → Thevenin & Norton',
-           font=font('r', 20), fill='#6b7280', anchor='mm')
+    d.text((W // 2, H - 40), S['foot'], font=font('r', 20), fill='#6b7280', anchor='mm')
     return img, bottom
 
 for BODY in (25, 24, 23, 22, 21):

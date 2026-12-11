@@ -1,8 +1,8 @@
 // TNPSC AE app – offline support. The shell is saved on install; every picture and data file is saved the first
 // time it is opened (or when "Save this unit for offline" is pressed). Data files are refreshed from the network
 // when online so new questions arrive; pictures never change, so they come from the cache.
-const V = 'tnpsc-app-28';
-const SHELL = ['./', 'index.html', 'app.js?v=8', 'manifest.json', 'icon-192.png', 'data/units.json',
+const V = 'tnpsc-app-29';
+const SHELL = ['./', 'index.html', 'app.js?v=9', 'manifest.json', 'icon-192.png', 'data/units.json',
   'fonts/stix-two-text-latin-400-normal.woff2', 'fonts/stix-two-text-latin-400-italic.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())); });

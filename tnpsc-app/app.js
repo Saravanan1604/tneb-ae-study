@@ -152,6 +152,16 @@
 
   /* ---------- discussion key points: one-page sheets made after a study discussion (tools/tnpsc/key_points.py) ---------- */
   const NOTES = [
+    { id: '2026-12-11-ci', date: '11 Dec 2026', title: 'Capacitors and inductors: key points', unit: 1, file: 'TNPSC-AE-Key-Points-2026-12-11-Capacitors-Inductors',
+      say: ['Why the half in stored energy: while charging, the voltage rises from 0 to V gradually, so the average is V by 2. Energy is half C V squared, or half L I squared. Same shape as half m v squared.',
+        'Capacitors in series: product over sum. Same charge, so the smaller capacitor takes the bigger voltage. 100 and 25 microfarad on 100 volt give 20 volt and 80 volt. In parallel, add them; same voltage, and Q equals C V for each.',
+        'Inductors follow the resistor rules: add in series, product over sum in parallel.',
+        'Time constant: R th times C, or L over R th, where R th is the resistance the C or L sees. Also tau equals 2 W over P. Critical damping: R equals 2 root L by C.',
+        'Size formulas: C equals epsilon nought epsilon r A by d. L equals mu nought mu r N squared A by l. Reluctance equals l by mu nought A. An air-core inductance does not depend on current.',
+        'Unit traps: centimetre squared is 10 to the minus 4 metre squared; millimetre is 10 to the minus 3 metre. Change to metres first.',
+        'Supernode: a voltage source between two nodes. Supermesh: a current source shared by two meshes.',
+        'Common slips: series capacitor voltages swapped, the half forgotten, and arithmetic slips.',
+        'TNPSC asks only one-formula questions here: never a DC steady-state or t equals 0 plus sum, an air-gap circuit, or a two-layer dielectric.'] },
     { id: '2026-12-11', date: '11 Dec 2026', title: 'Network theorems: key points', unit: 1, file: 'TNPSC-AE-Key-Points-2026-12-11-Network-Theorems',
       say: ['Millman: 50 volt with 10 ohm and 25 volt with 5 ohm in parallel give 33.3 volt, not the simple average 37.5. The answer leans to the source with the smaller resistance.',
         'Current divider: 12 volt, 2 ohm in series with 6 ohm parallel 3 ohm. Total 4 ohm, 3 ampere. The 6 ohm gets 1 ampere and the 3 ohm gets 2 ampere. Do not drop the series 2 ohm.',
