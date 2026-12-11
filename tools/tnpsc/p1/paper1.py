@@ -61,7 +61,7 @@ def build(kind):
             t = SQ[qid]; q = dict(en=t[0], ta='', o={k: dict(en=v, ta=v) for k, v in zip('ABCD', t[1:5])})
         else:
             q = QS.get(qid)   # None only for picture questions (IMG)
-        e = dict(ex='TNPSC', src=f'{SRC[src]} · Q{num}', sb=items[tid]['title'], L=list('ABCD'), ok='ABCD'.index(ans), ans=f'({ans})',
+        e = dict(ex='TNPSC', src=f'{SRC[src]} · Q{num}', sb=items[tid]['title'], L=list('ABCD'), ok=0 if ans == '*' else 'ABCD'.index(ans), ans='All four are correct' if ans == '*' else f'({ans})',
                  num=kind == 'apt', sol=[f'{i}. {s}' for i, s in enumerate(steps, 1)] if len(steps) > 1 else steps, exp=exp)
         if qid in getattr(X, 'IMG', set()):
             e['img'] = crop_img(qid)
@@ -73,6 +73,7 @@ def build(kind):
                 if en and q['ta'] and not en.startswith('(a)'): tq += f' — <b>{esc(en)}</b>'
             e['q'] = tq
             e['o'] = [[k, esc(tfix(q['o'][k]['ta'] or q['o'][k]['en']) if kind == 'tamil' else q['o'][k]['en'] or q['o'][k]['ta'])] for k in 'ABCD' if k in q['o']]
+        if ans == '*': e['allok'] = 1
         if getattr(X, 'MIS', {}).get(qid): e['mis'] = '<b>⚠ Note:</b> ' + X.MIS[qid]
         Q['p' + qid] = e; items[tid]['tn'].append('p' + qid)
     for it in items.values():   # newest paper first inside each topic

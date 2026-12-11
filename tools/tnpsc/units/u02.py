@@ -49,6 +49,7 @@ TAKE = dict(re=re.compile(COUPLED, re.I), ids=set(), keep=set())
 # EM waves, skin depth, VSWR, conduction/relaxation and vector potential are not in the 2026 Unit 2 syllabus
 WAVES = re.compile(r"EM waves|skin depth|reflection, vswr|wave power|intrinsic impedance|standing wave|conduction, continuity|vector potential", re.I)
 MOVE_OUT = dict(re=WAVES, ids={"u440.B59", "u440.B60", "u440.B66", "u440.B67"}, keep=set())
+KEEP_OUT_TNPSC = True   # these 4 are TNPSC past questions: keep them in the app, marked 'outside the 2026 syllabus'
 # questions whose sub-topic label puts them in the wrong item
 PIN = {"u440.B1": "e2", "u440.A11": "e4", "u440.A15": "e1", "u440.B42": "e1", "u440.A39": "h2", "u440.A40": "h2", "u440.B54": "e3"}
 PLACE = []

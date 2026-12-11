@@ -1,6 +1,6 @@
 /* TNPSC AE · EEE (Code 400) – a separate study app. Vanilla JS, no build step.
    Data: data/units.json (all 10 units) + data/uNN.json (one per unit, made by tools/tnpsc/app_data.py).
-   Views (hash): #home  #units  #u5  #u5-d3[-warm|-read|-tn|-prac]  #tnq  #tnq-5  #mock  #me */
+   Views (hash): #home  #units  #u5  #u5-d3[-warm|-read|-tn|-tneb|-gate|-ese]  #tnq[-tneb]  #tnq-5[-gate]  #mock  #me */
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const main = $('#main');
@@ -115,7 +115,7 @@
   }
   function reveal(card, pick) {
     const U = UD[card.dataset.u], q = U.Q[card.dataset.q], btns = [...card.querySelectorAll('.opt')];
-    btns.forEach((b, i) => { b.classList.toggle('ok', i === q.ok); b.classList.toggle('bad', pick != null && i === pick && i !== q.ok); b.disabled = true; });
+    btns.forEach((b, i) => { b.classList.toggle('ok', right(q, i)); b.classList.toggle('bad', pick != null && i === pick && !right(q, i)); b.disabled = true; });
     const e = card.querySelector('.exp'); e.innerHTML = expHtml(q) + bookHtml(U, card.dataset.q); e.classList.remove('hide');
     const rv = card.querySelector('.rv'); if (rv) rv.remove();
   }
@@ -124,15 +124,27 @@
   // top bar on question lists: score so far + clear to retest
   const scoreBar = ids => { const A = ids.filter(q => P.a[q]), r = A.filter(q => P.a[q][0]).length;
     return `<div class="card sbar" data-ids="${ids.join(',')}"><span><b>${A.length}/${ids.length}</b> answered${A.length ? ` · <b style="color:var(--ok)">${r} right</b> · <b style="color:var(--bad)">${A.length - r} wrong</b>` : ''}</span>${A.length ? `<button class="btn sm clr">${ic('repeat')} Clear &amp; retest</button>` : '<span class="tiny">Answers save automatically</span>'}</div>`; };
+  const right = (q, i) => q.allok ? true : i === q.ok;   // allok: a past question where every option is correct
   // shared click handling: answer a question, reveal, read aloud
   main.addEventListener('click', e => {
     const sb = e.target.closest('[data-say]'); if (sb) { const el = $('#' + sb.dataset.say); if (el) say(sb, el.innerText); return; }
     const cb = e.target.closest('.clr'); if (cb) { const ids = cb.closest('.sbar').dataset.ids.split(','); if (confirm(`Clear your ${ids.filter(q => P.a[q]).length} answer(s) here and test again?`)) { ids.forEach(q => delete P.a[q]); save(); route(); } return; }
     const card = e.target.closest('.q'); if (!card || card.closest('.mockq')) return;
     const ob = e.target.closest('.opt'), rv = e.target.closest('.rv');
-    if (ob && !ob.disabled) { const i = +ob.dataset.i, q = UD[card.dataset.u].Q[card.dataset.q]; P.a[card.dataset.q] = [i === q.ok ? 1 : 0, i, Date.now()]; save(); reveal(card, i); const sb = $('.sbar'); if (sb) sb.outerHTML = scoreBar(sb.dataset.ids.split(',')); }
+    if (ob && !ob.disabled) { const i = +ob.dataset.i, q = UD[card.dataset.u].Q[card.dataset.q]; P.a[card.dataset.q] = [right(q, i) ? 1 : 0, i, Date.now()]; save(); reveal(card, i); const sb = $('.sbar'); if (sb) sb.outerHTML = scoreBar(sb.dataset.ids.split(',')); }
     else if (rv) reveal(card, null);
   });
+
+  /* ---------- question sources and the theory / numerical filter ---------- */
+  const SRCS = [['tn', 'TNPSC', 'Real TNPSC past questions. Every option is explained.'], ['tneb', 'TNEB', 'TNEB / TANGEDCO past questions and TNEB book MCQs.'],
+    ['gate', 'GATE 1-mark', 'GATE 1-mark MCQs – theory, or a one/two-step sum.'], ['ese', 'ESE · APGENCO', 'ESE and APGENCO theory MCQs.']];
+  const KIND = () => localStorage.getItem('tn-kind') || 'all';
+  const byKind = (U, L) => { const k = KIND(); return k === 'all' ? L : L.filter(id => (k === 'th') !== !!U.Q[id].num); };
+  const kindBar = () => `<div class="seg kind" style="margin:8px 0">${[['all', 'All'], ['th', 'Theory only'], ['nu', 'Numerical only']].map(([k, l]) => `<label><input type="radio" name="kind" value="${k}" ${KIND() === k ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>`;
+  main.addEventListener('change', e => { if (e.target.name === 'kind') { localStorage.setItem('tn-kind', e.target.value); route(); } });
+  // one list of questions: description, filter, score bar, cards
+  const qList = (U, src, L, empty) => { const d = SRCS.find(x => x[0] === src)[2], F = byKind(U, L);
+    return L.length ? `<p class="muted small">${d} Tap an option to answer; answers save automatically.</p>${kindBar()}${F.length ? scoreBar(F) + F.map(q => qCard(U, q)).join('') : '<div class="card">No questions of this kind here – choose “All”.</div>'}` : `<div class="card">${empty}</div>`; };
 
   /* ---------- views ---------- */
   const setNav = v => $$('nav.bot a').forEach(a => a.dataset.nav === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
@@ -150,7 +162,7 @@
       <div class="tiles"><div><b>200</b>MCQs · Paper II</div><div><b>54 s</b>per question</div><div><b>~70%</b>theory</div><div><b>${tot}</b>answered${tot ? ` · ${Math.round(right / tot * 100)}% right` : ''}</div></div></div>
       ${P.last ? `<a class="btn go" href="${P.last}">${ic('play')} Continue where you stopped</a>` : ''}${warm}
       <h2>Syllabus units</h2><div class="units">${I.units.map(unitCard).join('')}</div>
-      <div class="card"><h3>How to use this app</h3><ul class="small"><li><b>Warm-up</b> – 1 minute to get into a topic, with a memory hook and how TNPSC asks it.</li><li><b>Read</b> – the theory for each syllabus item: key points from TNPSC, TNEB and GATE 1-mark questions, diagrams, formulas, tables, traps and TNEB solved sums.</li><li><b>TNPSC Qs</b> – real TNPSC questions topic-wise, with every option explained.</li><li><b>Practice</b> – TNEB, GATE 1-mark and ESE/APGENCO theory MCQs on the same item.</li><li><b>Mock</b> – a timed CBT-style test, 54 s a question.</li><li>Works offline once a unit is saved; ${ic('moon')} for night reading; ${ic('volume-2')} to listen while travelling.</li></ul></div>`;
+      <div class="card"><h3>How to use this app</h3><ul class="small"><li><b>Warm-up</b> – 1 minute to get into a topic, with a memory hook and how TNPSC asks it.</li><li><b>Read</b> – the theory for each syllabus item: key points from TNPSC, TNEB and GATE 1-mark questions, diagrams, formulas, tables, traps and TNEB solved sums.</li><li><b>TNPSC</b> – real TNPSC questions topic-wise, with every option explained.</li><li><b>TNEB · GATE 1-mark · ESE</b> – separate tabs of extra MCQs on the same item; the <b>Questions</b> menu has them unit-wise too. Use <b>Theory only</b> / <b>Numerical only</b> to filter.</li><li><b>Mock</b> – a timed CBT-style test, 54 s a question.</li><li>Works offline once a unit is saved; ${ic('moon')} for night reading; ${ic('volume-2')} to listen while travelling.</li></ul></div>`;
   }
   function unitCard(u) {
     return u.ready ? `<a class="unit" href="#u${u.n}" style="--c:${u.col}"><div class="k">Unit ${u.n} · ${u.q} official Qs</div><h3>${esc(u.name)}</h3><div class="small muted">${u.tn} TNPSC Qs · ${u.nq} questions in all · ${100 - u.num}% theory</div><div class="bar" style="margin-top:8px"><i style="width:${pctUnit(u)}%"></i></div></a>`
@@ -199,15 +211,16 @@
     setNav('units'); const U = await unit(n), it = itemOf(U, id); if (!it) return vUnit(n);
     tab ||= 'warm'; P.last = location.hash; P.seen[n + id] = Date.now(); save();
     const k = U.items.indexOf(it), prev = U.items[k - 1], next = U.items[k + 1];
-    const tabs = [['warm', ic('flame') + ' Warm-up'], ['read', ic('book-open-text') + ' Read'], ['tn', `${ic('circle-help')} TNPSC Qs (${it.tn.length})`], ['prac', `${ic('notebook-pen')} Practice (${it.tneb.length + it.gate.length + it.ese.length})`]];
+    if (tab === 'prac') tab = ['tneb', 'gate', 'ese'].find(k => it[k].length) || 'tn';   // old links
+    const tabs = [['warm', ic('flame') + ' Warm-up'], ['read', ic('book-open-text') + ' Read'], ['tn', `${ic('circle-help')} TNPSC (${it.tn.length})`],
+      ...[['tneb', 'notebook-pen', 'TNEB'], ['gate', 'notebook-pen', 'GATE 1-mark'], ['ese', 'notebook-pen', 'ESE']].filter(([k]) => it[k].length).map(([k, i, l]) => [k, `${ic(i)} ${l} (${it[k].length})`])];
     let body = '';
     if (tab === 'warm') body = `<div class="card warm" style="--u:${U.col}"><div id="wm"><p>${esc(it.warm.what)}</p><div class="hook">${ic('lightbulb')} Memory hook: ${esc(it.warm.hook)}</div>
         <h3>How TNPSC asks it</h3><ul>${it.warm.asks.map(a => `<li>${esc(a)}</li>`).join('')}</ul><h3>Study idea</h3><p>${esc(it.warm.idea)}</p></div>${sayBtn('wm')}</div>
         <div class="card"><div class="tiny">Syllabus words</div><p class="small">${esc(it.syl)}</p><div class="row"><a class="btn go" href="#u${n}-${id}-read">${ic('book-open-text')} Read the theory</a><a class="btn" href="#u${n}-${id}-tn">${ic('circle-help')} See how TNPSC asks</a></div></div>`;
     if (tab === 'read') body = readHtml(U, it);
-    if (tab === 'tn') body = it.tn.length ? `<p class="muted small">Real TNPSC questions on this item. Tap an option to answer, or “Show answer” to study. Every option is explained.</p>${scoreBar(it.tn)}${it.tn.map(q => qCard(U, q)).join('')}`
-      : `<div class="card">No TNPSC question has been asked on this item in the papers we have – it can still come. Read it and try the Practice tab.</div>`;
-    if (tab === 'prac') { const L = [...it.tneb, ...it.gate, ...it.ese]; body = L.length ? `<p class="muted small">TNEB/TANGEDCO, GATE 1-mark and ESE/APGENCO theory MCQs on this item.</p>${scoreBar(L)}${L.map(q => qCard(U, q)).join('')}` : `<div class="card">No practice questions for this item yet.</div>`; }
+    if (tab === 'tn') body = qList(U, 'tn', it.tn, 'No TNPSC question has been asked on this item in the papers we have – it can still come. Read it and try the TNEB / GATE tabs.');
+    if (['tneb', 'gate', 'ese'].includes(tab)) body = qList(U, tab, it[tab], 'No questions of this type for this item yet.');
     main.innerHTML = `${crumbs(['#units', 'Syllabus'], ['#u' + n, 'Unit ' + n], [0, it.id.toUpperCase()])}<h1 style="--u:${U.col}">${esc(it.title)}</h1>
       <div class="tabs" style="--u:${U.col}">${tabs.map(([t, l]) => `<a href="#u${n}-${id}-${t}" ${t === tab ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</div>${body}
       <div class="row" style="justify-content:space-between;margin-top:18px">${prev ? `<a class="btn sm" href="#u${n}-${prev.id}-${tab}">‹ ${esc(prev.title.slice(0, 26))}</a>` : '<span></span>'}${next ? `<a class="btn sm go" href="#u${n}-${next.id}-${tab}">${esc(next.title.slice(0, 26))} ›</a>` : ''}</div>`;
@@ -230,11 +243,19 @@
     return o.join('') || '<div class="card">Reading material for this item is in the Warm-up and the unit PDF.</div>';
   }
 
-  async function vTnq(n) {
-    setNav('tnq'); await units();
-    if (!n) { main.innerHTML = `<h1>TNPSC questions, topic-wise</h1><p class="muted">See exactly how TNPSC asks each syllabus item. Every option of every question is explained.</p><div class="units">${IDX.units.map(u => u.ready ? `<a class="unit" href="#tnq-${u.n}" style="--c:${u.col}"><div class="k">Unit ${u.n}</div><h3>${esc(u.name)}</h3><div class="small muted">${u.tn} TNPSC questions</div></a>` : unitCard(u)).join('')}</div>`; return; }
-    const U = await unit(n);
-    main.innerHTML = `${crumbs(['#tnq', 'TNPSC Qs'], [0, 'Unit ' + n])}<h1>${esc(U.name)} – TNPSC questions</h1>${scoreBar(U.items.flatMap(i => i.tn))}` + U.parts.map(p => `<div class="part" style="--u:${U.col}"><h2>${esc(p.name)}</h2>${U.items.filter(i => i.part === p.k && i.tn.length).map(it => `<h3>${esc(it.title)} <span class="tiny">${it.tn.length}</span></h3>${it.tn.map(q => qCard(U, q)).join('')}`).join('') || '<p class="tiny">No TNPSC questions yet in this part.</p>'}</div>`).join('');
+  async function vTnq(n, src) {
+    setNav('tnq'); await units(); src ||= 'tn';
+    const stabs = (base, cnt) => `<div class="tabs">${SRCS.filter(([k]) => cnt(k)).map(([k, l]) => `<a href="${base}-${k}" ${k === src ? 'aria-current="page"' : ''}>${esc(l)} (${cnt(k)})</a>`).join('')}</div>`;
+    if (!n) { for (const u of ready()) await unit(u.n);
+      const c = (u, k) => UD[u.n].items.reduce((a, i) => a + i[k].length, 0), tot = k => ready().reduce((a, u) => a + c(u, k), 0);
+      main.innerHTML = `<h1>Questions, topic-wise</h1><p class="muted">${SRCS.find(x => x[0] === src)[2]} Pick a unit.</p>${stabs('#tnq', tot)}
+        <div class="units">${ready().filter(u => c(u, src)).map(u => `<a class="unit" href="#tnq-${u.n}-${src}" style="--c:${u.col}"><div class="k">Unit ${u.n}</div><h3>${esc(u.name)}</h3><div class="small muted">${c(u, src)} ${esc(SRCS.find(x => x[0] === src)[1])} questions</div></a>`).join('')}</div>`; return; }
+    const U = await unit(n), c = k => U.items.reduce((a, i) => a + i[k].length, 0);
+    if (!c(src)) src = 'tn';
+    const all = byKind(U, U.items.flatMap(i => i[src]));
+    main.innerHTML = `${crumbs(['#tnq-' + src, 'Questions'], [0, 'Unit ' + n])}<h1>${esc(U.name)}</h1>${stabs('#tnq-' + n, c)}<p class="muted small">${SRCS.find(x => x[0] === src)[2]} Answers save automatically.</p>${kindBar()}${scoreBar(all)}` +
+      U.parts.map(p => { const its = U.items.filter(i => i.part === p.k).map(it => [it, byKind(U, it[src])]).filter(([, L]) => L.length);
+        return its.length ? `<div class="part" style="--u:${U.col}"><h2>${esc(p.name)}</h2>${its.map(([it, L]) => `<h3>${esc(it.title)} <span class="tiny">${L.length}</span></h3>${L.map(q => qCard(U, q)).join('')}`).join('')}</div>` : ''; }).join('');
     restore();
   }
 
@@ -285,12 +306,12 @@
   function mockEnd() {
     clearInterval(tick); MK.done = true;
     let r = 0; const by = {};
-    MK.q.forEach(([u, id], k) => { const q = UD[u].Q[id], ok = MK.a[k] === q.ok; if (ok) r++; if (MK.a[k] != null) P.a[id] = [ok ? 1 : 0, MK.a[k], Date.now()]; const s = EXN[q.ex][1]; by[s] ||= [0, 0]; by[s][1]++; if (ok) by[s][0]++; });
+    MK.q.forEach(([u, id], k) => { const q = UD[u].Q[id], ok = MK.a[k] != null && right(q, MK.a[k]); if (ok) r++; if (MK.a[k] != null) P.a[id] = [ok ? 1 : 0, MK.a[k], Date.now()]; const s = EXN[q.ex][1]; by[s] ||= [0, 0]; by[s][1]++; if (ok) by[s][0]++; });
     P.mocks.push({ d: Date.now(), n: MK.q.length, r, u: MK.u }); save();
     main.innerHTML = `<div class="card" style="text-align:center"><div class="tiny">Your score</div><div class="score">${r} / ${MK.q.length}</div><div class="muted">${(r * 1.5).toFixed(1)} marks of ${MK.q.length * 1.5} · ${Math.round(r / MK.q.length * 100)}%</div>
       <div class="row" style="justify-content:center;margin-top:8px">${Object.entries(by).map(([s, [a, b]]) => `<span class="chip">${esc(s)} ${a}/${b}</span>`).join('')}</div>
-      <div class="row" style="justify-content:center;margin-top:12px"><a class="btn go" href="#mock" id="again">New mock</a></div></div><div class="card"><h3>${ic('chart-column')} Topic-wise result (weakest first)</h3><p class="tiny">Red = below 50% · Orange = below 70%. Tap a topic to read it again.</p>${weakHtml(MK.q.map(([u, id], k) => [u, id, MK.a[k] === UD[u].Q[id].ok]))}</div><h2>Review</h2>` +
-      MK.q.map(([u, id], k) => `<div class="tiny">Q${k + 1} · ${MK.a[k] == null ? 'not answered' : MK.a[k] === UD[u].Q[id].ok ? '✔ right' : '✗ wrong'}</div>` + qCard(UD[u], id, { noReveal: true })).join('');
+      <div class="row" style="justify-content:center;margin-top:12px"><a class="btn go" href="#mock" id="again">New mock</a></div></div><div class="card"><h3>${ic('chart-column')} Topic-wise result (weakest first)</h3><p class="tiny">Red = below 50% · Orange = below 70%. Tap a topic to read it again.</p>${weakHtml(MK.q.map(([u, id], k) => [u, id, MK.a[k] != null && right(UD[u].Q[id], MK.a[k])]))}</div><h2>Review</h2>` +
+      MK.q.map(([u, id], k) => `<div class="tiny">Q${k + 1} · ${MK.a[k] == null ? 'not answered' : right(UD[u].Q[id], MK.a[k]) ? '✔ right' : '✗ wrong'}</div>` + qCard(UD[u], id, { noReveal: true })).join('');
     $$('.q').forEach((c, k) => reveal(c, MK.a[k]));
     $('#again').onclick = () => { MK = null; };
     scrollTo(0, 0);
@@ -325,7 +346,7 @@
       if (h === 'units') return await vUnits();
       if ((m = h.match(/^u(\d+)$/))) return await vUnit(+m[1]);
       if ((m = h.match(/^u(\d+)-([a-z]\d)(?:-(warm|read|tn|prac))?$/))) return await vItem(+m[1], m[2], m[3]);
-      if ((m = h.match(/^tnq(?:-(\d+))?$/))) return await vTnq(m[1]);
+      if ((m = h.match(/^tnq(?:-(\d+))?(?:-(tn|tneb|gate|ese))?$/))) return await vTnq(m[1], m[2]);
       if ((m = h.match(/^mock(?:-(\d+))?$/))) return await vMock(m[1]);
       if (h === 'me') return await vMe();
       return await vHome();

@@ -9,7 +9,7 @@ import json, os, re, sys, html, importlib, collections
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path[:0] = [HERE, os.path.join(HERE, 'units')]
-from content import UNITS
+from content import UNITS, MOVE, MOVE_SB
 from build import isnum, qtext   # same theory/numerical rule as the PDF book
 APP = os.path.join(ROOT, 'tnpsc-app')
 J = lambda p: json.load(open(os.path.join(ROOT, p)))
@@ -57,7 +57,7 @@ def build(n):
         if getattr(M, 'SB_FIRST', False) and sb in SB: return SB[sb]   # the study site's own sub-topic label wins
         for k, r in KW:
             if r.search(text or ''): return k
-        return SB.get(sb) or M.DEFAULT[t]
+        return SB.get(sb) or M.DEFAULT.get(t) or M.ITEMS[0][0]
     os.makedirs(f'{APP}/img', exist_ok=True); os.makedirs(f'{APP}/data', exist_ok=True)
     items = {i[0]: dict(id=i[0], title=i[1], syl=i[2], part=i[0][0], warm=dict(zip(('what', 'hook', 'asks', 'idea'), TX.WARM[i[0]])),
                         read=collections.defaultdict(list), concepts=[], tn=[], tneb=[], gate=[], ese=[]) for i in M.ITEMS}
@@ -108,12 +108,27 @@ def build(n):
     def opts_of(x):
         oh = x.get('oh') or []
         return [[a, re.sub(r'\s*\(E\)\s*Answer not known.*$', '', b)] for a, b in oh if a != 'E' and plain(b).strip() != 'Answer not known'] if len(oh) >= 4 else None   # D often carries '(E) Answer not known'
+    # every TNPSC past question must be in the app: maths/physics-topic ones go to the unit the PDF book puts them in
+    # (content.MOVE / MOVE_SB); ones outside the written syllabus are kept with a note instead of being dropped
+    def moved_to(x):
+        un = MOVE.get(x['t']); out = False
+        for k, v in MOVE_SB.items():
+            if (x.get('sb') or '').startswith(k): un, out = (v, False) if v else (3, True)
+        return un, out
     for x in J('data/u.json'):
         t = x['t']
-        if t not in TOPICS or x['ex'] not in ('TNPSC', 'GATE', 'ESE', 'APGENCO'): continue
+        if x['ex'] not in ('TNPSC', 'GATE', 'ESE', 'APGENCO'): continue
+        outside = False
+        if t not in TOPICS:
+            if x['ex'] != 'TNPSC': continue
+            un, outside = moved_to(x)
+            if un != n: continue
         text = qtext(x)
-        if OTHER and OTHER.search(text): continue
-        if not wanted(t, x.get('sb') or text, x['id']): continue
+        if t in TOPICS:
+            if OTHER and OTHER.search(text): continue
+            if not wanted(t, x.get('sb') or text, x['id']):
+                if x['ex'] == 'TNPSC' and getattr(M, 'KEEP_OUT_TNPSC', False) and MOVE_OUT and x['id'] in MOVE_OUT['ids']: outside = True
+                else: continue
         if x['ex'] == 'GATE':
             if not (re.search(r'\b1 mark', x['src']) and x['ty'] == 'mcq'): continue          # 1-mark MCQs only
             if isnum(x) and sum(k == 'st' for k, _ in x.get('sh', [])) > 2: continue       # no long sums
@@ -123,6 +138,7 @@ def build(n):
         sol = [v for kk, v in x.get('sh', []) if kk in ('con', 'st')]
         why = next((v for kk, v in x.get('sh', []) if kk == 'why'), '')
         mis = next((v for kk, v in x.get('sh', []) if kk == 'mis'), '')
+        if outside: mis = '<b>Note:</b> asked by TNPSC, but outside the written 2026 syllabus – know it, but give it low priority.' + (' ' + mis if mis else '')
         L = [l for l in x.get('L', []) if l != 'E']
         Q[x['id']] = dict(ex=x['ex'], src=x['src'], sb=x.get('sb') or '', img=crop(f, y, w, h, 'q' + x['id'].replace('.', '-')),
                           o=opts_of(x), L=L, ok=L.index(KEY.get(x['id']) or x['ok'][0]) if (KEY.get(x['id']) or (x['ok'] and x['ok'][0])) in L else -1,
