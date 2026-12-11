@@ -11,26 +11,51 @@
   const LET = 'ABCD';
   const EXN = { TNPSC: ['tn', 'TNPSC'], TNEB: ['tneb', 'TNEB'], GATE: ['gate', 'GATE 1-mark'], ESE: ['ese', 'ESE'], APGENCO: ['ese', 'APGENCO'] };
 
+  /* ---------- icons (Lucide, ISC licence; inline so they work offline) ---------- */
+  const ICONS = {
+    'house': '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    'book-open': '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/>',
+    'circle-help': '<circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/>',
+    'timer': '<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
+    'trending-up': '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
+    'moon': '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
+    'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    'volume-2': '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+    'book-marked': '<path d="M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
+    'triangle-alert': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    'lightbulb': '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+    'book-open-text': '<path d="M12 5v16"/><path d="M16 13h2"/><path d="M16 9h2"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/><path d="M6 13h2"/><path d="M6 9h2"/>',
+    'chart-column': '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+    'eye': '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+    'file-text': '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    'flame': '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
+    'notebook-pen': '<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/>',
+    'star': '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/>',
+    'repeat': '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    'download': '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+    'play': '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>'
+  };
+  const ic = (n, fill) => `<svg class="ic" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
   /* ---------- progress (stays on this phone) ---------- */
   const P = (() => { try { return JSON.parse(localStorage.getItem('tn-p')) || {}; } catch (e) { return {}; } })();
   P.a ||= {}; P.seen ||= {}; P.mocks ||= [];
   const save = () => { try { localStorage.setItem('tn-p', JSON.stringify(P)); } catch (e) {} };
 
   /* ---------- theme ---------- */
-  const paintTheme = () => { $('#theme').textContent = document.documentElement.dataset.theme === 'night' ? '☀️' : '🌙'; };
+  const paintTheme = () => { $('#theme').innerHTML = ic(document.documentElement.dataset.theme === 'night' ? 'sun' : 'moon'); };
   $('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'night' ? 'day' : 'night'; document.documentElement.dataset.theme = t; localStorage.setItem('tn-theme', t); paintTheme(); };
   paintTheme();
 
   /* ---------- read aloud ---------- */
   function say(btn, text) {
     const S = window.speechSynthesis; if (!S) return toast('Read-aloud is not available in this browser.');
-    const on = btn.dataset.on; S.cancel(); $$('.say').forEach(b => { b.textContent = '🔊 Read aloud'; delete b.dataset.on; });
+    const on = btn.dataset.on; S.cancel(); $$('.say').forEach(b => { b.innerHTML = ic('volume-2') + ' Read aloud'; delete b.dataset.on; });
     if (on) return;
     const u = new SpeechSynthesisUtterance(text.replace(/\s+/g, ' ').replace(/[✓✗→⇒]/g, ' ')); u.lang = 'en-IN'; u.rate = +(localStorage.getItem('tn-rate') || 0.95);
-    u.onend = u.onerror = () => { btn.textContent = '🔊 Read aloud'; delete btn.dataset.on; };
+    u.onend = u.onerror = () => { btn.innerHTML = ic('volume-2') + ' Read aloud'; delete btn.dataset.on; };
     btn.dataset.on = 1; btn.textContent = '⏹ Stop'; S.speak(u);
   }
-  const sayBtn = id => `<button class="say" data-say="${id}">🔊 Read aloud</button>`;
+  const sayBtn = id => `<button class="say" data-say="${id}">${ic('volume-2')} Read aloud</button>`;
 
   /* ---------- data ---------- */
   let IDX = null; const UD = {};
@@ -50,7 +75,7 @@
     rows.forEach(([u, id, ok]) => { const U = UD[u], it = itemOfQ(U, id); if (!it) return; const k = u + '-' + it.id; (g[k] ||= [U, it, 0, 0])[3]++; if (ok) g[k][2]++; });
     const L = Object.values(g).sort((a, b) => a[2] / a[3] - b[2] / b[3] || b[3] - a[3]).slice(0, max || 99);
     return L.map(([U, it, r, a]) => { const p = Math.round(r / a * 100), c = p < 50 ? 'var(--bad)' : p < 70 ? 'var(--acc)' : 'var(--ok)';
-      return `<a class="item" href="#u${U.n}-${it.id}-read" style="--u:${U.col}"><span class="n">${it.id.toUpperCase()}</span><span class="t"><b>${esc(it.title)}</b><span class="tiny">Unit ${U.n} · ${esc(U.name)} · <b style="color:${c}">${r}/${a} right (${p}%)</b>${p < 50 ? ' · ⚠️ weak' : p < 70 ? ' · revise' : ''}</span><div class="bar"><i style="width:${p}%;background:${c}"></i></div></span>›</a>`; }).join('');
+      return `<a class="item" href="#u${U.n}-${it.id}-read" style="--u:${U.col}"><span class="n">${it.id.toUpperCase()}</span><span class="t"><b>${esc(it.title)}</b><span class="tiny">Unit ${U.n} · ${esc(U.name)} · <b style="color:${c}">${r}/${a} right (${p}%)</b>${p < 50 ? ' · ' + ic('triangle-alert') + ' weak' : p < 70 ? ' · revise' : ''}</span><div class="bar"><i style="width:${p}%;background:${c}"></i></div></span>›</a>`; }).join('');
   }
 
   /* ---------- a question ---------- */
@@ -60,7 +85,7 @@
     const body = q.img ? `<div class="qimg"><img loading="lazy" src="${q.img[0]}" width="${q.img[1]}" height="${q.img[2]}" alt="Question"></div>` : `<div class="qt">${esc(q.q)}</div>`;
     const opts = q.o && !q.img ? `<div class="opts">${q.o.map(([l, t], i) => `<button class="opt" data-i="${i}"><b>${esc(l)}</b><span>${t}</span></button>`).join('')}</div>`
       : `<div class="lets">${(q.L.length ? q.L : ['A', 'B', 'C', 'D']).map((l, i) => `<button class="opt" data-i="${i}"><b>${esc(l)}</b></button>`).join('')}</div>`;
-    return `<div class="q" data-q="${id}" data-u="${U.n}">${head}${body}${opts}<div class="row" style="margin-top:10px">${o.noReveal ? '' : '<button class="btn sm rv">👀 Show answer &amp; explanation</button>'}</div><div class="exp hide"></div></div>`;
+    return `<div class="q" data-q="${id}" data-u="${U.n}">${head}${body}${opts}<div class="row" style="margin-top:10px">${o.noReveal ? '' : '<button class="btn sm rv">' + ic('eye') + ' Show answer &amp; explanation</button>'}</div><div class="exp hide"></div></div>`;
   }
   // I_a -> I<sub>a</sub> (subscripts typed with an underscore in the source notes)
   const sub = h => h.replace(/(^|[^A-Za-z0-9])([A-Za-zφωθδ])_\{?([A-Za-z0-9]{1,4})\}?/g, '$1$2<sub>$3</sub>');
@@ -70,8 +95,8 @@
     const B = U && U.B; if (!B) return '';
     const it = U.items.find(i => i.tn.includes(id)); if (it && B.skip.includes(it.id)) return '';
     const m = B.map[id];
-    if (!m) return `<div class="bk no">📘 Not found in the Class 6–12 school books we checked</div>`;
-    return `<div class="bk"><b>📘 ${esc(bkName(m))} · ${m.page ? 'page ' + m.page : 'PDF page ' + m.pdf}</b> <span class="chip">${m.conf === 'H' ? 'Sure' : 'Likely'}</span>`
+    if (!m) return `<div class="bk no">${ic('book-marked')} Not found in the Class 6–12 school books we checked</div>`;
+    return `<div class="bk"><b>${ic('book-marked')} ${esc(bkName(m))} · ${m.page ? 'page ' + m.page : 'PDF page ' + m.pdf}</b> <span class="chip">${m.conf === 'H' ? 'Sure' : 'Likely'}</span>`
       + (m.unit ? `<div>Lesson: <b>${esc(m.unit)}</b></div>` : '') + (m.lines.length ? `<ul>${m.lines.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
       + (m.also || []).map(a => `<div class="tiny">Also: ${esc(bkName(a))}, ${a.page ? 'page ' + a.page : 'PDF page ' + a.pdf}</div>`).join('') + '</div>';
   }
@@ -112,14 +137,14 @@
     const U = R.length ? await unit(R[0].n) : null;
     let warm = '';
     if (U) { const day = Math.floor(Date.now() / 864e5), it = U.items[day % U.items.length];
-      warm = `<div class="card warm" style="--u:${U.col}"><div class="tiny">Today's warm-up · Unit ${U.n}</div><h3>${esc(it.title)}</h3><p id="wd">${esc(it.warm.what)}</p><div class="hook">💡 ${esc(it.warm.hook)}</div>
+      warm = `<div class="card warm" style="--u:${U.col}"><div class="tiny">Today's warm-up · Unit ${U.n}</div><h3>${esc(it.title)}</h3><p id="wd">${esc(it.warm.what)}</p><div class="hook">${ic('lightbulb')} ${esc(it.warm.hook)}</div>
         <div class="row">${sayBtn('wd')}<a class="btn sm go" href="#u${U.n}-${it.id}-read">Read it</a><a class="btn sm" href="#u${U.n}-${it.id}-tn">TNPSC questions</a></div></div>`; }
     const tot = Object.keys(P.a).length, right = Object.values(P.a).filter(x => x[0]).length;
     main.innerHTML = `<div class="card hero"><h1>TNPSC AE · Electrical (Code 400)</h1><p>Every question is an MCQ with the same marks, and about 7 in 10 are theory. So: no theory point missed, short sums only, and lots of TNPSC-style practice.</p>
       <div class="tiles"><div><b>200</b>MCQs · Paper II</div><div><b>54 s</b>per question</div><div><b>~70%</b>theory</div><div><b>${tot}</b>answered${tot ? ` · ${Math.round(right / tot * 100)}% right` : ''}</div></div></div>
-      ${P.last ? `<a class="btn go" href="${P.last}">▶ Continue where you stopped</a>` : ''}${warm}
+      ${P.last ? `<a class="btn go" href="${P.last}">${ic('play')} Continue where you stopped</a>` : ''}${warm}
       <h2>Syllabus units</h2><div class="units">${I.units.map(unitCard).join('')}</div>
-      <div class="card"><h3>How to use this app</h3><ul class="small"><li><b>Warm-up</b> – 1 minute to get into a topic, with a memory hook and how TNPSC asks it.</li><li><b>Read</b> – the theory for each syllabus item: key points from TNPSC, TNEB and GATE 1-mark questions, diagrams, formulas, tables, traps and TNEB solved sums.</li><li><b>TNPSC Qs</b> – real TNPSC questions topic-wise, with every option explained.</li><li><b>Practice</b> – TNEB, GATE 1-mark and ESE/APGENCO theory MCQs on the same item.</li><li><b>Mock</b> – a timed CBT-style test, 54 s a question.</li><li>Works offline once a unit is saved; 🌙 for night reading; 🔊 to listen while travelling.</li></ul></div>`;
+      <div class="card"><h3>How to use this app</h3><ul class="small"><li><b>Warm-up</b> – 1 minute to get into a topic, with a memory hook and how TNPSC asks it.</li><li><b>Read</b> – the theory for each syllabus item: key points from TNPSC, TNEB and GATE 1-mark questions, diagrams, formulas, tables, traps and TNEB solved sums.</li><li><b>TNPSC Qs</b> – real TNPSC questions topic-wise, with every option explained.</li><li><b>Practice</b> – TNEB, GATE 1-mark and ESE/APGENCO theory MCQs on the same item.</li><li><b>Mock</b> – a timed CBT-style test, 54 s a question.</li><li>Works offline once a unit is saved; ${ic('moon')} for night reading; ${ic('volume-2')} to listen while travelling.</li></ul></div>`;
   }
   function unitCard(u) {
     return u.ready ? `<a class="unit" href="#u${u.n}" style="--c:${u.col}"><div class="k">Unit ${u.n} · ${u.q} official Qs</div><h3>${esc(u.name)}</h3><div class="small muted">${u.tn} TNPSC Qs · ${u.nq} questions in all · ${100 - u.num}% theory</div><div class="bar" style="margin-top:8px"><i style="width:${pctUnit(u)}%"></i></div></a>`
@@ -137,7 +162,7 @@
       return `<a class="item" href="#u${n}-${it.id}" style="--u:${U.col}"><span class="n">${it.id.toUpperCase()}</span><span class="t"><b>${esc(it.title)}</b><span class="tiny">${it.tn.length} TNPSC · ${it.tneb.length + it.gate.length + it.ese.length} practice${d ? ` · <span class="done">${d}% done</span>` : ''}</span></span><span>›</span></a>`; }).join('')}</div>`).join('');
     main.innerHTML = `${crumbs(['#units', 'Syllabus'], [0, 'Unit ' + n])}<div class="card" style="border-top:5px solid ${U.col}"><div class="tiny">Unit ${n}</div><h1>${esc(U.name)}</h1>
       <div class="row small"><span class="chip">${U.q} official questions</span><span class="chip">${Math.min(...U.act)}–${Math.max(...U.act)} asked in the last 4 papers</span></div>
-      <h3>How to approach this unit</h3><ul id="how">${U.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="row">${sayBtn('how')}<button class="btn sm" id="off">⬇ Save this unit for offline</button><a class="btn sm" href="../tnpsc/TNPSC-AE-${n > 10 ? 'Paper1' : 'EEE'}-U${String(n).padStart(2, '0')}-${['', 'Circuits', 'Fields', 'Measurements', 'Control', 'Machines', 'Power-Systems', 'Analog-Digital', 'Power-Electronics', 'Processors-Communication', 'Renewable-Energy', 'Aptitude', 'General-Studies', 'Tamil'][n]}.pdf" target="_blank" rel="noopener">📕 Unit PDF</a><a class="btn sm" href="#mock-${n}">⏱ Mock on this unit</a></div>
+      <h3>How to approach this unit</h3><ul id="how">${U.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="row">${sayBtn('how')}<button class="btn sm" id="off">${ic('download')} Save this unit for offline</button><a class="btn sm" href="../tnpsc/TNPSC-AE-${n > 10 ? 'Paper1' : 'EEE'}-U${String(n).padStart(2, '0')}-${['', 'Circuits', 'Fields', 'Measurements', 'Control', 'Machines', 'Power-Systems', 'Analog-Digital', 'Power-Electronics', 'Processors-Communication', 'Renewable-Energy', 'Aptitude', 'General-Studies', 'Tamil'][n]}.pdf" target="_blank" rel="noopener">${ic('file-text')} Unit PDF</a><a class="btn sm" href="#mock-${n}">${ic('timer')} Mock on this unit</a></div>
       <details><summary class="small"><b>Official syllabus text</b></summary><p class="small muted">${esc(U.syl)}</p></details></div>${coverage(U)}${parts}`;
     $('#off').onclick = () => saveOffline(U);
   }
@@ -153,9 +178,9 @@
       const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
       return `<tr><td>${esc(it.title)}</td><td>${n}</td><td>${n ? Math.round(hit.length / n * 100) : 0}%</td><td class="tiny">${top ? esc(top[0]) + ` (${top[1]})` : '–'}</td></tr>`; }).join('');
     const pdf = k => `../tnpsc/school-books/TNPSC-AE-Paper1-${tag}-School-Books-part${k}.pdf`;
-    return `<div class="card"><h3>📘 Syllabus → past questions → school book</h3><p class="small muted">For each topic: how many TNPSC questions, how many are in the Samacheer school books, and the lesson to read first. Open any question and press "Show answer" to see its book, class, term, lesson and page.</p>
+    return `<div class="card"><h3>${ic('book-marked')} Syllabus → past questions → school book</h3><p class="small muted">For each topic: how many TNPSC questions, how many are in the Samacheer school books, and the lesson to read first. Open any question and press "Show answer" to see its book, class, term, lesson and page.</p>
       <div class="tw"><table class="cov"><tr><th>Topic</th><th>Qs</th><th>In books</th><th>Read first</th></tr>${rows}</table></div>
-      <div class="row"><a class="btn sm" href="${pdf(1)}" target="_blank" rel="noopener">📘 School-book PDF · part 1</a><a class="btn sm" href="${pdf(2)}" target="_blank" rel="noopener">📘 Part 2</a></div></div>`;
+      <div class="row"><a class="btn sm" href="${pdf(1)}" target="_blank" rel="noopener">${ic('book-marked')} School-book PDF · part 1</a><a class="btn sm" href="${pdf(2)}" target="_blank" rel="noopener">${ic('book-marked')} Part 2</a></div></div>`;
   }
   async function saveOffline(U) {
     const L = [...new Set([...Object.values(U.Q).map(q => q.img && q.img[0]), ...U.items.flatMap(i => (i.read.fig || []).map(f => f.img[0]))].filter(Boolean))];
@@ -168,11 +193,11 @@
     setNav('units'); const U = await unit(n), it = itemOf(U, id); if (!it) return vUnit(n);
     tab ||= 'warm'; P.last = location.hash; P.seen[n + id] = Date.now(); save();
     const k = U.items.indexOf(it), prev = U.items[k - 1], next = U.items[k + 1];
-    const tabs = [['warm', '🔥 Warm-up'], ['read', '📖 Read'], ['tn', `❓ TNPSC Qs (${it.tn.length})`], ['prac', `📝 Practice (${it.tneb.length + it.gate.length + it.ese.length})`]];
+    const tabs = [['warm', ic('flame') + ' Warm-up'], ['read', ic('book-open-text') + ' Read'], ['tn', `${ic('circle-help')} TNPSC Qs (${it.tn.length})`], ['prac', `${ic('notebook-pen')} Practice (${it.tneb.length + it.gate.length + it.ese.length})`]];
     let body = '';
-    if (tab === 'warm') body = `<div class="card warm" style="--u:${U.col}"><div id="wm"><p>${esc(it.warm.what)}</p><div class="hook">💡 Memory hook: ${esc(it.warm.hook)}</div>
+    if (tab === 'warm') body = `<div class="card warm" style="--u:${U.col}"><div id="wm"><p>${esc(it.warm.what)}</p><div class="hook">${ic('lightbulb')} Memory hook: ${esc(it.warm.hook)}</div>
         <h3>How TNPSC asks it</h3><ul>${it.warm.asks.map(a => `<li>${esc(a)}</li>`).join('')}</ul><h3>Study idea</h3><p>${esc(it.warm.idea)}</p></div>${sayBtn('wm')}</div>
-        <div class="card"><div class="tiny">Syllabus words</div><p class="small">${esc(it.syl)}</p><div class="row"><a class="btn go" href="#u${n}-${id}-read">📖 Read the theory</a><a class="btn" href="#u${n}-${id}-tn">❓ See how TNPSC asks</a></div></div>`;
+        <div class="card"><div class="tiny">Syllabus words</div><p class="small">${esc(it.syl)}</p><div class="row"><a class="btn go" href="#u${n}-${id}-read">${ic('book-open-text')} Read the theory</a><a class="btn" href="#u${n}-${id}-tn">${ic('circle-help')} See how TNPSC asks</a></div></div>`;
     if (tab === 'read') body = readHtml(U, it);
     if (tab === 'tn') body = it.tn.length ? `<p class="muted small">Real TNPSC questions on this item. Tap an option to answer, or “Show answer” to study. Every option is explained.</p>${it.tn.map(q => qCard(U, q)).join('')}`
       : `<div class="card">No TNPSC question has been asked on this item in the papers we have – it can still come. Read it and try the Practice tab.</div>`;
@@ -216,7 +241,7 @@
       <h3>Units</h3><div class="seg" id="mu">${R.map(u => `<label><input type="checkbox" value="${u.n}" ${!n || +n === u.n ? 'checked' : ''}><span>Unit ${u.n} · ${esc(u.name)}</span></label>`).join('')}</div>
       <h3>Questions</h3><div class="seg" id="mn">${[10, 25, 50, 100].map((k, i) => `<label><input type="radio" name="mn" value="${k}" ${i === 1 ? 'checked' : ''}><span>${k}</span></label>`).join('')}</div>
       <h3>From</h3><div class="seg" id="ms"><label><input type="radio" name="ms" value="all" checked><span>All sources</span></label><label><input type="radio" name="ms" value="tn"><span>TNPSC only</span></label><label><input type="radio" name="ms" value="weak"><span>My wrong answers</span></label></div>
-      <div class="row" style="margin-top:14px"><button class="btn go" id="start">▶ Start</button></div></div>
+      <div class="row" style="margin-top:14px"><button class="btn go" id="start">${ic('play')} Start</button></div></div>
       ${P.mocks.length ? `<div class="card"><h3>Past mocks</h3>${P.mocks.slice(-8).reverse().map(m => `<div class="concept"><p>${new Date(m.d).toLocaleDateString('en-IN')} · Unit ${m.u} · ${m.n} Qs</p><b>${m.r}/${m.n}</b></div>`).join('')}</div>` : ''}`;
     if (wantWeak) { wantWeak = 0; $$('#mu input').forEach(i => i.checked = true); $('#ms input[value=weak]').checked = true; }
     $('#start').onclick = () => {
@@ -236,7 +261,7 @@
     clearInterval(tick); const [u, id] = MK.q[MK.i], U = UD[u];
     main.innerHTML = `<div class="timer"><span>Q ${MK.i + 1} / ${MK.q.length}</span><span id="tl"></span><button class="btn sm" id="sub">Submit</button></div>
       <div class="mockq">${qCard(U, id, { noReveal: true })}</div>
-      <div class="row"><button class="btn sm" id="pv">‹ Previous</button><button class="btn sm" id="cl">Clear</button><button class="btn sm" id="mr">${MK.m[MK.i] ? '★ Marked' : '☆ Mark for review'}</button><button class="btn go" id="nx">Save &amp; Next ›</button></div>
+      <div class="row"><button class="btn sm" id="pv">‹ Previous</button><button class="btn sm" id="cl">Clear</button><button class="btn sm" id="mr">${MK.m[MK.i] ? ic('star', 1) + ' Marked' : ic('star') + ' Mark for review'}</button><button class="btn go" id="nx">Save &amp; Next ›</button></div>
       <div class="card"><div class="pal">${MK.q.map((_, k) => `<button data-k="${k}" class="${MK.a[k] != null ? 'a' : ''} ${MK.m[k] ? 'r' : ''} ${k === MK.i ? 'c' : ''}">${k + 1}</button>`).join('')}</div><p class="tiny">Green = answered · Yellow = marked for review</p></div>`;
     const card = $('.mockq .q'), btns = [...card.querySelectorAll('.opt')];
     const paint = () => btns.forEach((b, k) => b.classList.toggle('sel', MK.a[MK.i] === k)); paint();
@@ -247,7 +272,7 @@
     $('#nx').onclick = () => { if (MK.i < MK.q.length - 1) { MK.i++; mockQ(); } else toast('Last question – press Submit when ready.'); };
     $$('.pal button').forEach(b => b.onclick = () => { MK.i = +b.dataset.k; mockQ(); });
     $('#sub').onclick = () => { const left = MK.a.filter(x => x == null).length; if (!left || confirm(`${left} question(s) not answered. Submit anyway?`)) mockEnd(); };
-    const t = () => { const s = Math.max(0, Math.round((MK.end - Date.now()) / 1000)); const el = $('#tl'); if (el) el.textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (!s) mockEnd(); };
+    const t = () => { const s = Math.max(0, Math.round((MK.end - Date.now()) / 1000)); const el = $('#tl'); if (el) el.innerHTML = `${ic('timer')} ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (!s) mockEnd(); };
     t(); tick = setInterval(t, 1000); scrollTo(0, 0);
   }
   function mockEnd() {
@@ -257,7 +282,7 @@
     P.mocks.push({ d: Date.now(), n: MK.q.length, r, u: MK.u }); save();
     main.innerHTML = `<div class="card" style="text-align:center"><div class="tiny">Your score</div><div class="score">${r} / ${MK.q.length}</div><div class="muted">${(r * 1.5).toFixed(1)} marks of ${MK.q.length * 1.5} · ${Math.round(r / MK.q.length * 100)}%</div>
       <div class="row" style="justify-content:center;margin-top:8px">${Object.entries(by).map(([s, [a, b]]) => `<span class="chip">${esc(s)} ${a}/${b}</span>`).join('')}</div>
-      <div class="row" style="justify-content:center;margin-top:12px"><a class="btn go" href="#mock" id="again">New mock</a></div></div><div class="card"><h3>📊 Topic-wise result (weakest first)</h3><p class="tiny">Red = below 50% · Orange = below 70%. Tap a topic to read it again.</p>${weakHtml(MK.q.map(([u, id], k) => [u, id, MK.a[k] === UD[u].Q[id].ok]))}</div><h2>Review</h2>` +
+      <div class="row" style="justify-content:center;margin-top:12px"><a class="btn go" href="#mock" id="again">New mock</a></div></div><div class="card"><h3>${ic('chart-column')} Topic-wise result (weakest first)</h3><p class="tiny">Red = below 50% · Orange = below 70%. Tap a topic to read it again.</p>${weakHtml(MK.q.map(([u, id], k) => [u, id, MK.a[k] === UD[u].Q[id].ok]))}</div><h2>Review</h2>` +
       MK.q.map(([u, id], k) => `<div class="tiny">Q${k + 1} · ${MK.a[k] == null ? 'not answered' : MK.a[k] === UD[u].Q[id].ok ? '✔ right' : '✗ wrong'}</div>` + qCard(UD[u], id, { noReveal: true })).join('');
     $$('.q').forEach((c, k) => reveal(c, MK.a[k]));
     $('#again').onclick = () => { MK = null; };
@@ -272,9 +297,9 @@
     const ut = ready().map(u => { const A = all.filter(x => x[0] === u.n), r = A.filter(x => x[2]).length; return [UD[u.n], A.length, r]; }).filter(x => x[1]);
     const wrong = all.filter(x => !x[2]).length;
     main.innerHTML = `<h1>My progress</h1><p class="small muted">Saved on this phone only.</p>
-      ${ut.length ? `<div class="card"><h3>📊 Unit-wise result</h3>${ut.sort((a, b) => a[2] / a[1] - b[2] / b[1]).map(([U, a, r]) => { const p = Math.round(r / a * 100), c = p < 50 ? 'var(--bad)' : p < 70 ? 'var(--acc)' : 'var(--ok)'; return `<a class="item" href="#u${U.n}" style="--u:${U.col}"><span class="n">${U.n}</span><span class="t"><b>${esc(U.name)}</b><span class="tiny"><b style="color:${c}">${r}/${a} right (${p}%)</b>${p < 50 ? ' · ⚠️ weak' : ''}</span><div class="bar"><i style="width:${p}%;background:${c}"></i></div></span>›</a>`; }).join('')}</div>` : '<div class="card"><p>Answer some questions or take a mock – your weak topics will show here.</p></div>'}
-      ${weak.length ? `<div class="card"><h3>⚠️ Where I am weak – revise these first</h3><p class="tiny">Topics below 70% right, weakest first. Tap to read again.</p>${weakHtml(all.filter(([u, id]) => weak.some(([U, it]) => U.n === u && itemOfQ(U, id) === it)))}
-        ${wrong ? `<div class="row" style="margin-top:8px"><a class="btn go" href="#mock" id="redo">🔁 Mock on my ${wrong} wrong answers</a></div>` : ''}</div>` : ''}
+      ${ut.length ? `<div class="card"><h3>${ic('chart-column')} Unit-wise result</h3>${ut.sort((a, b) => a[2] / a[1] - b[2] / b[1]).map(([U, a, r]) => { const p = Math.round(r / a * 100), c = p < 50 ? 'var(--bad)' : p < 70 ? 'var(--acc)' : 'var(--ok)'; return `<a class="item" href="#u${U.n}" style="--u:${U.col}"><span class="n">${U.n}</span><span class="t"><b>${esc(U.name)}</b><span class="tiny"><b style="color:${c}">${r}/${a} right (${p}%)</b>${p < 50 ? ' · ' + ic('triangle-alert') + ' weak' : ''}</span><div class="bar"><i style="width:${p}%;background:${c}"></i></div></span>›</a>`; }).join('')}</div>` : '<div class="card"><p>Answer some questions or take a mock – your weak topics will show here.</p></div>'}
+      ${weak.length ? `<div class="card"><h3>${ic('triangle-alert')} Where I am weak – revise these first</h3><p class="tiny">Topics below 70% right, weakest first. Tap to read again.</p>${weakHtml(all.filter(([u, id]) => weak.some(([U, it]) => U.n === u && itemOfQ(U, id) === it)))}
+        ${wrong ? `<div class="row" style="margin-top:8px"><a class="btn go" href="#mock" id="redo">${ic('repeat')} Mock on my ${wrong} wrong answers</a></div>` : ''}</div>` : ''}
       <div class="card"><h3>Every syllabus item</h3>${rows.map(([U, it, a, r, t]) => `<a class="item" href="#u${U.n}-${it.id}" style="--u:${U.col}"><span class="n">${it.id.toUpperCase()}</span><span class="t"><b>${esc(it.title)}</b><span class="tiny">${a}/${t} tried${a ? ` · ${Math.round(r / a * 100)}% right` : ''}</span><div class="bar"><i style="width:${t ? a / t * 100 : 0}%;background:${U.col}"></i></div></span></a>`).join('')}</div>
       <div class="card"><h3>Read-aloud speed</h3><input type="range" min="0.7" max="1.3" step="0.05" value="${localStorage.getItem('tn-rate') || 0.95}" id="rate" style="width:100%"></div>
       <div class="row"><button class="btn sm" id="reset">Reset my progress</button></div>`;
