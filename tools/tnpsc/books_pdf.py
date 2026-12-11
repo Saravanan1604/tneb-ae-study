@@ -1,10 +1,10 @@
-"""GS past questions mapped to Tamil Nadu school books (Samacheer, Tamil medium).
-Reads tnpsc-app/data/u12.json (questions, 4-option explanations) and tnpsc-app/data/u12_books.json
+"""Paper I past questions (U11 Aptitude, U12 GS, U13 Tamil) mapped to Tamil Nadu school books (Samacheer, Tamil medium).
+Reads tnpsc-app/data/uNN.json (questions, 4-option explanations) and tnpsc-app/data/uNN_books.json
 (for each question: book, class, term, lesson, printed page, matching lines from the book).
 Front: analysis pages with bar charts (which book / class / topic gives most questions, which are not in any book).
 Then topic-wise: question, answer, all 4 options explained, and the school-book source with bullet points.
-Usage: python3 tools/tnpsc/gs_books_pdf.py OUT_DIR
-then:  node tools/tnpsc/print_unit.js OUT_DIR/GS_BOOKS.html OUT.pdf "Paper I · GS from school books" """
+Usage: python3 tools/tnpsc/books_pdf.py 12 OUT_DIR   (11, 12 or 13)
+then:  node tools/tnpsc/print_unit.js OUT_DIR/U12_BOOKS.html OUT.pdf "Paper I · GS from school books" """
 import json, os, sys, collections
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from unit_pdf import CSS, sec, tn_question, esc, APP
@@ -50,8 +50,15 @@ def where_box(m):
             + (f'<div>Lesson: <b>{esc(m["unit"])}</b></div>' if m.get('unit') else '')
             + f'<div class="mu" style="font-size:7.8pt">Book lines with the key words (OCR):</div><ul>{lines}</ul>{also}</div>')
 
-def build(out):
-    D = json.load(open(f'{APP}/data/u12.json')); B = json.load(open(f'{APP}/data/u12_books.json'))
+CFG = {
+    11: dict(name='Aptitude', h1='Aptitude from School Maths Books', books='Class 6–10 Maths (all terms)', sub='Books by class'),
+    12: dict(name='GS', h1='General Studies from School Books', books='Class 6–10 Science and Social Science (all terms), Class 11–12 History, Geography, Economics, Political Science', sub='Science vs Social Science books'),
+    13: dict(name='Tamil', h1='Tamil from School Tamil Books (தமிழ்)', books='Class 6–12 Tamil (all terms)', sub='Books by class'),
+}
+
+def build(u, out):
+    C = CFG[u]
+    D = json.load(open(f'{APP}/data/u{u}.json')); B = json.load(open(f'{APP}/data/u{u}_books.json'))
     M = B['map']; skip = set(B['skip'])
     titles = {it['id']: it['title'] for it in D['items']}
     allq = [(it['id'], qid) for it in D['items'] for qid in it['tn']]
@@ -62,7 +69,7 @@ def build(out):
     bycls = collections.Counter(f'Class {M[q]["cls"]}' for _, q in found)
     bysub = collections.Counter(M[q]['subj'] for _, q in found)
     top = byb.most_common(1)[0] if byb else ('–', 0)
-    kpi = (f'<div class="kpi"><div><b>{len(allq)}</b><span>GS past questions</span></div>'
+    kpi = (f'<div class="kpi"><div><b>{len(allq)}</b><span>{C["name"]} past questions</span></div>'
            f'<div><b>{len(found)}</b><span>found in a school book ({100*len(found)//max(1,len(chk))}% of {len(chk)} checked)</span></div>'
            f'<div><b>{len(nf)}</b><span>not found in any book</span></div>'
            f'<div><b>{len(allq)-len(chk)}</b><span>not checked: {esc(", ".join(titles[s] for s in skip))}</span></div></div>')
@@ -75,20 +82,20 @@ def build(out):
     a1 = (kpi + f'<p>Book that gives the most questions: <b>{esc(top[0])}</b> — {top[1]} questions.</p>'
           + bars([(k, v, False) for k, v in byb.most_common(25)], 'Questions per school book (top 25)')
           + '\x1f' + bars([(k, bycls[k], False) for k in sorted(bycls)], 'Questions per class')
-          + bars([(k, v, False) for k, v in bysub.most_common()] + [('Not in any book', len(nf), True)], 'Science vs Social Science books')
-          + '\x1f' + bars([(titles[t], sum(1 for x, q in found if x == t), False) for t in titles if t not in skip], 'Found questions per GS topic')
-          + f'<table class="t"><tr><th>GS topic</th><th class="r">Qs</th><th class="r">In book</th><th class="r">Not in book</th><th>Top book</th></tr>{trows}</table>')
+          + bars([(k, v, False) for k, v in bysub.most_common()] + [('Not in any book', len(nf), True)], C['sub'])
+          + '\x1f' + bars([(titles[t], sum(1 for x, q in found if x == t), False) for t in titles if t not in skip], f'Found questions per {C["name"]} topic')
+          + f'<table class="t"><tr><th>{C["name"]} topic</th><th class="r">Qs</th><th class="r">In book</th><th class="r">Not in book</th><th>Top book</th></tr>{trows}</table>')
     nrows = ''.join(f'<tr><td>{esc(titles[t])}</td><td>{esc(D["Q"][q]["src"].split(" · ")[1] if " · " in D["Q"][q]["src"] else D["Q"][q]["src"])} Q{esc(D["Q"][q]["src"].rsplit("Q",1)[-1])}</td>'
                     f'<td>{esc(D["Q"][q]["q"].split("<br>")[0][:110])}</td></tr>' for t, q in nf)
     a2 = (f'<p class="mu">These {len(nf)} questions had no clear match in the books. Most are outside the school syllabus, or the book uses different words (OCR can also miss words).</p>'
           f'<table class="t"><tr><th>Topic</th><th>Paper</th><th>Question</th></tr>{nrows}</table>')
-    how = ('<ul><li>Books: Tamil Nadu Samacheer Kalvi, Tamil medium — Class 6–10 Science and Social Science (all terms), Class 11–12 History, Geography, Economics, Political Science. Newest edition only.</li>'
+    how = (f'<ul><li>Books: Tamil Nadu Samacheer Kalvi, Tamil medium — {C["books"]}. Newest edition only.</li>'
            '<li>Every book page was read by OCR (Tamil). Each question\'s key words were searched in every page. Rare words score high.</li>'
            '<li><b>Sure</b> = two or more key words on the page, or one rare word. <b>Likely</b> = one less common word. Weaker matches are counted as "not found".</li>'
            '<li>Page = the number printed on the book page. Bullet lines are copied from the book page (OCR, so a letter may be wrong).</li>'
            f'<li>{esc(", ".join(titles[s] for s in skip))}: not school-book topics, so not checked.</li></ul>')
-    body = [f'<div class="cover"><div class="vol">TNPSC AE · Paper I · Unit 12 · School-book map</div><h1>General Studies from School Books</h1>'
-            f'<p>Every GS past question, topic-wise: the question, the answer, all 4 options explained, and the school book it comes from — class, term, lesson and page — with the book\'s own lines.</p></div>',
+    body = [f'<div class="cover"><div class="vol">TNPSC AE · Paper I · Unit {u} · School-book map</div><h1>{C["h1"]}</h1>'
+            f'<p>Every {C["name"]} past question, topic-wise: the question, the answer, all 4 options explained, and the school book it comes from — class, term, lesson and page — with the book\'s own lines.</p></div>',
             sec('i', 'yellow', 'How this was checked', how), sec('ii', 'green', 'Analysis — where the questions come from', a1),
             sec('iii', 'red', f'Questions not found in any school book ({len(nf)})', a2)]
     n = 0
@@ -100,11 +107,11 @@ def build(out):
             qs += tn_question(n, q)[:-len('</div>\x1f')] + box + '</div>\x1f'
         f = sum(1 for q in it['tn'] if M.get(q))
         note = 'not a school-book topic' if it['id'] in skip else f'{f} of {len(it["tn"])} found in school books'
-        body.append('<div style="break-before:page"></div>' + sec(f'12.{k}', 'blue', esc(it['title']), qs, note))
-    os.makedirs(out, exist_ok=True); f = os.path.join(out, 'GS_BOOKS.html')
-    open(f, 'w').write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>TNPSC AE · Paper I · GS from school books</title>'
+        body.append('<div style="break-before:page"></div>' + sec(f'{u}.{k}', 'blue', esc(it['title']), qs, note))
+    os.makedirs(out, exist_ok=True); f = os.path.join(out, f'U{u}_BOOKS.html')
+    open(f, 'w').write(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>TNPSC AE · Paper I · {C["name"]} from school books</title>'
                        f'<style>{CSS}{EXTRA}</style></head><body>{"".join(body)}</body></html>')
     print(f, n, 'questions;', len(found), 'found;', len(nf), 'not found')
 
 if __name__ == '__main__':
-    build(sys.argv[1])
+    build(int(sys.argv[1]), sys.argv[2])
