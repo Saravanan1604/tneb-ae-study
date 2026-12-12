@@ -8,7 +8,7 @@ from xml.sax.saxutils import escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mm_base import plain
-import mm_eee_a, mm_eee_b, mm_p1, mm_scenes
+import mm_eee_a, mm_eee_b, mm_p1, mm_p1b, mm_scenes
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 APP = os.path.join(ROOT, 'tnpsc-app')
@@ -229,7 +229,7 @@ def speech(mp):
     return '. '.join(s.strip(' .') for s in out if s)
 
 def main():
-    maps = mm_eee_a.MAPS + mm_eee_b.MAPS + mm_p1.MAPS
+    maps = mm_eee_a.MAPS + mm_eee_b.MAPS + mm_p1.MAPS + mm_p1b.MAPS
     maps.sort(key=lambda m: ORDER.index(m['u']))
     seen, bad, nchk = {}, [], 0
     os.makedirs(OUT, exist_ok=True)
@@ -255,7 +255,7 @@ def main():
     if bad:
         print('CHECK FAILED', bad); sys.exit(1)
     units = [{'n': u, 'name': UNITS[u][0], 'col': UNITS[u][1], 'k': seen[u]} for u in ORDER if u in seen]
-    json.dump({'v': 6, 'units': units, 'maps': out}, open(os.path.join(APP, 'data', 'maps.json'), 'w'), ensure_ascii=False)
+    json.dump({'v': 7, 'units': units, 'maps': out}, open(os.path.join(APP, 'data', 'maps.json'), 'w'), ensure_ascii=False)
     print('maps', len(out), seen, 'checks', nchk, 'formulas', sum(m['n'] for m in out))
     if '--share' in sys.argv:
         d = os.path.join(SHARE, 'maps'); os.makedirs(d, exist_ok=True)

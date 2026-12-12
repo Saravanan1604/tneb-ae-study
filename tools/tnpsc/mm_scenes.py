@@ -711,3 +711,181 @@ SCENES.update({
     'Thirukkural numbers': banyan, 'TN freedom and social movements': train_tn, 'Constitution key numbers': house,
     'Economy and schemes timeline': train_econ,
 })
+
+# ---------------- Aptitude, second set ----------------
+def buckets(T):
+    s = []
+    for i, h in enumerate((40, 90, 60, 110, 50)):
+        x = 30 + i * 56
+        s += [f'<rect x="{x}" y="60" width="44" height="120" rx="6" fill="#fff" stroke="#64748b" stroke-width="2"/>',
+              f'<rect x="{x+2}" y="{178-h}" width="40" height="{h}" fill="#bae6fd"/>']
+    s += [f'<line x1="24" y1="108" x2="310" y2="108" stroke="{O}" stroke-width="3" stroke-dasharray="7 5"/>',
+          T(170, 46, 'சம மட்டம் = average (70)', 13, O, 800, 'middle'), T(170, 205, '40 + 90 + 60 + 110 + 50 = 350, ÷ 5', 12, K, 700, 'middle'),
+          T(340, 50, 'Average = Sum/n', 15, K, 800), T(340, 84, 'Sum = Average × n', 13, B, 700),
+          T(340, 114, 'புது ஆள் = பழைய avg + (n + 1)d', 13, O, 700), T(340, 144, 'தொடர் எண்கள்: (முதல் + கடைசி)/2', 13, P, 700),
+          T(340, 174, 'சம தூரம்: 2xy/(x + y)', 13, G, 700)]
+    return ''.join(s)
+
+def pricetag(T):
+    s = [f'<polygon points="40,70 90,30 260,30 260,190 90,190" fill="#fef3c7" stroke="{Y}" stroke-width="3"/>', f'<circle cx="80" cy="110" r="10" fill="#fff" stroke="{Y}" stroke-width="2"/>',
+         T(110, 65, 'MP 1000', 16, K, 800), f'<line x1="106" y1="60" x2="200" y2="60" stroke="#b91c1c" stroke-width="2"/>',
+         T(110, 105, '−10% → 900', 14, O, 800), T(110, 135, '−20% → 720', 14, O, 800), T(110, 172, 'SP 720', 17, G, 800),
+         T(300, 50, 'Profit % = Profit/CP × 100', 14, K, 800), T(300, 84, 'SP = MP(1 − d/100)', 14, O, 700),
+         T(300, 116, 'இரண்டு discount: a + b − ab/100', 13, P, 700), T(300, 148, 'x% gain, x% loss → x²/100 % நஷ்டம்', 13, '#b91c1c', 700),
+         T(300, 178, 'பொய் எடை: error/(true − error) × 100', 13, B, 700)]
+    return ''.join(s)
+
+def sweets(T):
+    s = [box(30, 60, 300, 90, '#fff7ed', O, 10)]
+    for i in range(8):
+        c = '#f9a8d4' if i < 3 else '#93c5fd'
+        s.append(f'<circle cx="{58 + i*37}" cy="105" r="15" fill="{c}" stroke="#fff" stroke-width="2"/>')
+    s += [f'<line x1="150" y1="66" x2="150" y2="144" stroke="{K}" stroke-width="3" stroke-dasharray="5 4"/>',
+          T(95, 50, 'A: 3 பங்கு', 13, '#db2777', 800, 'middle'), T(250, 50, 'B: 5 பங்கு', 13, B, 800, 'middle'),
+          T(180, 180, '1200 × 3/8 = 450, 1200 × 5/8 = 750', 13, K, 800, 'middle'),
+          T(360, 50, 'Share = Total × a/(a + b)', 14, K, 800), T(360, 84, 'Mean proportional = √(ab)', 13, P, 700),
+          T(360, 114, 'Third proportional = b²/a', 13, G, 700), T(360, 144, 'Partnership: capital × time', 13, O, 700),
+          T(360, 174, 'வயது: (a + t) : (b + t)', 13, B, 700)]
+    return ''.join(s)
+
+def boat(T):
+    s = [f'<rect x="20" y="110" width="320" height="70" fill="#bae6fd"/>']
+    for x in (40, 140, 240):
+        s.append(arrow(x, 160, x + 60, 160, '#0284c7', 2))
+    s += [f'<polygon points="120,110 210,110 195,128 135,128" fill="#fde68a" stroke="{Y}" stroke-width="2"/>', f'<line x1="165" y1="110" x2="165" y2="50" stroke="{K}" stroke-width="3"/>',
+          f'<polygon points="167,52 167,104 205,104" fill="#fff" stroke="{K}"/>', T(30, 200, 'நதி v →', 13, B, 800),
+          arrow(220, 80, 320, 80, G, 3), T(230, 70, 'கீழே: u + v', 13, G, 800), arrow(110, 40, 20, 40, '#b91c1c', 3), T(20, 30, 'மேலே: u − v', 13, '#b91c1c', 800),
+          T(370, 50, 'u = (down + up)/2', 14, K, 800), T(370, 80, 'v = (down − up)/2', 14, B, 800),
+          T(370, 112, 'எதிர் திசை: கூட்டு; ஒரே திசை: கழி', 13, P, 700),
+          T(370, 144, 'Train-pole: L/speed', 13, O, 700), T(370, 172, 'Platform: (L + P)/speed', 13, O, 700)]
+    return ''.join(s)
+
+def tank_taps(T):
+    s = [box(110, 60, 140, 130, '#fff', '#64748b', 6), f'<rect x="112" y="120" width="136" height="68" fill="#bae6fd"/>',
+         f'<path d="M40 40 H130 V58" fill="none" stroke="#64748b" stroke-width="10"/>', f'<path d="M130 60 V118" stroke="#38bdf8" stroke-width="6"/>',
+         T(40, 30, 'நிரப்பு 1/a', 13, G, 800), f'<path d="M250 170 H300" stroke="#64748b" stroke-width="8"/>',
+         f'<path d="M300 172 Q310 190 306 210" fill="none" stroke="#38bdf8" stroke-width="4"/>', T(260, 160, 'ஓட்டை 1/b', 13, '#b91c1c', 800),
+         T(340, 50, 'இரண்டு tap: 1/a + 1/b', 14, G, 800), T(340, 80, 'T = ab/(a + b)', 14, K, 800),
+         T(340, 116, 'tap + ஓட்டை: 1/a − 1/b', 14, '#b91c1c', 800), T(340, 146, 'T = ab/(b − a)', 14, K, 800),
+         T(340, 178, '10 h fill, 15 h leak → 30 h', 13, O, 700)]
+    return ''.join(s)
+
+def tea_mix(T):
+    s = [box(40, 30, 80, 50, '#fef3c7', Y, 8), T(80, 62, 'c = 20', 14, Y, 800, 'middle'),
+         box(240, 30, 80, 50, '#fed7aa', O, 8), T(280, 62, 'd = 30', 14, O, 800, 'middle'),
+         box(140, 95, 80, 45, '#fff', K, 8), T(180, 124, 'm = 26', 14, K, 800, 'middle'),
+         f'<line x1="120" y1="70" x2="240" y2="170" stroke="{P}" stroke-width="2"/>', f'<line x1="240" y1="70" x2="120" y2="170" stroke="{P}" stroke-width="2"/>',
+         T(80, 190, 'd − m = 4', 13, Y, 800, 'middle'), T(280, 190, 'm − c = 6', 13, O, 800, 'middle'), T(180, 212, 'மலிவு : விலை = 4 : 6 = 2 : 3', 12, P, 800, 'middle'),
+         T(360, 50, 'Cheap : Dear = (d − m) : (m − c)', 13, K, 800), T(360, 84, 'm = (cx + dy)/(x + y)', 13, B, 700),
+         T(360, 118, 'பால் மாற்று: initial(1 − x/V)ⁿ', 13, G, 700), T(360, 150, '40 L, 4 L × 2 → 32.4 L', 13, O, 700)]
+    return ''.join(s)
+
+def tiles(T):
+    s = []
+    for r in range(4):
+        for c in range(6):
+            s.append(f'<rect x="{40 + c*36}" y="{40 + r*36}" width="36" height="36" fill="{"#fef3c7" if (r + c) % 2 else "#fff"}" stroke="{Y}"/>')
+    s += [f'<line x1="40" y1="40" x2="256" y2="184" stroke="{B}" stroke-width="2" stroke-dasharray="5 4"/>',
+          T(148, 205, 'l = 6, b = 4 → 24 tiles', 13, K, 800, 'middle'),
+          T(310, 45, 'Rectangle = l × b', 14, K, 800), T(310, 74, 'Square = a², diagonal = a√2', 13, B, 700),
+          T(310, 102, 'Triangle = ½bh; Heron √(s(s−a)(s−b)(s−c))', 12, P, 700), T(310, 132, 'Circle = πr², perimeter 2πr', 13, G, 700),
+          T(310, 164, 'பக்கம் × 2 → tile × 4', 14, O, 800)]
+    return ''.join(s)
+
+def sugar(T):
+    s = []; a, dx, dy, x0, y0 = 40, 18, 14, 50, 70
+    for r in range(3):
+        for c in range(3):
+            s.append(f'<rect x="{x0 + c*a}" y="{y0 + r*a}" width="{a}" height="{a}" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>')
+    for k in range(3):
+        for c in range(3):
+            x, y = x0 + c*a + k*dx, y0 - k*dy
+            s.append(f'<polygon points="{x},{y} {x+a},{y} {x+a+dx},{y-dy} {x+dx},{y-dy}" fill="#f1f5f9" stroke="#94a3b8"/>')
+        for r in range(3):
+            x, y = x0 + 3*a + k*dx, y0 + r*a - k*dy
+            s.append(f'<polygon points="{x},{y} {x+dx},{y-dy} {x+dx},{y+a-dy} {x},{y+a}" fill="#e2e8f0" stroke="#94a3b8"/>')
+    s += [T(130, 208, '3 × 3 × 3 = 27 cubes', 13, K, 800, 'middle'),
+          T(310, 45, 'Cuboid V = l b h', 14, K, 800), T(310, 76, 'Cube V = a³, surface 6a²', 13, B, 700),
+          T(310, 106, 'Cube diagonal = a√3', 13, P, 700), T(310, 136, 'Surface = 2(lb + bh + hl)', 13, G, 700),
+          T(310, 166, 'பக்கம் × 2 → volume × 8', 13, O, 800), T(310, 194, 'உருக்கி வார்த்தாலும் volume அதே', 13, '#b91c1c', 700)]
+    return ''.join(s)
+
+def wallclock(T):
+    cx, cy, r = 120, 112, 88
+    s = [f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#fff" stroke="{K}" stroke-width="5"/>']
+    for h in range(12):
+        a = math.radians(h * 30 - 90)
+        s.append(f'<line x1="{cx + (r-10)*math.cos(a):.1f}" y1="{cy + (r-10)*math.sin(a):.1f}" x2="{cx + (r-2)*math.cos(a):.1f}" y2="{cy + (r-2)*math.sin(a):.1f}" stroke="{K}" stroke-width="3"/>')
+    ah, am = math.radians(105 - 90), math.radians(180 - 90)
+    s += [f'<line x1="{cx}" y1="{cy}" x2="{cx + 50*math.cos(ah):.1f}" y2="{cy + 50*math.sin(ah):.1f}" stroke="{O}" stroke-width="6" stroke-linecap="round"/>',
+          f'<line x1="{cx}" y1="{cy}" x2="{cx + 74*math.cos(am):.1f}" y2="{cy + 74*math.sin(am):.1f}" stroke="{B}" stroke-width="4" stroke-linecap="round"/>',
+          f'<circle cx="{cx}" cy="{cy}" r="6" fill="{K}"/>', T(cx + 38, cy + 40, '75°', 13, P, 800),
+          T(260, 45, '3:30 → |90 − 165| = 75°', 14, K, 800), T(260, 76, 'Angle = |30H − 5.5M|', 14, P, 800),
+          T(260, 108, 'நிமிட முள் 6°, மணி முள் 0.5° / நிமிடம்', 13, B, 700), T(260, 138, 'சந்திப்பு: 65 5/11 நிமிடத்துக்கு ஒருமுறை', 13, O, 700),
+          T(260, 168, 'ஒற்றை நாள்: சாதா 1, leap 2', 13, G, 700), T(260, 194, '1900 leap இல்லை, 2000 leap', 13, '#b91c1c', 700)]
+    return ''.join(s)
+
+def compass(T):
+    s = [f'<circle cx="60" cy="190" r="7" fill="{K}"/>', T(48, 210, 'தொடக்கம்', 12, K, 700),
+         arrow(60, 190, 60, 90, B, 4), T(30, 140, '3 N', 14, B, 800), arrow(60, 90, 200, 90, O, 4), T(120, 80, '4 E', 14, O, 800),
+         f'<line x1="60" y1="190" x2="200" y2="90" stroke="{G}" stroke-width="3" stroke-dasharray="6 4"/>', T(150, 160, '5 km', 15, G, 800),
+         f'<circle cx="270" cy="60" r="32" fill="#fff" stroke="{K}" stroke-width="2"/>', T(270, 40, 'N', 12, '#b91c1c', 800, 'middle'),
+         T(270, 92, 'S', 12, K, 800, 'middle'), T(296, 65, 'E', 12, K, 800, 'middle'), T(244, 65, 'W', 12, K, 800, 'middle'),
+         T(340, 50, 'Distance = √(x² + y²)', 14, K, 800), T(340, 82, 'வலது திருப்பம்: N → E → S → W', 13, B, 700),
+         T(340, 114, 'EJOTY = 5, 10, 15, 20, 25', 13, P, 700), T(340, 146, 'எதிர் எழுத்து = 27 − n (D ↔ W)', 13, O, 700),
+         T(340, 178, 'Dice: எதிர் முகங்கள் கூட்டல் 7', 13, G, 700)]
+    return ''.join(s)
+
+# ---------------- GS timelines and palaces ----------------
+def _road(T, stops, title):
+    n = len(stops); x0, x1 = 30, 690
+    s = [f'<path d="M{x0} 130 H{x1}" stroke="#d1d5db" stroke-width="26"/>', f'<path d="M{x0} 130 H{x1}" stroke="#fff" stroke-width="2" stroke-dasharray="14 10"/>',
+         T(358, 30, title, 14, K, 800, 'middle')]
+    for i, (yr, lab, c) in enumerate(stops):
+        x = x0 + 40 + i * (x1 - x0 - 80) / max(n - 1, 1)
+        up = i % 2 == 0
+        s += [f'<path d="M{x-12:.0f} {118 if up else 142} v{-28 if up else 28} a12 12 0 0 1 24 0 v{28 if up else -28} z" fill="#fff" stroke="{c}" stroke-width="2"/>' if up else
+              f'<rect x="{x-12:.0f}" y="142" width="24" height="28" rx="6" fill="#fff" stroke="{c}" stroke-width="2"/>',
+              T(x, 72 if up else 192, yr, 13, c, 800, 'middle'), T(x, 56 if up else 210, lab, 11, K, 700, 'middle')]
+    return ''.join(s)
+
+def road_dyn(T):
+    return _road(T, [('300 BCE', 'Sangam', G), ('c. 600', 'Pallava', P), ('850', 'Chola', O), ('1010', 'Big Temple', '#b91c1c'),
+                     ('1311', 'Pandya end', B), ('1336', 'Vijayanagar', P), ('1529', 'Nayak', Y), ('1644', 'Fort St George', B), ('1674', 'Maratha', G)],
+                 'மைல் கல் வரிசை: சங்கம் → பல்லவர் → சோழர் → பாண்டியர் → விஜயநகர் → நாயக்கர்')
+
+def road_free(T):
+    return _road(T, [('1799', 'Kattabomman', '#b91c1c'), ('1806', 'Vellore', O), ('1857', 'Revolt', K), ('1885', 'INC', B), ('1905', 'Bengal', P),
+                     ('1919', 'Jallianwala', '#b91c1c'), ('1930', 'Salt March', G), ('1942', 'Quit India', O), ('1947', 'Freedom', G)],
+                 'தமிழக மைல் கற்கள் முதலில் (1799, 1806), பிறகு இந்தியா')
+
+def palace(T):
+    s = [f'<polygon points="30,40 200,10 370,40" fill="#fecaca" stroke="#ef4444" stroke-width="2"/>']
+    floors = [('280 · 315 · 324 · 343 · 352 · 368', 'ஆணையங்கள்', '#ede9fe', P), ('153 · 214 · 243', 'மாநிலம், உள்ளாட்சி', '#dcfce7', G),
+              ('79 · 124 · 148', 'Parliament, SC, CAG', '#e0f2fe', B), ('52 · 63 · 74 · 76', 'President, VP, CoM, AG', '#ffedd5', O)]
+    for i, (nums, lab, f, c) in enumerate(floors):
+        y = 42 + i * 44
+        s += [box(40, y, 320, 40, f, c, 4), T(52, y + 26, nums, 14, c, 800), T(352, y + 26, lab, 11, K, 700, 'end')]
+    s += [T(390, 50, 'தளம் ஏற Article எண் ஏறும்', 13, K, 800), T(390, 84, '52 President → 368 Amendment', 13, O, 700),
+          T(390, 116, '76 AG (Union), 165 AG (State)', 13, '#b91c1c', 700), T(390, 148, '324 Election Commission', 13, P, 700),
+          T(390, 178, '148 CAG, 280 Finance Commission', 13, B, 700)]
+    return ''.join(s)
+
+def tn_house(T):
+    s = [f'<polygon points="30,70 180,15 330,70" fill="#fecaca" stroke="#ef4444" stroke-width="2"/>', box(40, 70, 280, 140, '#fff7ed', O, 4),
+         T(180, 58, 'தமிழ்நாடு (1969 பெயர்)', 13, '#b91c1c', 800, 'middle')]
+    for i, (n, lab, c) in enumerate((('38', 'அறைகள் (மாவட்டம்)', B), ('234', 'சட்டமன்ற நாற்காலி', O), ('39', 'Lok Sabha', P), ('18', 'Rajya Sabha', G))):
+        x = 52 + (i % 2) * 134; y = 80 + (i // 2) * 64
+        s += [box(x, y, 124, 56, '#fff', c, 6), T(x + 62, y + 26, n, 18, c, 800, 'middle'), T(x + 62, y + 46, lab, 11, K, 700, 'middle')]
+    s += [T(360, 50, 'அடையாளங்கள்', 14, K, 800), T(360, 82, 'விலங்கு: Nilgiri tahr', 13, B, 700),
+          T(360, 110, 'பறவை: emerald dove', 13, G, 700), T(360, 138, 'மலர்: gloriosa lily (செங்காந்தள்)', 13, '#b91c1c', 700),
+          T(360, 166, 'மரம்: palmyra (பனை)', 13, O, 700), T(360, 194, 'MPs: 39 + 18 = 57', 13, P, 800)]
+    return ''.join(s)
+
+SCENES.update({
+    'Average family': buckets, 'Profit, loss and discount family': pricetag, 'Ratio, proportion and partnership family': sweets,
+    'Boats, streams and trains family': boat, 'Pipes and cisterns family': tank_taps, 'Mixture and alligation family': tea_mix,
+    'Area family': tiles, 'Volume family': sugar, 'Clock and calendar family': wallclock, 'Direction and coding family': compass,
+    'Tamil Nadu dynasties timeline': road_dyn, 'Freedom struggle timeline': road_free,
+    'Constitution institutions palace': palace, 'Tamil Nadu at a glance': tn_house,
+})
