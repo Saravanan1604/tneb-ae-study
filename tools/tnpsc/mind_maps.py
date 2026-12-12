@@ -255,7 +255,7 @@ def main():
     if bad:
         print('CHECK FAILED', bad); sys.exit(1)
     units = [{'n': u, 'name': UNITS[u][0], 'col': UNITS[u][1], 'k': seen[u]} for u in ORDER if u in seen]
-    json.dump({'v': 3, 'units': units, 'maps': out}, open(os.path.join(APP, 'data', 'maps.json'), 'w'), ensure_ascii=False)
+    json.dump({'v': 4, 'units': units, 'maps': out}, open(os.path.join(APP, 'data', 'maps.json'), 'w'), ensure_ascii=False)
     print('maps', len(out), seen, 'checks', nchk, 'formulas', sum(m['n'] for m in out))
     if '--share' in sys.argv:
         d = os.path.join(SHARE, 'maps'); os.makedirs(d, exist_ok=True)
