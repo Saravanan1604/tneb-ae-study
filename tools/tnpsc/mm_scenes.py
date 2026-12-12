@@ -328,3 +328,259 @@ SCENES.update({
     'AC values and resonance': swing, 'AC triangle family: Z and power': teaglass, 'Three-phase family': workers,
     'Wind power family: P = ½ρAv³': wind, 'Solar PV family': solar, 'Storage family: battery and fuel cell': fueltank,
 })
+
+# ---------------- shared small drawings ----------------
+def _beam(cx, cy, half, tilt, col=K):
+    return (f'<line x1="{cx-half}" y1="{cy+tilt}" x2="{cx+half}" y2="{cy-tilt}" stroke="{col}" stroke-width="6" stroke-linecap="round"/>'
+            f'<polygon points="{cx},{cy+4} {cx-22},{cy+40} {cx+22},{cy+40}" fill="#fde68a" stroke="{Y}" stroke-width="2"/>')
+
+def _stairs(x, y, n, w, h, col):
+    pts = [f'{x},{y}']
+    for i in range(n):
+        pts += [f'{x + i*w},{y - (i+1)*h}', f'{x + (i+1)*w},{y - (i+1)*h}']
+    return f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="4" stroke-linejoin="round"/>'
+
+def _lines(T, x, y0, rows, gap=30):
+    return ''.join(T(x, y0 + i*gap, s, sz, c, w, formula=True) for i, (s, sz, c, w) in enumerate(rows))
+
+# ---------------- Measurements ----------------
+def bypass(T):
+    s = [f'<path d="M30 110 H110" stroke="{B}" stroke-width="18"/>', f'<path d="M300 110 H360" stroke="{B}" stroke-width="18"/>',
+         f'<path d="M110 110 C 130 60, 160 50, 200 50 C 240 50, 270 60, 300 110" fill="none" stroke="#bae6fd" stroke-width="22"/>',
+         f'<path d="M110 110 C 130 160, 160 170, 200 170 C 240 170, 270 160, 300 110" fill="none" stroke="#7dd3fc" stroke-width="8"/>',
+         f'<circle cx="200" cy="170" r="22" fill="#fff" stroke="{O}" stroke-width="3"/>', f'<line x1="200" y1="170" x2="212" y2="156" stroke="{O}" stroke-width="3"/>',
+         T(200, 40, 'பெரிய பக்க வழி = shunt R_sh', 13, B, 800, 'middle', True), T(200, 210, 'meter: சின்ன ஓட்டம் I_m', 13, O, 800, 'middle', True),
+         T(40, 90, 'I', 16, B, 800)]
+    s.append(_lines(T, 400, 50, [('R_sh = R_m/(m − 1)', 15, K, 800), ('Voltmeter: முன்னால் குறுகல் R_se', 13, P, 700),
+                                 ('R_se = R_m(m − 1)', 14, P, 800), ('Sensitivity = 1/I_fs Ω/V', 13, G, 700)], 34))
+    return ''.join(s)
+
+def balance(T):
+    s = [_beam(170, 90, 130, 0), f'<line x1="170" y1="60" x2="170" y2="90" stroke="{K}" stroke-width="4"/>']
+    for x, a, b2, c in ((60, 'P', 'S', O), (280, 'Q', 'R', B)):
+        s += [f'<line x1="{x}" y1="90" x2="{x}" y2="140" stroke="#9ca3af" stroke-width="2"/>', box(x - 40, 140, 80, 40, '#fff', c, 8),
+              T(x, 167, f'{a} × {b2}', 16, c, 800, 'middle')]
+    s += [T(170, 40, 'சமநிலை: galvanometer = 0', 13, G, 800, 'middle'),
+          T(380, 50, 'P S = Q R → S = R Q/P', 15, K, 800, formula=True), T(380, 84, 'Kelvin: மிகச் சிறிய R', 13, O, 700),
+          T(380, 112, 'Maxwell: L = R_2 R_3 C_4', 13, P, 700, formula=True), T(380, 140, 'Hay: Q > 10 · Schering: tan δ', 13, B, 700),
+          T(380, 168, 'Wien: f = 1/(2πRC) · Megger: MΩ', 13, G, 700)]
+    return ''.join(s)
+
+def ctpt(T):
+    s = [_beam(180, 110, 140, 22)]
+    s += [box(50, 60, 70, 44, '#ffedd5', O), T(85, 88, 'line', 14, O, 800, 'middle'), T(85, 52, 'பெரிய A / kV', 12, O, 700, 'middle'),
+          box(250, 40, 60, 36, '#e0f2fe', B), T(280, 63, 'meter', 13, B, 800, 'middle'), T(280, 32, '5 A / 110 V', 12, B, 700, 'middle'),
+          T(180, 190, 'ratio = primary/secondary', 13, K, 700, 'middle'),
+          T(390, 50, 'CT: I_p = ratio × I_s', 15, O, 800, formula=True), T(390, 84, 'PT: V_p = ratio × V_s', 15, B, 800, formula=True),
+          T(390, 120, 'CT secondary-ஐ திறக்காதே!', 14, '#b91c1c', 800), T(390, 142, '(எடை போனால் seesaw தூக்கும் = உயர் V)', 12, '#b91c1c', 600),
+          T(390, 178, 'kWh = சுற்றுகள் ÷ K', 14, G, 800)]
+    return ''.join(s)
+
+def staircase(T):
+    s = [_stairs(40, 190, 8, 30, 18, P), f'<line x1="40" y1="190" x2="300" y2="46" stroke="{B}" stroke-width="2" stroke-dasharray="6 5"/>',
+         T(150, 40, 'உண்மை சாய்வு', 12, B, 700), T(290, 200, 'n bit = 2ⁿ படிகள்', 13, P, 800, 'end'),
+         T(330, 50, 'Resolution = V_FS/2ⁿ (ஒரு படி உயரம்)', 14, K, 800, formula=True), T(330, 84, 'Flash ADC: 2ⁿ − 1 comparators', 13, O, 700),
+         T(330, 116, '% Error = (அளந்தது − உண்மை)/உண்மை × 100', 13, '#b91c1c', 700), T(330, 148, 'சின்ன reading → % error பெரிது', 13, '#b91c1c', 600),
+         T(330, 180, 'Lissajous: f_y/f_x = n_x/n_y', 13, G, 700, formula=True)]
+    return ''.join(s)
+
+# ---------------- Fields ----------------
+def lamp(T):
+    s = [f'<circle cx="100" cy="110" r="22" fill="#fde047" stroke="{Y}" stroke-width="3"/>', T(100, 116, 'Q', 15, '#713f12', 800, 'middle')]
+    for r, op in ((45, .6), (70, .4), (95, .25)):
+        s.append(f'<circle cx="100" cy="110" r="{r}" fill="none" stroke="#facc15" stroke-width="2" opacity="{op}" stroke-dasharray="4 4"/>')
+    s += [f'<line x1="100" y1="110" x2="200" y2="110" stroke="{K}" stroke-width="2"/>', T(150, 130, 'r', 15, K, 800, 'middle'),
+          f'<rect x="200" y="96" width="14" height="28" fill="#e0f2fe" stroke="{B}"/>', T(220, 100, 'q', 14, B, 800),
+          T(300, 45, 'F = kQ₁Q₂/r² → E = kQ/r² → V = kQ/r', 14, K, 800, formula=True),
+          T(300, 80, 'தூரம் × 2 → ஒளி ¼', 14, O, 800), T(300, 112, 'Gauss: மூடிய பை வழி மொத்த ஒளி = உள்ளே Q', 13, P, 700),
+          T(300, 144, 'தட்டுகள்: E = V/d', 13, B, 700, formula=True), T(300, 174, 'C = ε₀ε_r A/d', 14, G, 800, formula=True)]
+    return ''.join(s)
+
+def magpipe(T):
+    s = [f'<rect x="60" y="50" width="240" height="130" rx="20" fill="none" stroke="#a78bfa" stroke-width="22"/>']
+    for i in range(6):
+        s.append(f'<ellipse cx="{60}" cy="{80 + i*14}" rx="20" ry="6" fill="none" stroke="{O}" stroke-width="3"/>')
+    s += [T(20, 200, 'N turns × I = MMF (pump)', 13, O, 800), arrow(140, 50, 220, 50, P, 3), T(180, 100, 'φ', 22, P, 800, 'middle'),
+          T(180, 135, 'நீளம் l, அகலம் A', 12, K, 700, 'middle'),
+          T(350, 50, 'φ = NI/S (Ohm law மாதிரி)', 15, K, 800, formula=True), T(350, 84, 'S = l/(μ₀μ_r A)', 14, P, 700, formula=True),
+          T(350, 116, 'L = N²/S → turns × 2, L × 4', 13, O, 700, formula=True), T(350, 148, 'M = k√(L₁L₂)', 13, B, 700, formula=True),
+          T(350, 178, 'B = φ/A', 14, G, 800, formula=True)]
+    return ''.join(s)
+
+def fleming(T):
+    s = [f'<line x1="140" y1="150" x2="140" y2="40" stroke="{G}" stroke-width="10" stroke-linecap="round"/>', T(150, 40, 'கட்டை விரல் = இயக்கம்/F', 13, G, 800),
+         f'<line x1="140" y1="150" x2="260" y2="150" stroke="{B}" stroke-width="10" stroke-linecap="round"/>', T(200, 176, 'ஆள்காட்டி = Field B', 13, B, 800, 'middle'),
+         f'<line x1="140" y1="150" x2="80" y2="200" stroke="{O}" stroke-width="10" stroke-linecap="round"/>', T(20, 120, 'நடு விரல்', 13, O, 800), T(20, 138, '= I / e', 13, O, 800),
+         f'<circle cx="140" cy="150" r="14" fill="#fed7aa" stroke="{K}" stroke-width="2"/>',
+         T(360, 50, 'e = −N dφ/dt (Lenz: எதிர்க்கும்)', 14, K, 800, formula=True),
+         T(360, 84, 'வலது கை: generator e = BLv', 13, O, 800, formula=True), T(360, 116, 'இடது கை: motor F = BIL', 13, P, 800, formula=True),
+         T(360, 150, 'கம்பி சுற்றி: B = μ₀I/(2πr)', 13, B, 700, formula=True)]
+    return ''.join(s)
+
+# ---------------- Electronics ----------------
+def valve(T):
+    s = [f'<path d="M30 70 H150" stroke="{B}" stroke-width="16"/>', f'<polygon points="150,50 190,70 150,90" fill="{G}"/>', f'<line x1="192" y1="50" x2="192" y2="90" stroke="{K}" stroke-width="4"/>',
+         f'<path d="M194 70 H300" stroke="{B}" stroke-width="16"/>', T(170, 38, 'ஒரு வழி valve', 13, G, 800, 'middle')]
+    def wave(x0, y0, full):
+        p = []
+        for i in range(0, 121, 4):
+            v = math.sin(i / 120 * 2 * math.pi)
+            v = abs(v) if full else max(v, 0)
+            p.append(f'{x0 + i},{y0 - 34*v:.1f}')
+        return f'<polyline points="{" ".join(p)}" fill="none" stroke="{O}" stroke-width="3"/>'
+    s += [wave(40, 180, False), T(100, 205, 'அரை: V_m/π', 13, O, 800, 'middle', True), wave(190, 180, True), T(250, 205, 'முழு: 2V_m/π', 13, O, 800, 'middle', True),
+          T(350, 50, 'Ripple: 1.21 → 0.482', 14, K, 800), T(350, 84, 'η: 40.6% → 81.2%', 14, B, 800),
+          T(350, 118, 'PIV: centre-tap 2V_m, bridge V_m', 13, P, 700, formula=True), T(350, 152, 'Zener = safety valve (நிலையான V)', 13, G, 700)]
+    return ''.join(s)
+
+def tap(T):
+    s = [f'<path d="M40 60 H200 V100" fill="none" stroke="#64748b" stroke-width="22"/>', f'<rect x="140" y="20" width="12" height="40" fill="{O}"/>', f'<rect x="120" y="14" width="52" height="10" rx="4" fill="{O}"/>',
+         f'<path d="M200 112 V190" stroke="#38bdf8" stroke-width="18"/>', 
+         T(40, 96, 'I_C (பெரிய ஓட்டம்)', 13, B, 800, formula=True), T(184, 24, 'கைப்பிடி = I_B', 13, O, 800, formula=True), T(214, 170, 'I_E = I_B + I_C', 13, K, 800, formula=True),
+         T(380, 50, 'β = I_C/I_B (பெருக்கம்)', 15, K, 800, formula=True), T(380, 84, 'α = β/(1 + β)', 14, P, 700, formula=True),
+         T(380, 118, 'Class A 360°: η 25%', 13, B, 700), T(380, 146, 'Class B 180°: η 78.5%', 13, G, 700), T(380, 174, 'Class C < 180°: அதிக η', 13, O, 700)]
+    return ''.join(s)
+
+def opscale(T):
+    s = [_beam(170, 100, 120, 0), f'<line x1="170" y1="70" x2="170" y2="100" stroke="{K}" stroke-width="4"/>',
+         box(30, 110, 60, 40, '#ffedd5', O), T(60, 137, 'V₊', 18, O, 800, 'middle'), box(250, 110, 60, 40, '#e0f2fe', B), T(280, 137, 'V₋', 18, B, 800, 'middle'),
+         T(170, 50, 'சம மட்டம் = virtual short', 13, G, 800, 'middle'), T(170, 195, 'feedback = தராசை நிறுத்தும் கை', 12, P, 700, 'middle'),
+         T(370, 50, 'Inverting: A = −R_f/R_1', 14, B, 800, formula=True), T(370, 84, 'Non-inv: A = 1 + R_f/R_1', 14, O, 800, formula=True),
+         T(370, 118, 'CMRR = 20 log(A_d/A_c)', 13, K, 700, formula=True), T(370, 152, 'A_f = A/(1 + Aβ)', 14, P, 800, formula=True)]
+    return ''.join(s)
+
+def swing_push(T):
+    s = [f'<line x1="60" y1="20" x2="240" y2="20" stroke="{K}" stroke-width="6"/>', f'<line x1="150" y1="20" x2="110" y2="150" stroke="{K}" stroke-width="3"/>',
+         f'<rect x="92" y="148" width="40" height="10" fill="{O}"/>', f'<path d="M70 175 Q150 205 230 175" fill="none" stroke="{O}" stroke-width="2" stroke-dasharray="5 4"/>',
+         f'<circle cx="60" cy="140" r="12" fill="#fff" stroke="{G}" stroke-width="3"/>', f'<line x1="60" y1="152" x2="60" y2="190" stroke="{G}" stroke-width="3"/>', arrow(70, 160, 92, 155, G, 3),
+         T(150, 215, 'சரியான நேரத்தில் தள்ளு', 12, G, 700, 'middle'),
+         T(300, 45, 'Aβ = 1, phase 360° (Barkhausen)', 14, K, 800, formula=True), T(300, 78, 'RC phase shift: f = 1/(2πRC√6)', 13, O, 700, formula=True),
+         T(300, 108, 'Wien: f = 1/(2πRC)', 13, P, 700, formula=True), T(300, 138, 'LC: f = 1/(2π√LC)', 13, B, 700, formula=True),
+         T(300, 168, '555: f = 1.44/((R_A + 2R_B)C)', 13, G, 700, formula=True)]
+    return ''.join(s)
+
+def stairs_ff(T):
+    s = [_stairs(40, 190, 8, 30, 18, P), f'<circle cx="235" cy="35" r="10" fill="{O}"/>', T(250, 40, 'MOD படிகள்', 12, O, 800)]
+    s.append(f'<path d="M280 46 C 330 80, 330 170, 290 190" fill="none" stroke="{B}" stroke-width="2" stroke-dasharray="5 4"/>')
+    s += [T(320, 200, 'மேலே போனால் மீண்டும் கீழே', 12, B, 700),
+          T(360, 50, '2ⁿ ≥ MOD → n flip-flops', 14, K, 800), T(360, 84, 'MOD-10 → 4 FF', 13, O, 700),
+          T(360, 116, 'f_out = f_in/MOD', 14, P, 800, formula=True), T(360, 148, 'Ring = n, Johnson = 2n', 13, G, 700),
+          T(360, 176, 'JK: J = K = 1 → toggle', 13, B, 700)]
+    return ''.join(s)
+
+# ---------------- Control ----------------
+def thermostat(T):
+    s = [box(40, 60, 120, 70, '#fee2e2', '#ef4444', 10), T(100, 92, 'Heater G', 15, '#b91c1c', 800, 'middle'), T(100, 115, 'அறை', 12, K, 600, 'middle'),
+         box(220, 60, 80, 70, '#e0f2fe', B, 10), T(260, 92, '🌡️ H', 16, B, 800, 'middle'),
+         arrow(160, 80, 220, 80, K, 2), f'<path d="M260 130 V170 H100 V135" fill="none" stroke="{G}" stroke-width="3"/>', T(180, 190, 'பிழை பார்த்து திருத்தும்', 12, G, 700, 'middle'),
+         T(340, 50, 'T = G/(1 + GH)', 16, K, 800), T(340, 84, 'Unity: T = G/(1 + G)', 13, B, 700),
+         T(340, 116, 'Step e_ss = 1/(1 + K_p)', 13, O, 700, formula=True), T(340, 148, 'I = நினைவு (e_ss நீக்கும்)', 13, P, 700),
+         T(340, 176, 'D = முன்னறிவு (damping)', 13, G, 700)]
+    return ''.join(s)
+
+def swing_brake(T):
+    s = [f'<line x1="60" y1="20" x2="220" y2="20" stroke="{K}" stroke-width="6"/>', f'<line x1="140" y1="20" x2="140" y2="140" stroke="{K}" stroke-width="3"/>',
+         f'<rect x="120" y="138" width="40" height="10" fill="{O}"/>', box(170, 120, 40, 30, '#fee2e2', '#ef4444', 4), T(190, 140, 'ζ', 16, '#b91c1c', 800, 'middle'),
+         T(190, 170, 'brake', 12, '#b91c1c', 700, 'middle')]
+    p = []
+    for i in range(0, 241, 4):
+        t = i / 240 * 12
+        p.append(f'{40 + i},{205 - 20 * (1 - math.exp(-0.3*t) * math.cos(1.6*t)):.1f}')
+    s += [f'<polyline points="{" ".join(p)}" fill="none" stroke="{B}" stroke-width="2"/>',
+          T(320, 45, 's² + 2ζωₙs + ωₙ²', 15, K, 800), T(320, 78, 'ζ = s coefficient/(2ωₙ)', 13, '#b91c1c', 700),
+          T(320, 108, 'M_p = e^{−ζπ/√(1−ζ²)}', 13, O, 700, formula=True), T(320, 138, 'brake குறைவு → overshoot அதிகம்', 12, O, 600),
+          T(320, 166, 't_p = π/ω_d', 13, P, 700, formula=True), T(320, 192, 't_s ≈ 4/(ζωₙ)', 13, G, 700, formula=True)]
+    return ''.join(s)
+
+def bowl(T):
+    s = [f'<path d="M30 80 Q100 200 170 80" fill="none" stroke="{G}" stroke-width="4"/>', f'<circle cx="100" cy="126" r="12" fill="{B}"/>', T(100, 210, 'பள்ளம்: stable', 13, G, 800, 'middle'),
+         f'<path d="M200 190 Q260 60 320 190" fill="none" stroke="#ef4444" stroke-width="4"/>', f'<circle cx="260" cy="113" r="12" fill="{B}"/>', T(260, 210, 'மேடு: unstable', 13, '#b91c1c', 800, 'middle'),
+         T(20, 30, 'எல்லா poles இடது பக்கம் = பள்ளம்', 13, K, 700),
+         T(350, 60, 'Routh: 1st column sign மாற்றம் = வலது poles', 13, P, 700),
+         T(350, 94, 'Centroid = (Σp − Σz)/(P − Z)', 13, O, 700), T(350, 128, 'GM = −20 log|G| at 180°', 13, B, 700),
+         T(350, 162, 'PM = 180° + ∠G at |G| = 1', 13, G, 700)]
+    return ''.join(s)
+
+# ---------------- Comms ----------------
+def camera(T):
+    s = [box(40, 60, 100, 70, '#f1f5f9', K, 12), f'<circle cx="90" cy="95" r="22" fill="#e0f2fe" stroke="{B}" stroke-width="4"/>', f'<rect x="56" y="48" width="28" height="14" rx="3" fill="{K}"/>']
+    p = [f'{160 + i},{120 - 40*math.sin(i/140*4*math.pi):.1f}' for i in range(0, 141, 3)]
+    s.append(f'<polyline points="{" ".join(p)}" fill="none" stroke="{O}" stroke-width="3"/>')
+    for i in range(0, 141, 18):
+        y = 120 - 40 * math.sin(i / 140 * 4 * math.pi)
+        s.append(f'<line x1="{160+i}" y1="170" x2="{160+i}" y2="{y:.1f}" stroke="{B}" stroke-width="1.5"/><circle cx="{160+i}" cy="{y:.1f}" r="4" fill="{B}"/>')
+    s += [T(90, 160, 'click = sample', 13, B, 800, 'middle'), T(230, 195, 'ஒரு அலைக்கு ≥ 2 clicks', 12, O, 700, 'middle'),
+          T(350, 50, 'f_s ≥ 2 f_max (Nyquist)', 15, K, 800, formula=True), T(350, 84, 'Bit rate = n × f_s', 14, O, 800),
+          T(350, 116, 'Levels = 2ⁿ', 14, P, 700), T(350, 148, 'SQNR ≈ 6.02n + 1.76 dB', 13, G, 700), T(350, 176, 'ஒரு bit கூடினால் +6 dB', 13, G, 600)]
+    return ''.join(s)
+
+def truck(T):
+    s = [box(40, 80, 170, 70, '#e0f2fe', B, 8), box(210, 100, 60, 50, '#bfdbfe', B, 8)]
+    for cx in (80, 170, 240):
+        s.append(f'<circle cx="{cx}" cy="155" r="16" fill="{K}"/>')
+    s += [box(60, 50, 120, 34, '#ffedd5', O, 6), T(120, 73, 'message (V_m)', 13, O, 800, 'middle', True),
+          T(125, 122, 'carrier (V_c)', 14, B, 800, 'middle', True), T(150, 200, 'm = V_m/V_c (சரக்கு ÷ லாரி)', 13, K, 800, 'middle', True),
+          T(320, 50, 'AM: P_t = P_c(1 + m²/2)', 14, K, 800, formula=True), T(320, 84, 'AM BW = 2f_m', 14, O, 700, formula=True),
+          T(320, 118, 'FM: β = Δf/f_m', 14, P, 700, formula=True), T(320, 152, 'Carson BW = 2(Δf + f_m)', 14, G, 700, formula=True)]
+    return ''.join(s)
+
+def cabinet(T):
+    s = [box(50, 30, 150, 170, '#fef3c7', Y, 8)]
+    for i in range(4):
+        s += [f'<rect x="62" y="{42 + i*40}" width="126" height="32" rx="4" fill="#fff" stroke="{Y}"/>', f'<rect x="113" y="{54 + i*40}" width="24" height="6" rx="3" fill="{Y}"/>']
+    s += [T(220, 60, 'n address கோடுகள்', 13, K, 700), T(220, 84, '= 2ⁿ அறைகள்', 14, O, 800),
+          T(220, 130, '16 கோடுகள் → 64 KB', 14, P, 800),
+          T(430, 50, 'DFT: N² தேடல்', 13, '#b91c1c', 700), T(430, 76, 'FFT: (N/2) log₂N', 13, G, 800, formula=True),
+          T(430, 112, 'x[n] = cos(ω₀n): N = 2πk/ω₀', 13, B, 700, formula=True),
+          T(430, 148, 'OSI: router 3, switch 2, hub 1', 13, P, 700)]
+    return ''.join(s)
+
+# ---------------- Power Electronics ----------------
+def tap_onoff(T):
+    s = [f'<path d="M40 50 H160 V80" fill="none" stroke="#64748b" stroke-width="18"/>', f'<rect x="100" y="22" width="10" height="28" fill="{O}"/>']
+    x = 40
+    for i in range(4):
+        s += [f'<rect x="{x}" y="130" width="40" height="40" fill="#38bdf8"/>', f'<rect x="{x+40}" y="168" width="30" height="2" fill="#38bdf8"/>']
+        x += 70
+    s += [f'<line x1="40" y1="180" x2="110" y2="180" stroke="{K}" stroke-width="2"/>', T(75, 198, 'T', 13, K, 800, 'middle'),
+          T(60, 122, 'T_on', 12, B, 800, formula=True), T(180, 108, 'திறப்பு ÷ மொத்தம் = D', 13, O, 800),
+          T(350, 50, 'D = T_on/T', 16, K, 800, formula=True), T(350, 86, 'Buck: V_o = D V_s (குறைக்கும்)', 13, B, 700, formula=True),
+          T(350, 118, 'Boost: V_o = V_s/(1 − D) (கூட்டும்)', 13, O, 700, formula=True),
+          T(350, 150, 'Buck-boost: −D V_s/(1 − D)', 13, P, 700, formula=True)]
+    return ''.join(s)
+
+def gate(T):
+    s = [f'<line x1="40" y1="190" x2="300" y2="190" stroke="#d1d5db" stroke-width="2"/>']
+    p = [f'{40 + i},{150 - 70*math.sin(i/240*math.pi):.1f}' for i in range(0, 241, 4)]
+    s.append(f'<polyline points="{" ".join(p)}" fill="none" stroke="#cbd5e1" stroke-width="2"/>')
+    a0 = 80
+    p2 = [f'{40 + a0},150'] + [f'{40 + i},{150 - 70*math.sin(i/240*math.pi):.1f}' for i in range(a0, 241, 4)] + ['280,150']
+    s += [f'<polygon points="{" ".join(p2)}" fill="#fed7aa" stroke="{O}" stroke-width="2"/>',
+          f'<rect x="{40 + a0 - 6}" y="60" width="10" height="95" fill="{P}"/>', T(40 + a0, 50, 'gate α', 13, P, 800, 'middle'),
+          T(70, 175, 'மூடியது', 11, '#6b7280', 600, 'middle'),
+          T(330, 45, '1-φ full: V_dc = (2V_m/π) cos α', 13, K, 800, formula=True), T(330, 78, '1-φ semi: (V_m/π)(1 + cos α)', 13, O, 700, formula=True),
+          T(330, 110, '3-φ full: 1.35 V_L cos α', 13, B, 700, formula=True), T(330, 144, 'Latching > holding current', 13, P, 700),
+          T(330, 168, '(திறக்க அதிகம், வைக்க குறைவு)', 12, P, 600)]
+    return ''.join(s)
+
+def fan(T):
+    cx, cy = 130, 105
+    s = [f'<circle cx="{cx}" cy="{cy}" r="80" fill="#f8fafc" stroke="{K}" stroke-width="3"/>']
+    for a in (0, 120, 240):
+        r = math.radians(a)
+        s.append(f'<ellipse cx="{cx + 40*math.cos(r):.1f}" cy="{cy + 40*math.sin(r):.1f}" rx="36" ry="14" transform="rotate({a} {cx + 40*math.cos(r):.1f} {cy + 40*math.sin(r):.1f})" fill="#bae6fd" stroke="{B}"/>')
+    s += [f'<circle cx="{cx}" cy="{cy}" r="12" fill="{K}"/>',
+          T(260, 45, 'Q ∝ N, H ∝ N², P ∝ N³', 15, K, 800), T(260, 80, 'வேகம் பாதி → power ⅛', 14, O, 800),
+          T(260, 114, 'V/f நிலை = flux நிலை', 13, P, 700), T(260, 146, 'Square wave: V_o,rms = V_dc', 13, B, 700, formula=True),
+          T(260, 176, 'PWM: harmonics குறைவு', 13, G, 700)]
+    return ''.join(s)
+
+SCENES.update({
+    'Meter range extension': bypass, 'Bridge family: balance': balance, 'Instrument transformers and energy meter': ctpt,
+    'Errors and digital/CRO family': staircase, 'Electrostatics family': lamp, 'Magnetic circuit family': magpipe,
+    'Electromagnetic induction family': fleming, 'Rectifier family': valve, 'Transistor and amplifier family': tap,
+    'Op-amp family': opscale, 'Oscillator family': swing_push, 'Counters and flip-flops': stairs_ff,
+    'Feedback family: T = G/(1 + GH)': thermostat, 'Second-order response family': swing_brake, 'Stability family': bowl,
+    'Sampling and PCM family': camera, 'Modulation family': truck, 'DSP and processor memory': cabinet,
+    'Chopper family: duty D': tap_onoff, 'Controlled rectifier family: firing α': gate, 'Inverter and drive family': fan,
+})
