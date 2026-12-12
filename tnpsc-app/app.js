@@ -90,6 +90,10 @@
   }
   // I_a -> I<sub>a</sub> (subscripts typed with an underscore in the source notes)
   const sub = h => h.replace(/(^|[^A-Za-z0-9])([A-Za-zφωθδ])_\{?([A-Za-z0-9]{1,4})\}?/g, '$1$2<sub>$3</sub>');
+  // newest unit PDF: Paper II units use the fuller review copies in tnpsc/review/
+  const unitPdf = n => n > 10
+    ? `TNPSC-AE-Paper1-U${n}-${['Aptitude', 'General-Studies', 'Tamil'][n - 11]}.pdf`
+    : 'review/TNPSC-AE-EEE-' + ['', 'U01-Electrical-Circuits-v1', 'U02-Fields-v1', 'U03-Measurements-v1', 'U04-Control-v1', 'U05-Machines-v5', 'U06-Power-Systems-v2', 'U07-Electronics-v1', 'U08-Power-Electronics-v1', 'U09-Processors-Comm-v1', 'U10-Renewables-v1'][n] + '.pdf';
   // where a Paper I question is in the Samacheer school books (made by tools/tnpsc/books_pdf.py's data)
   const bkName = m => `Class ${m.cls} ${m.subj}` + (m.term ? ` · ${m.term}` : '');
   function bookHtml(U, id) {
@@ -344,7 +348,7 @@
       return `<a class="item" href="#u${n}-${it.id}" style="--u:${U.col}"><span class="n">${it.id.toUpperCase()}</span><span class="t"><b>${esc(it.title)}</b><span class="tiny">${it.tn.length} TNPSC · ${it.tneb.length + it.gate.length + it.ese.length} practice${d ? ` · <span class="done">${d}% done</span>` : ''}</span></span><span>›</span></a>`; }).join('')}</div>`).join('');
     main.innerHTML = `${crumbs(['#units', 'Syllabus'], [0, 'Unit ' + n])}<div class="card" style="border-top:5px solid ${U.col}"><div class="tiny">Unit ${n}</div><h1>${esc(U.name)}</h1>
       <div class="row small"><span class="chip">${U.q} official questions</span><span class="chip">${Math.min(...U.act)}–${Math.max(...U.act)} asked in the last 4 papers</span>${n <= 10 ? `<a class="chip" href="#weight-${n}">${ic('chart-column')} Topic weightage</a>` : ''}</div>
-      <h3>How to approach this unit</h3><ul id="how">${U.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="row">${sayBtn('how')}<button class="btn sm" id="off">${ic('download')} Save this unit for offline</button><a class="btn sm" href="../tnpsc/TNPSC-AE-${n > 10 ? 'Paper1' : 'EEE'}-U${String(n).padStart(2, '0')}-${['', 'Circuits', 'Fields', 'Measurements', 'Control', 'Machines', 'Power-Systems', 'Analog-Digital', 'Power-Electronics', 'Processors-Communication', 'Renewable-Energy', 'Aptitude', 'General-Studies', 'Tamil'][n]}.pdf" target="_blank" rel="noopener">${ic('file-text')} Unit PDF</a><a class="btn sm" href="#mock-${n}">${ic('timer')} Mock on this unit</a></div>
+      <h3>How to approach this unit</h3><ul id="how">${U.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="row">${sayBtn('how')}<button class="btn sm" id="off">${ic('download')} Save this unit for offline</button><a class="btn sm" href="../tnpsc/${unitPdf(n)}" target="_blank" rel="noopener">${ic('file-text')} Unit PDF</a><a class="btn sm" href="#mock-${n}">${ic('timer')} Mock on this unit</a></div>
       <details><summary class="small"><b>Official syllabus text</b></summary><p class="small muted">${esc(U.syl)}</p></details></div>${coverage(U)}${parts}`;
     $('#off').onclick = () => saveOffline(U);
   }
