@@ -1,6 +1,6 @@
 /* TNPSC AE · EEE (Code 400) – a separate study app. Vanilla JS, no build step.
    Data: data/units.json (all 10 units) + data/uNN.json (one per unit, made by tools/tnpsc/app_data.py).
-   Views (hash): #home  #units  #u5  #u5-d3[-warm|-read|-tn|-tneb|-gate|-ese]  #tnq[-tneb]  #tnq-5[-gate]  #mock  #me  #notes (discussion key points) */
+   Views (hash): #home  #units  #u5  #u5-d3[-warm|-read|-tn|-tneb|-gate|-ese]  #tnq[-tneb]  #tnq-5[-gate]  #mock  #me  #notes (discussion key points)  #weight[-5] (past-paper weightage map) */
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const main = $('#main');
@@ -186,6 +186,52 @@
         <h3 style="margin-top:14px">Key points in short</h3><ol class="small" id="kp-${n.id}">${n.say.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>`).join('');
   }
 
+  /* ---------- past-paper weightage map: data/weightage.json (made by tools/tnpsc/weightage.py) ---------- */
+  let WT = null; const wt = async () => WT ||= await get('data/weightage.json');
+  const DEP = { 'Never asked': ['#94a3b8', 'Never asked'], 'Conceptual (theory / facts)': ['#0891b2', 'Theory only'],
+    'Mostly conceptual + one-formula sums': ['#16a34a', 'Theory + one-formula sums'], 'Mostly conceptual + a few two-step sums': ['#65a30d', 'Theory + a few two-step sums'],
+    'Formula-only sums': ['#d97706', 'One-formula sums'], 'Mostly formula-only, some two-step': ['#ea580c', 'Mostly one-formula, some two-step'], 'Two-step sums': ['#dc2626', 'Two-step sums'] };
+  const depTag = d => { const [c, t] = DEP[d] || ['#94a3b8', d]; return `<span class="chip" style="background:transparent;border:1.5px solid ${c};color:${c}">${esc(t)}</span>`; };
+  function weightCard() {
+    return `<a class="unit" href="#weight" style="--c:#7c3aed;display:block;margin:12px 0"><div class="k">${ic('chart-column')} Past-paper weightage map</div><h3>Which units come most, and how deep to go</h3><div class="small muted">4 recent papers by unit · 600 questions by topic · depth limit for each topic</div></a>`;
+  }
+  async function vWeight(open) {
+    setNav('home'); const W = await wt(), I = await units();
+    const col = n => (I.units.find(u => u.n === n) || {}).col || 'var(--brand)';
+    const mx = Math.max(...W.units.map(u => u.wb_share));
+    const top4 = W.units.slice(0, 4), t4 = top4.reduce((a, u) => a + u.official, 0);
+    const rows = W.units.map(u => `<tr><td>${u.rank}</td><td><a href="#weight-${u.unit}" data-wt="${u.unit}"><b>U${u.unit}</b> ${esc(u.name)}</a></td><td><b>${u.official}</b></td><td>${Math.min(...u.wb)}–${Math.max(...u.wb)}</td>
+      <td style="min-width:110px"><div style="background:var(--chip);border-radius:6px;height:16px;position:relative"><i style="display:block;height:100%;border-radius:6px;width:${(u.wb_share / mx * 100).toFixed(0)}%;background:${col(u.unit)}"></i><span class="tiny" style="position:absolute;right:6px;top:0;line-height:16px;color:var(--ink)">${u.wb_share}%</span></div></td><td>${u.num_pct}%</td></tr>`).join('');
+    const secs = W.units.slice().sort((a, b) => a.unit - b.unit).map(u => {
+      const T = W.topics.filter(t => t.unit === u.unit).sort((a, b) => b.total - a.total);
+      const tr = T.map(t => `<tr${t.total ? '' : ' style="opacity:.7"'}><td><a href="#u${t.unit}-${t.id}">${esc(t.topic)}</a>${t.top_subtopics ? `<div class="tiny">${esc(t.top_subtopics)}</div>` : ''}</td><td>${t.p0925}</td><td>${t.p0426}</td><td>${t.ppg}</td><td><b>${t.total}</b></td>
+        <td>${depTag(t.depth)}<div class="tiny">${esc(t.note)}</div>${t.extra ? `<div class="small"><b>${esc(t.extra)}</b></div>` : ''}</td></tr>`).join('');
+      return `<details class="card" id="wt-${u.unit}" style="border-top:5px solid ${col(u.unit)}"${open == u.unit ? ' open' : ''}><summary><b>Unit ${u.unit} · ${esc(u.name)}</b> <span class="tiny">· rank ${u.rank} · official ${u.official} · asked ${Math.min(...u.wb)}–${Math.max(...u.wb)} a paper · ${u.num_pct}% sums</span></summary>
+        <div class="tw"><table><tr><th>Topic <span class="tiny">(top sub-topics)</span></th><th>Aug 25</th><th>Aug 26</th><th>Oct 24</th><th>Total</th><th>How deep</th></tr>${tr}</table></div><a class="btn sm" href="#u${u.unit}">${ic('book-open')} Open Unit ${u.unit}</a></details>`; }).join('');
+    const li = (L, f) => `<ul class="small">${L.map(f).join('')}</ul>`;
+    const m1 = W.units[0];
+    main.innerHTML = `${crumbs(['#home', 'Home'], [0, 'Weightage map'])}<h1>Past-paper weightage map</h1>
+      <div class="card hero"><p>Use it to choose what to study first, and how far to go in each topic.</p>
+      <div class="tiles"><div><b>${t4}</b>of 200 from 4 units</div><div><b>${Math.round((W.total - W.sums) / W.total * 100)}%</b>theory</div><div><b>${Math.round(W.one_step / W.sums * 100)}%</b>of sums one-step</div><div><b>${W.three_plus}</b>of ${W.total} need 3+ steps</div></div></div>
+      <div class="card"><h3>In short</h3><ol class="small" id="wt-sum">
+        <li>${top4.map(u => esc(u.name)).join(', ')} give about half the paper: ${t4} of 200 in the official split.</li>
+        <li>${esc(m1.name)} comes more than its share: ${Math.min(...m1.wb)} to ${Math.max(...m1.wb)} questions a paper, against ${m1.official}. Power Systems comes less: 15 to 27, against 30.</li>
+        <li>7 in 10 questions are theory. Of the sums, about 3 in 4 need just one formula.</li>
+        <li>The depth limit is two steps. Only ${W.three_plus} of ${W.total} questions needed three or more steps, so skip long GATE-style sums.</li>
+        <li>Most-asked theory: solar radiation, 8085 basics, errors in measurement and wind turbines.</li>
+        <li>சுருக்கமாக: இயந்திரங்கள், மின் அமைப்பு, சர்க்யூட், புதுப்பிக்கத்தக்க ஆற்றல் – பாதி கேள்விகள். கணக்குகள் இரண்டு படிக்கு மேல் போவதில்லை.</li></ol>
+        <div class="row">${sayBtn('wt-sum')}<a class="btn sm" href="../tnpsc/weightage/TNPSC-AE-PYQ-Weightage-Map.html" target="_blank" rel="noopener">${ic('file-text')} Full page</a><a class="btn sm" href="../tnpsc/weightage/unit_counts.csv" download>${ic('download')} Unit CSV</a><a class="btn sm" href="../tnpsc/weightage/topic_counts.csv" download>${ic('download')} Topic CSV</a></div></div>
+      <div class="card"><h3>${ic('chart-column')} Units ranked</h3><p class="tiny">Official = TNPSC syllabus split. Asked = range in the last 4 papers (${W.papers.unit.join(', ')}). Share = of all 800 questions. Sums = share of numerical questions.</p>
+        <div class="tw"><table><tr><th>#</th><th>Unit</th><th>Official</th><th>Asked</th><th>Share</th><th>Sums</th></tr>${rows}</table></div></div>
+      <h2>Topic by topic</h2><p class="small muted">Questions per topic in the ${W.papers.topic.join(', ')} papers, and how deep they went. Tap a unit to open it, and a topic to study it.</p>${secs}
+      <div class="card"><h3>${ic('flame')} Most-asked sub-topics</h3>${li(W.hot, ([n, s, c]) => `<li><b>${esc(s)}</b> <span class="tiny">U${n}</span> · ${c}</li>`)}</div>
+      <div class="card"><h3>Never asked in these 3 papers</h3><p class="tiny">In the syllabus but no question yet. Read the basics once, do not go deep.</p>${li(W.never, ([n, id, t, g]) => `<li><a href="#u${n}-${id}"><b>U${n}</b> ${esc(t)}</a>${g ? ` <span class="tiny">(GATE asked ${g})</span>` : ''}</li>`)}</div>
+      <div class="card"><h3>GATE asks a lot, TNPSC very little</h3><p class="tiny">Stop at the basics here.</p>${li(W.gheavy, ([n, id, t, g, k]) => `<li><a href="#u${n}-${id}"><b>U${n}</b> ${esc(t)}</a> <span class="tiny">GATE ${g} · TNPSC ${k}</span></li>`)}</div>
+      <div class="card"><h3>How the counts were made</h3><ul class="small"><li>Topic counts: the 600 TNPSC questions in this app, from the ${W.papers.topic.join(', ')} papers. Mar 2026 has unit counts only.</li><li>Older papers (2017–2024 AE, CES, CTS) are not in these counts.</li><li>Some questions fit two units, so each unit can be off by 1–3 questions a paper.</li><li>Depth is from the worked solution: one formula, two steps, or three or more.</li></ul></div>`;
+    $$('[data-wt]').forEach(a => a.onclick = e => { e.preventDefault(); const d = $('#wt-' + a.dataset.wt); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth' }); } });
+    if (open) { const d = $('#wt-' + open); if (d) setTimeout(() => d.scrollIntoView(), 50); }
+  }
+
   async function vHome() {
     setNav('home'); const I = await units(), R = ready();
     const U = R.length ? await unit(R[0].n) : null;
@@ -196,7 +242,7 @@
     const tot = Object.keys(P.a).length, right = Object.values(P.a).filter(x => x[0]).length;
     main.innerHTML = `<div class="card hero"><h1>TNPSC AE · Electrical (Code 400)</h1><p>Every question is an MCQ with the same marks, and about 7 in 10 are theory. So: no theory point missed, short sums only, and lots of TNPSC-style practice.</p>
       <div class="tiles"><div><b>200</b>MCQs · Paper II</div><div><b>54 s</b>per question</div><div><b>~70%</b>theory</div><div><b>${tot}</b>answered${tot ? ` · ${Math.round(right / tot * 100)}% right` : ''}</div></div></div>
-      ${P.last ? `<a class="btn go" href="${P.last}">${ic('play')} Continue where you stopped</a>` : ''}${warm}${notesCard()}
+      ${P.last ? `<a class="btn go" href="${P.last}">${ic('play')} Continue where you stopped</a>` : ''}${warm}${notesCard()}${weightCard()}
       <h2>Syllabus units</h2><div class="units">${I.units.map(unitCard).join('')}</div>
       <div class="card"><h3>How to use this app</h3><ul class="small"><li><b>Warm-up</b> – 1 minute to get into a topic, with a memory hook and how TNPSC asks it.</li><li><b>Read</b> – the theory for each syllabus item: key points from TNPSC, TNEB and GATE 1-mark questions, diagrams, formulas, tables, traps and TNEB solved sums.</li><li><b>TNPSC</b> – real TNPSC questions topic-wise, with every option explained.</li><li><b>TNEB · GATE 1-mark · ESE</b> – separate tabs of extra MCQs on the same item; the <b>Questions</b> menu has them unit-wise too. Use <b>Theory only</b> / <b>Numerical only</b> to filter.</li><li><b>Mock</b> – a timed CBT-style test, 54 s a question.</li><li>Works offline once a unit is saved; ${ic('moon')} for night reading; ${ic('volume-2')} to listen while travelling.</li></ul></div>`;
   }
@@ -215,7 +261,7 @@
       const d = Math.round(done(U, it) * 100);
       return `<a class="item" href="#u${n}-${it.id}" style="--u:${U.col}"><span class="n">${it.id.toUpperCase()}</span><span class="t"><b>${esc(it.title)}</b><span class="tiny">${it.tn.length} TNPSC · ${it.tneb.length + it.gate.length + it.ese.length} practice${d ? ` · <span class="done">${d}% done</span>` : ''}</span></span><span>›</span></a>`; }).join('')}</div>`).join('');
     main.innerHTML = `${crumbs(['#units', 'Syllabus'], [0, 'Unit ' + n])}<div class="card" style="border-top:5px solid ${U.col}"><div class="tiny">Unit ${n}</div><h1>${esc(U.name)}</h1>
-      <div class="row small"><span class="chip">${U.q} official questions</span><span class="chip">${Math.min(...U.act)}–${Math.max(...U.act)} asked in the last 4 papers</span></div>
+      <div class="row small"><span class="chip">${U.q} official questions</span><span class="chip">${Math.min(...U.act)}–${Math.max(...U.act)} asked in the last 4 papers</span>${n <= 10 ? `<a class="chip" href="#weight-${n}">${ic('chart-column')} Topic weightage</a>` : ''}</div>
       <h3>How to approach this unit</h3><ul id="how">${U.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="row">${sayBtn('how')}<button class="btn sm" id="off">${ic('download')} Save this unit for offline</button><a class="btn sm" href="../tnpsc/TNPSC-AE-${n > 10 ? 'Paper1' : 'EEE'}-U${String(n).padStart(2, '0')}-${['', 'Circuits', 'Fields', 'Measurements', 'Control', 'Machines', 'Power-Systems', 'Analog-Digital', 'Power-Electronics', 'Processors-Communication', 'Renewable-Energy', 'Aptitude', 'General-Studies', 'Tamil'][n]}.pdf" target="_blank" rel="noopener">${ic('file-text')} Unit PDF</a><a class="btn sm" href="#mock-${n}">${ic('timer')} Mock on this unit</a></div>
       <details><summary class="small"><b>Official syllabus text</b></summary><p class="small muted">${esc(U.syl)}</p></details></div>${coverage(U)}${parts}`;
     $('#off').onclick = () => saveOffline(U);
@@ -385,6 +431,7 @@
       if ((m = h.match(/^tnq(?:-(\d+))?(?:-(tn|tneb|gate|ese))?$/))) return await vTnq(m[1], m[2]);
       if ((m = h.match(/^mock(?:-(\d+))?$/))) return await vMock(m[1]);
       if (h === 'notes') return vNotes();
+      if ((m = h.match(/^weight(?:-(\d+))?$/))) return await vWeight(m[1] && +m[1]);
       if (h === 'me') return await vMe();
       return await vHome();
     } catch (e) { main.innerHTML = `<div class="card">Could not load this page (${esc(e.message)}). Check your connection and try again.</div>`; }
