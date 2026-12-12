@@ -1,6 +1,6 @@
 /* TNPSC AE · EEE (Code 400) – a separate study app. Vanilla JS, no build step.
    Data: data/units.json (all 10 units) + data/uNN.json (one per unit, made by tools/tnpsc/app_data.py).
-   Views (hash): #home  #units  #u5  #u5-d3[-warm|-read|-tn|-tneb|-gate|-ese]  #tnq[-tneb]  #tnq-5[-gate]  #mock  #me  #notes (discussion key points)  #weight[-5] (past-paper weightage map)  #plan (11-week study plan) */
+   Views (hash): #home  #units  #u5  #u5-d3[-warm|-read|-tn|-tneb|-gate|-ese]  #tnq[-tneb]  #tnq-5[-gate]  #mock  #me  #notes (discussion key points)  #weight[-5] (past-paper weightage map)  #plan (11-week study plan)  #tricks[-5] (formula family mind maps) */
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const main = $('#main');
@@ -328,7 +328,7 @@
     const tot = Object.keys(P.a).length, right = Object.values(P.a).filter(x => x[0]).length;
     main.innerHTML = `<div class="card hero"><h1>TNPSC AE · Electrical (Code 400)</h1><p>Every question is an MCQ with the same marks, and about 7 in 10 are theory. So: no theory point missed, short sums only, and lots of TNPSC-style practice.</p>
       <div class="tiles"><div><b>200</b>MCQs · Paper II</div><div><b>54 s</b>per question</div><div><b>~70%</b>theory</div><div><b>${tot}</b>answered${tot ? ` · ${Math.round(right / tot * 100)}% right` : ''}</div></div></div>
-      ${P.last ? `<a class="btn go" href="${P.last}">${ic('play')} Continue where you stopped</a>` : ''}${planCard()}${warm}${notesCard()}${weightCard()}
+      ${P.last ? `<a class="btn go" href="${P.last}">${ic('play')} Continue where you stopped</a>` : ''}${planCard()}${tricksCard()}${warm}${notesCard()}${weightCard()}
       <h2>Syllabus units</h2><div class="units">${I.units.map(unitCard).join('')}</div>
       <div class="card"><h3>How to use this app</h3><ul class="small"><li><b>Warm-up</b> – 1 minute to get into a topic, with a memory hook and how TNPSC asks it.</li><li><b>Read</b> – the theory for each syllabus item: key points from TNPSC, TNEB and GATE 1-mark questions, diagrams, formulas, tables, traps and TNEB solved sums.</li><li><b>TNPSC</b> – real TNPSC questions topic-wise, with every option explained.</li><li><b>TNEB · GATE 1-mark · ESE</b> – separate tabs of extra MCQs on the same item; the <b>Questions</b> menu has them unit-wise too. Use <b>Theory only</b> / <b>Numerical only</b> to filter.</li><li><b>Mock</b> – a timed CBT-style test, 54 s a question.</li><li>Works offline once a unit is saved; ${ic('moon')} for night reading; ${ic('volume-2')} to listen while travelling.</li></ul></div>`;
   }
@@ -504,6 +504,53 @@
     $('#reset').onclick = () => { if (confirm('Clear all your answers and mock history on this phone?')) { localStorage.removeItem('tn-p'); location.reload(); } };
   }
 
+  /* ---------- memory mind maps (#tricks, #tricks-5): one light image per formula family; data/maps.json + img/maps/*.svg from tools/tnpsc/mind_maps.py ---------- */
+  let MT = null; const mtGet = async () => MT ||= await get('data/maps.json');
+  const MCK = JSON.parse(localStorage.getItem('tn-mm') || '{}'); const mcSave = () => localStorage.setItem('tn-mm', JSON.stringify(MCK));
+  function sayTa(btn, text) {
+    const S = window.speechSynthesis; if (!S) return toast('Read-aloud is not available in this browser.');
+    const on = btn.dataset.on; S.cancel(); $$('.say').forEach(b => { b.innerHTML = ic('volume-2') + (b.dataset.ta ? ' தமிழில் கேள்' : ' Read aloud'); delete b.dataset.on; });
+    if (on) return;
+    const u = new SpeechSynthesisUtterance(text.replace(/\s+/g, ' ').replace(/[✓✗→⇒⚠💡🎬↳•]/g, ' '));
+    const v = S.getVoices().find(v => /^ta/i.test(v.lang)); u.lang = v ? v.lang : 'ta-IN'; if (v) u.voice = v;
+    u.rate = +(localStorage.getItem('tn-rate') || 0.95);
+    u.onend = u.onerror = () => { btn.innerHTML = ic('volume-2') + ' தமிழில் கேள்'; delete btn.dataset.on; };
+    btn.dataset.on = 1; btn.textContent = '⏹ Stop'; S.speak(u);
+    if (!v && !MT_WARNED) { MT_WARNED = 1; toast('No Tamil voice on this device, so it may read in English. Add Tamil in your phone’s text-to-speech settings.'); }
+  }
+  let MT_WARNED = 0;
+  function mapCard(c, U) {
+    const done = MCK[c.id], src = `img/maps/${c.id}.svg?v=${MT.v}`;
+    return `<div class="card mc" style="--u:${U.col}" id="${c.id}">
+      <div class="mc-h"><span class="tiny">Unit ${c.u} · ${esc(U.name)} · ${c.n} formulas</span><button class="mk${done ? ' on' : ''}" data-mk="${c.id}" aria-pressed="${!!done}">${done ? '✓ தெரியும்' : 'தெரியுமா?'}</button></div>
+      <h3>${esc(c.t)}</h3>
+      <div class="small muted">ஒரே பொருள்: ${esc(c.obj)}</div>
+      <a class="mm" href="${src}" target="_blank" rel="noopener" title="Open full size"><img src="${src}" alt="Mind map: ${esc(c.t)}" loading="lazy" decoding="async"></a>
+      <div class="tiny muted" style="margin-top:4px">Tap the picture to open it full size (zoom or save).</div>
+      <div id="${c.id}-r" hidden>${esc(c.say)}</div>
+      <details class="mc-q"><summary><b>Quick check:</b> ${esc(c.q)} <span class="tiny">(tap for answer)</span></summary><div class="mc-a">${esc(c.a)} <span class="tiny">· checked by calculation</span></div></details>
+      <div class="row"><button class="say" data-ta="1" data-sayta="${c.id}-r">${ic('volume-2')} தமிழில் கேள்</button><a class="btn sm" href="#u${c.u}-${c.it}-read">${ic('book-open')} Read the topic</a></div></div>`;
+  }
+  function tricksCard() {
+    const n = Object.keys(MCK).length;
+    return `<a class="unit" href="#tricks" style="--c:#f97316;display:block;margin:12px 0"><div class="k">${ic('lightbulb')} Formula mind maps · ${n} marked "தெரியும்"</div><h3>One picture per formula family</h3><div class="small muted">Parent formula on top, every derived formula below, step on each arrow, cross-question box · EEE core first, then Aptitude and GS</div></a>`;
+  }
+  async function vTricks(n) {
+    setNav('home'); const D = await mtGet(); n = n && D.units.some(u => u.n === n) ? n : D.units[0].n;
+    const U = D.units.find(u => u.n === n), C = D.maps.filter(c => c.u === n), k = C.filter(c => MCK[c.id]).length;
+    main.innerHTML = `${crumbs(['#home', 'Home'], [0, 'Formula mind maps'])}
+      <div class="card hero"><h2 style="margin:0 0 4px">${ic('lightbulb')} Formula mind maps</h2><div class="small" style="opacity:.92">ஒரு family-க்கு ஒரு படம்: மேலே parent formula, கீழே எல்லா derived formula-வும், ஒவ்வொரு அம்புக்குறியிலும் step. ஒரு map முழுக்க ஒரே பொருள் (energy = தண்ணீர் தொட்டி). கடைசியில் cross question box. ${D.maps.length} maps.</div></div>
+      <div class="tabs">${D.units.map(u => `<a href="#tricks-${u.n}" style="--u:${u.col}"${u.n === n ? ' aria-current="page"' : ''}>${u.n > 10 ? (u.n === 11 ? 'Aptitude' : 'GS') : 'U' + u.n} · ${u.k}</a>`).join('')}</div>
+      <div class="card" style="--u:${U.col}"><b style="color:${U.col}">Unit ${n} · ${esc(U.name)}</b><div class="small muted">${C.length} maps · ${k} marked தெரியும்</div><div class="bar" style="margin-top:6px;--c:${U.col}"><i style="width:${Math.round(k / C.length * 100)}%"></i></div></div>
+      ${C.map(c => mapCard(c, U)).join('')}
+      <div class="row" style="margin:14px 0">${(() => { const i = D.units.findIndex(u => u.n === n), nx = D.units[i + 1]; return nx ? `<a class="btn go" href="#tricks-${nx.n}">Next: ${esc(nx.name)} ›</a>` : ''; })()}</div>`;
+    window.scrollTo(0, 0);
+  }
+  main.addEventListener('click', e => {
+    const t = e.target.closest('[data-sayta]'); if (t) { const el = $('#' + t.dataset.sayta); if (el) sayTa(t, el.innerText); return; }
+    const m = e.target.closest('[data-mk]'); if (m) { const id = m.dataset.mk; MCK[id] ? delete MCK[id] : (MCK[id] = Date.now()); mcSave(); m.classList.toggle('on', !!MCK[id]); m.setAttribute('aria-pressed', !!MCK[id]); m.textContent = MCK[id] ? '✓ தெரியும்' : 'தெரியுமா?'; }
+  });
+
   /* ---------- router ---------- */
   async function route() {
     speechSynthesis && speechSynthesis.cancel();
@@ -518,6 +565,7 @@
       if ((m = h.match(/^mock(?:-(\d+))?$/))) return await vMock(m[1]);
       if (h === 'notes') return vNotes();
       if (h === 'plan') return await vPlan();
+      if ((m = h.match(/^tricks(?:-(\d+))?$/))) return await vTricks(m[1] && +m[1]);
       if ((m = h.match(/^weight(?:-(\d+))?$/))) return await vWeight(m[1] && +m[1]);
       if (h === 'me') return await vMe();
       return await vHome();
