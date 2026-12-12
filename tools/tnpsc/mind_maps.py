@@ -8,7 +8,7 @@ from xml.sax.saxutils import escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mm_base import plain
-import mm_eee_a, mm_eee_b, mm_p1
+import mm_eee_a, mm_eee_b, mm_p1, mm_scenes
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 APP = os.path.join(ROOT, 'tnpsc-app')
@@ -73,6 +73,9 @@ def tspans(s, size):
     return ''.join(out)
 
 def text(x, y, s, size, fill='#1f2937', weight=400, anchor='start', formula=False, italic=False):
+    if formula and SEG.search(s) and anchor != 'start':
+        w = tw(plain(s), size) * (1.08 if weight >= 700 else 1.0)
+        x = x - (w / 2 if anchor == 'middle' else w); anchor = 'start'
     body = tspans(s, size) if formula else escape(s)
     st = ' font-style="italic"' if italic else ''
     return (f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" font-weight="{weight}" fill="{fill}" '
@@ -111,7 +114,14 @@ def draw(mp):
     sl = wrap('📖 ' + mp['st'], 14, W - 2 * pad - 10)
     for ln in sl:
         parts.append(text(pad + 4, y + 16, ln, 14, '#374151')); y += 21
-    y += 14
+    y += 8
+    sc = mm_scenes.SCENES.get(mp['t'])
+    if sc:
+        parts.append(f'<rect x="{pad}" y="{y}" width="{W - 2*pad}" height="{mm_scenes.H + 12}" rx="14" fill="#fbfdff" stroke="#e5e7eb"/>')
+        parts.append(f'<g transform="translate({pad},{y + 4})">' + sc(text) + '</g>')
+        y += mm_scenes.H + 24
+        mp['scene'] = 1
+    y += 6
     # root box
     rf = wrap(mp['root']['f'], 22, W - 2 * pad - 40)
     rm = wrap(mp['root']['m'], 14, W - 2 * pad - 40) if mp['root']['m'] else []
@@ -240,12 +250,12 @@ def main():
             print('warn: item', mp['it'], 'not in unit', mp['u'])
         open(os.path.join(OUT, mp['id'] + '.svg'), 'w').write(draw(mp))
         out.append({'id': mp['id'], 'u': mp['u'], 'it': mp['it'], 't': mp['t'], 'obj': mp['obj'],
-                    'tr': mp['tr'], 'q': mp['q'], 'a': mp['a'], 'say': speech(mp),
+                    'tr': mp['tr'], 'sc': mp.get('scene', 0), 'q': mp['q'], 'a': mp['a'], 'say': speech(mp),
                     'n': 1 + sum(1 for _ in _walk(mp['br']))})
     if bad:
         print('CHECK FAILED', bad); sys.exit(1)
     units = [{'n': u, 'name': UNITS[u][0], 'col': UNITS[u][1], 'k': seen[u]} for u in ORDER if u in seen]
-    json.dump({'v': 2, 'units': units, 'maps': out}, open(os.path.join(APP, 'data', 'maps.json'), 'w'), ensure_ascii=False)
+    json.dump({'v': 3, 'units': units, 'maps': out}, open(os.path.join(APP, 'data', 'maps.json'), 'w'), ensure_ascii=False)
     print('maps', len(out), seen, 'checks', nchk, 'formulas', sum(m['n'] for m in out))
     if '--share' in sys.argv:
         d = os.path.join(SHARE, 'maps'); os.makedirs(d, exist_ok=True)
