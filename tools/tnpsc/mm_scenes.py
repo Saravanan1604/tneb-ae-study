@@ -584,3 +584,130 @@ SCENES.update({
     'Sampling and PCM family': camera, 'Modulation family': truck, 'DSP and processor memory': cabinet,
     'Chopper family: duty D': tap_onoff, 'Controlled rectifier family: firing α': gate, 'Inverter and drive family': fan,
 })
+
+# ---------------- Aptitude ----------------
+def pizza(T):
+    cx, cy, r = 110, 110, 85
+    s = [f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#fde68a" stroke="{Y}" stroke-width="4"/>',
+         f'<path d="M{cx} {cy} L{cx + r} {cy} A{r} {r} 0 0 0 {cx + r*math.cos(math.radians(-72)):.1f} {cy + r*math.sin(math.radians(-72)):.1f} Z" fill="#fb923c" stroke="{O}" stroke-width="2"/>']
+    for i in range(0, 360, 36):
+        a = math.radians(i)
+        s.append(f'<line x1="{cx}" y1="{cy}" x2="{cx + r*math.cos(a):.1f}" y2="{cy + r*math.sin(a):.1f}" stroke="#fff" stroke-width="1.5"/>')
+    s += [T(205, 60, '20 துண்டு = 20%', 13, O, 800),
+          T(310, 45, 'x% of A = A × x/100', 15, K, 800), T(310, 80, '% change = (புதிது − பழையது)/பழையது × 100', 13, B, 700),
+          T(310, 112, 'Profit % = profit/CP × 100', 13, G, 700), T(310, 144, 'அடுத்தடுத்து: a + b + ab/100', 13, P, 700),
+          T(310, 176, 'x% அதிகம் → x/(100 + x) × 100% குறைவு', 12, '#b91c1c', 700)]
+    return ''.join(s)
+
+def bricks(T):
+    s = []
+    for i, (w, n, c) in enumerate(((90, 2, O), (60, 3, B))):
+        y = 40 + i * 60
+        for j in range(n):
+            s.append(f'<rect x="{30 + j*w}" y="{y}" width="{w}" height="30" fill="#fff" stroke="{c}" stroke-width="2"/>')
+    s += [f'<line x1="210" y1="30" x2="210" y2="140" stroke="{G}" stroke-width="3" stroke-dasharray="6 4"/>',
+          T(30, 30, 'A = 60', 13, O, 800), T(30, 155, 'B = 40', 13, B, 800), T(218, 90, 'LCM = 120', 13, G, 800),
+          T(30, 190, 'பொது சுவர் நீளம் = LCM, பெரிய பொது செங்கல் = HCF (20)', 12, K, 700),
+          T(380, 45, 'HCF × LCM = A × B', 15, K, 800), T(380, 80, 'HCF: பொது prime, குறைந்த power', 13, P, 700),
+          T(380, 110, 'LCM: எல்லா prime, அதிக power', 13, G, 700), T(380, 142, 'பின்னம் HCF = HCF(மேல்)/LCM(கீழ்)', 12, O, 700),
+          T(380, 166, 'பின்னம் LCM = LCM(மேல்)/HCF(கீழ்)', 12, O, 700)]
+    return ''.join(s)
+
+def money_tree(T):
+    s = [f'<line x1="90" y1="200" x2="90" y2="60" stroke="#92400e" stroke-width="8"/>', T(90, 50, 'SI: நேர் கோடு', 12, B, 800, 'middle')]
+    for y in (90, 130, 170):
+        s.append(f'<circle cx="104" cy="{y}" r="9" fill="#86efac" stroke="{G}"/>')
+    s.append(f'<line x1="220" y1="200" x2="220" y2="140" stroke="#92400e" stroke-width="8"/>')
+    for (x1, y1, x2, y2) in ((220, 140, 180, 100), (220, 140, 260, 100), (180, 100, 160, 60), (180, 100, 200, 60), (260, 100, 240, 60), (260, 100, 280, 60)):
+        s.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#92400e" stroke-width="4"/>')
+    for x in (160, 200, 240, 280):
+        s.append(f'<circle cx="{x}" cy="56" r="9" fill="#86efac" stroke="{G}"/>')
+    s += [T(220, 215, 'CI: கிளை மேல் கிளை', 12, P, 800, 'middle'),
+          T(330, 45, 'SI = PRT/100', 15, K, 800), T(330, 80, 'CI: A = P(1 + R/100)^T', 14, P, 800, formula=True),
+          T(330, 114, '2 வருடம்: CI − SI = P(R/100)²', 13, O, 700), T(330, 148, 'a:b, b:c → b-ஐ சமமாக்கு → a:b:c', 13, B, 700)]
+    return ''.join(s)
+
+def runner(T):
+    s = [f'<ellipse cx="140" cy="110" rx="110" ry="70" fill="none" stroke="#d1d5db" stroke-width="14"/>',
+         f'<path d="M140 40 A110 70 0 0 1 250 110" fill="none" stroke="{O}" stroke-width="6"/>',
+         f'<circle cx="250" cy="110" r="10" fill="{O}"/>', T(140, 115, 'முழு track = 1 வேலை', 13, K, 800, 'middle'),
+         T(220, 40, 'ஒரு நாளில் 1/A', 12, O, 800),
+         T(330, 45, 'Together: 1/T = 1/A + 1/B', 14, K, 800, formula=True), T(330, 78, 'T = AB/(A + B)', 14, P, 800, formula=True),
+         T(330, 112, 'Speed = distance/time', 13, B, 700), T(330, 142, 'km/h → m/s: × 5/18', 13, G, 700),
+         T(330, 172, 'Train: (L_1 + L_2)/relative speed', 13, O, 700, formula=True)]
+    return ''.join(s)
+
+def tincan(T):
+    s = [f'<rect x="60" y="50" width="120" height="130" fill="#e5e7eb" stroke="#64748b" stroke-width="2"/>',
+         f'<rect x="60" y="90" width="120" height="50" fill="#fde68a" stroke="{Y}"/>', T(120, 120, 'label = 2πrh', 12, Y, 800, 'middle'),
+         f'<ellipse cx="120" cy="50" rx="60" ry="16" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>', f'<ellipse cx="120" cy="180" rx="60" ry="16" fill="#e5e7eb" stroke="#64748b" stroke-width="2"/>',
+         f'<line x1="120" y1="50" x2="180" y2="50" stroke="{O}" stroke-width="2"/>', T(150, 44, 'r', 13, O, 800, 'middle'),
+         f'<line x1="200" y1="50" x2="200" y2="180" stroke="{B}" stroke-width="2"/>', T(208, 120, 'h', 15, B, 800),
+         f'<polygon points="250,180 330,180 290,60" fill="#ede9fe" stroke="{P}" stroke-width="2"/>', T(290, 205, 'cone = ⅓ tin', 12, P, 800, 'middle'),
+         T(370, 45, 'மூடி: πr²', 14, K, 800), T(370, 80, 'Tin V = πr²h', 14, B, 800),
+         T(370, 112, 'Cone V = ⅓πr²h', 13, P, 700), T(370, 144, 'Sphere V = 4/3 πr³', 13, G, 700), T(370, 176, 'Label (curved) = 2πrh', 13, Y, 700)]
+    return ''.join(s)
+
+def ladder(T):
+    s = [f'<line x1="60" y1="20" x2="60" y2="210" stroke="#92400e" stroke-width="5"/>', f'<line x1="130" y1="20" x2="130" y2="210" stroke="#92400e" stroke-width="5"/>']
+    for i, n in enumerate((2, 5, 8, 11, 14)):
+        y = 190 - i * 38
+        s += [f'<line x1="60" y1="{y}" x2="130" y2="{y}" stroke="#92400e" stroke-width="4"/>', T(95, y - 6, str(n), 13, O, 800, 'middle')]
+    s += [T(140, 120, '+3 ஒவ்வொரு படி', 12, O, 800),
+          T(270, 45, 'AP: a, a + d, a + 2d ...', 14, K, 800), T(270, 76, '1 to n கூட்டல் = n(n + 1)/2', 13, B, 700),
+          T(270, 106, 'Cubes கூட்டல் = [n(n + 1)/2]²', 13, P, 700), T(270, 136, 'GP: a(r^n − 1)/(r − 1)', 13, G, 700, formula=True),
+          T(270, 166, 'P = சாதகம் ÷ மொத்தம் (dice 1/6)', 13, O, 700), T(270, 194, 'A = 1 ... Z = 26 (W = 23)', 13, B, 700)]
+    return ''.join(s)
+
+# ---------------- GS ----------------
+def banyan(T):
+    s = [f'<rect x="100" y="120" width="26" height="90" fill="#92400e"/>', f'<ellipse cx="113" cy="80" rx="100" ry="60" fill="#bbf7d0" stroke="{G}" stroke-width="2"/>']
+    for y, lab, c in ((58, 'அறம் 38', B), (84, 'பொருள் 70', O), (110, 'இன்பம் 25', P)):
+        s.append(T(113, y, lab, 13, c, 800, 'middle'))
+    s += [f'<line x1="104" y1="200" x2="84" y2="212" stroke="#92400e" stroke-width="3"/>', f'<line x1="122" y1="200" x2="142" y2="212" stroke="#92400e" stroke-width="3"/>',
+          T(270, 45, '133 கிளை (அதிகாரம்) × 10 இலை = 1330', 14, K, 800),
+          T(270, 80, 'மூன்று பால்: 38 + 70 + 25 = 133', 13, G, 700), T(270, 114, 'பதினெண்கீழ்க்கணக்கு நூல்களில் ஒன்று', 13, P, 700),
+          T(270, 148, 'Latin: வீரமாமுனிவர்', 13, B, 700), T(270, 176, 'English: G.U. Pope 1886', 13, O, 700)]
+    return ''.join(s)
+
+def _train(T, stops, title):
+    n = len(stops); x0, x1 = 50, 670
+    s = [f'<line x1="{x0}" y1="120" x2="{x1}" y2="120" stroke="{K}" stroke-width="4"/>',
+         f'<line x1="{x0}" y1="128" x2="{x1}" y2="128" stroke="{K}" stroke-width="2"/>',
+         box(x0 - 10, 136, 60, 28, '#fee2e2', '#ef4444', 6), T(x0 + 20, 156, '🚂', 15, K, 800, 'middle'), T(358, 40, title, 14, K, 800, 'middle')]
+    for i, (yr, lab, c) in enumerate(stops):
+        x = x0 + 70 + i * (x1 - x0 - 90) / max(n - 1, 1)
+        up = i % 2 == 0
+        s += [f'<circle cx="{x:.0f}" cy="124" r="8" fill="#fff" stroke="{c}" stroke-width="3"/>',
+              T(x, 80 if up else 160, yr, 14, c, 800, 'middle'), T(x, 98 if up else 180, lab, 11, K, 700, 'middle')]
+    return ''.join(s)
+
+def train_tn(T):
+    return _train(T, [('1806', 'Vellore', '#ef4444'), ('1882', 'Theosophical', P), ('1884', 'Mahajana Sabha', B),
+                      ('1906', 'VOC கப்பல்', O), ('1916', 'Justice Party', G), ('1925', 'Self-Respect', Y), ('1930', 'Vedaranyam', B)],
+                  'ஒவ்வொரு station-ம் ஒரு வருடம்: வரிசையாக நினை')
+
+def train_econ(T):
+    return _train(T, [('1935', 'RBI', B), ('1949', 'RBI தேசியம்', P), ('1975', 'ICDS', O), ('1982', 'TN சத்துணவு', G),
+                      ('1995', 'தேசிய மதிய உணவு', Y), ('2015', 'NITI Aayog', B), ('2017', 'GST', P), ('2023', 'Chandrayaan-3', O)],
+                  'நிறுவனம் → வருடம்: ரயில் நிலையங்கள்')
+
+def house(T):
+    s = [f'<polygon points="30,70 190,20 350,70" fill="#fecaca" stroke="#ef4444" stroke-width="2"/>', box(40, 70, 300, 140, '#fff7ed', O, 4)]
+    rooms = [('14', 'சமம்'), ('17', 'தீண்டாமை'), ('21', 'உயிர்'), ('21A', 'கல்வி'), ('32', 'தீர்வு'), ('51A', 'கடமைகள்')]
+    for i, (n, lab) in enumerate(rooms):
+        x = 50 + (i % 3) * 96; y = 80 + (i // 3) * 64
+        s += [box(x, y, 88, 56, '#fff', B, 6), T(x + 44, y + 24, n, 15, B, 800, 'middle'), T(x + 44, y + 44, lab, 11, K, 700, 'middle')]
+    s += [T(190, 56, 'Article = அறை', 13, '#b91c1c', 800, 'middle'),
+          T(370, 45, 'Emergency: 352 நாடு, 356 மாநிலம், 360 நிதி', 13, '#b91c1c', 700),
+          T(370, 80, '51A கடமைகள் (42வது திருத்தம்)', 13, P, 700),
+          T(370, 114, '61: வாக்கு 18 · 73/74: உள்ளாட்சி', 13, G, 700), T(370, 142, '86: RTE · 101: GST', 13, G, 700),
+          T(370, 176, 'Art 280: நிதி ஆணையம்', 13, O, 700)]
+    return ''.join(s)
+
+SCENES.update({
+    'Percentage family': pizza, 'HCF and LCM family': bricks, 'Ratio, interest family': money_tree,
+    'Work, time, speed family': runner, 'Mensuration family': tincan, 'Series and probability family': ladder,
+    'Thirukkural numbers': banyan, 'TN freedom and social movements': train_tn, 'Constitution key numbers': house,
+    'Economy and schemes timeline': train_econ,
+})
