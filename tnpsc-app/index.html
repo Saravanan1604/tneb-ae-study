@@ -105,6 +105,13 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid 
 .tw{overflow-x:auto}.cov{border-collapse:collapse;width:100%;font-size:13.5px}.cov th,.cov td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}.cov th{color:var(--ink2)}
 .ic{width:1.1em;height:1.1em;vertical-align:-.2em;flex:none}.ib .ic{width:20px;height:20px}.btn .ic,.say .ic{margin-right:2px}.bk .ic{color:#257de0}.hook .ic{color:var(--acc)}h3 .ic{color:var(--brand)}
 .sbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;font-size:14px}
+.pw{border-left:5px solid var(--c)}.pw.pnow{box-shadow:0 0 0 2px var(--c),var(--shadow)}.pw.pdone{opacity:.78}
+.phead{display:flex;gap:12px;align-items:center}.ptick{flex:none;cursor:pointer}.ptick input{position:absolute;opacity:0;width:1px;height:1px}
+.ptick span{width:34px;height:34px;border-radius:10px;border:2px solid var(--c);display:grid;place-items:center;font-weight:800;color:#fff;font-size:18px}
+.ptick input:checked+span{background:var(--c)}.ptick input:focus-visible+span{outline:2px solid var(--brand);outline-offset:2px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.pgrid>div{background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:12px;padding:10px}
+.plab{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--c);margin-bottom:4px}
+@media (max-width:620px){.pgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -112,6 +119,6 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid 
 <button class="ib" id="theme" aria-label="Day or night mode" title="Day / night"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg></button></header>
 <main id="main"><div class="card">Loading…</div></main>
 <nav class="bot"><a href="#home" data-nav="home"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></b><span>Home</span></a><a href="#units" data-nav="units"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></b><span>Syllabus</span></a><a href="#mock" data-nav="mock" class="fab" aria-label="Mock test"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg></b><span>Mock</span></a><a href="#tnq" data-nav="tnq"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></svg></b><span>Questions</span></a><a href="#me" data-nav="me"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg></b><span>Progress</span></a></nav>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

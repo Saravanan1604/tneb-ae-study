@@ -1,6 +1,6 @@
 /* TNPSC AE · EEE (Code 400) – a separate study app. Vanilla JS, no build step.
    Data: data/units.json (all 10 units) + data/uNN.json (one per unit, made by tools/tnpsc/app_data.py).
-   Views (hash): #home  #units  #u5  #u5-d3[-warm|-read|-tn|-tneb|-gate|-ese]  #tnq[-tneb]  #tnq-5[-gate]  #mock  #me  #notes (discussion key points)  #weight[-5] (past-paper weightage map) */
+   Views (hash): #home  #units  #u5  #u5-d3[-warm|-read|-tn|-tneb|-gate|-ese]  #tnq[-tneb]  #tnq-5[-gate]  #mock  #me  #notes (discussion key points)  #weight[-5] (past-paper weightage map)  #plan (11-week study plan) */
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const main = $('#main');
@@ -33,6 +33,7 @@
     'star': '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/>',
     'repeat': '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
     'download': '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+    'calendar-check': '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
     'play': '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>'
   };
   const ic = (n, fill) => `<svg class="ic" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -232,6 +233,87 @@
     if (open) { const d = $('#wt-' + open); if (d) setTimeout(() => d.scrollIntoView(), 50); }
   }
 
+  /* ---------- 11-week study plan (Dec 13 2026 to Feb 27 2027, for an exam expected at the end of Feb; the date is not announced yet).
+     Ticks stay on this device (localStorage 'tn-plan'), apart from the answers, so "Reset my progress" does not clear them. ---------- */
+  const PSTART = new Date(2026, 11, 13);   // Sunday 13 Dec 2026, local time
+  const PL = (() => { try { return JSON.parse(localStorage.getItem('tn-plan')) || {}; } catch (e) { return {}; } })();
+  PL.w ||= {};
+  const savePl = () => { try { localStorage.setItem('tn-plan', JSON.stringify(PL)); } catch (e) {} };
+  // l: [label, hash] links; u: unit for the weightage chip
+  const PLAN = [
+    { p2: 'Machines: DC machines and transformers', u: [5], l2: [['DC machines', '#u5-d1'], ['Transformers', '#u5-t1']],
+      p1: 'TN history and culture', l1: [['TN history & culture', '#u12-c1']], apt: ['Percentage', '#u11-a2'], ta: ['பிழை நீக்குதல் (grammar)', '#u13-a1'] },
+    { p2: 'Machines: induction and synchronous machines', u: [5], l2: [['Induction machines', '#u5-i1'], ['Synchronous machines', '#u5-s1']],
+      p1: 'TN history and culture, Thirukkural', l1: [['TN history & culture', '#u12-c1'], ['Thirukkural', '#u12-c2']], apt: ['Ratio & proportion', '#u11-b1'], ta: ['வேர்ச்சொல், எச்சம் (grammar)', '#u13-a2'] },
+    { p2: 'Circuits and Fields (you have started these)', u: [1, 2], l2: [['Circuits', '#u1'], ['Fields', '#u2']],
+      p1: 'Thirukkural and TN culture', l1: [['Thirukkural', '#u12-c2'], ['TN culture', '#u12-c1']], apt: ['Simple & compound interest', '#u11-b2'], ta: ['புணர்ச்சி (grammar)', '#u13-a3'] },
+    { p2: 'Power Systems: generation and transmission', u: [6], l2: [['Generation', '#u6-p1'], ['Transmission', '#u6-t1']], apply: 1,
+      p1: 'Indian economy', l1: [['Indian economy', '#u12-b5']], apt: ['Time & work', '#u11-b4'], ta: ['வாக்கிய வகை (grammar)', '#u13-a4'] },
+    { p2: 'Power Systems: protection and distribution', u: [6], l2: [['Protection', '#u6-r1'], ['Cables & distribution', '#u6-t3'], ['Faults & stability', '#u6-a3']],
+      p1: 'Indian economy and TN development admin', l1: [['Indian economy', '#u12-b5'], ['TN development admin', '#u12-c3']], apt: ['HCF, LCM & simplification', '#u11-a3'], ta: ['சொல்லின் பொருள் (vocabulary)', '#u13-b1'] },
+    { p2: 'Renewables and storage', u: [10], l2: [['Solar', '#u10-s1'], ['Wind', '#u10-w1'], ['Batteries & fuel cells', '#u10-b1']],
+      p1: 'TN development admin', l1: [['TN development admin', '#u12-c3']], apt: ['Area & volume', '#u11-c1'], ta: ['பழமொழி, மரபுத்தொடர்', '#u13-b2'] },
+    { p2: 'Measurements', u: [3], l2: [['Instruments', '#u3-m1'], ['Transducers', '#u3-t1']],
+      p1: 'Polity', l1: [['Indian polity', '#u12-b4']], apt: ['Number series', '#u11-d1'], ta: ['திருக்குறள்', '#u13-c1'] },
+    { p2: 'Electronics and Control, theory only', u: [7, 4], l2: [['Electronics', '#u7'], ['Control', '#u4']], theory: 1,
+      p1: 'Polity', l1: [['Indian polity', '#u12-b4']], apt: ['Coding & reasoning', '#u11-d2'], ta: ['தமிழ் இலக்கியம்', '#u13-c2'] },
+    { p2: 'Power Electronics and Digital/Comms, theory only', u: [8, 9], l2: [['Power Electronics', '#u8'], ['Processors & Comms', '#u9']], theory: 1,
+      p1: 'India history, geography and general science (light)', l1: [['India history', '#u12-b2'], ['Geography', '#u12-b1'], ['Science', '#u12-a1']], apt: ['Puzzles & dice', '#u11-d3'], ta: ['தமிழறிஞர்கள்', '#u13-c3'] },
+    { p2: 'Two full past papers, then your mistake list', l2: [['Full mock', '#mock'], ['Past questions', '#tnq'], ['My weak topics', '#me']],
+      p1: 'Old Paper I papers, timed', l1: [['GS questions', '#u12'], ['Aptitude questions', '#u11']], apt: ['Mixed timed set', '#u11'], ta: ['பத்தி படித்தல் (reading)', '#u13-d1'] },
+    { p2: 'Light revision, one mock, rest before the exam', l2: [['One mock', '#mock'], ['Key points', '#notes'], ['Weightage map', '#weight']],
+      p1: 'One old Paper I, timed, then quick Tamil revision', l1: [['Tamil', '#u13'], ['GS', '#u12']], apt: ['Quick revision', '#u11'], ta: ['Quick revision', '#u13'] }
+  ];
+  const DAYMS = 864e5, fmt = d => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  const wkDates = i => { const a = new Date(PSTART.getTime() + i * 7 * DAYMS), b = new Date(a.getTime() + 6 * DAYMS); return [a, b]; };
+  const curWeek = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return Math.floor((t - PSTART) / (7 * DAYMS)); };   // <0 before, >10 after
+  const plDone = () => PLAN.filter((_, i) => PL.w[i]).length;
+  const APPLY_BY = new Date(2027, 0, 6, 23, 59);
+  function planCard() {
+    const c = curWeek(), d = plDone(), pct = Math.round(d / PLAN.length * 100), w = PLAN[Math.min(Math.max(c, 0), PLAN.length - 1)];
+    const lead = c < 0 ? 'Starts Sun 13 Dec' : c >= PLAN.length ? 'All 11 weeks are over' : `Week ${c + 1} of 11 · ${esc(w.p2)}`;
+    const ap = !PL.applied && Date.now() <= APPLY_BY ? ` · <b style="color:var(--bad)">Apply online by 6 Jan, 11:59 PM</b>` : '';
+    return `<a class="unit" href="#plan" style="--c:#db2777;display:block;margin:12px 0"><div class="k">${ic('calendar-check')} 11-week study plan · ${d}/11 weeks done</div><h3>${lead}</h3><div class="small muted">Paper II + Paper I for an end-of-Feb exam${ap}</div><div class="bar" style="margin-top:8px"><i style="width:${pct}%"></i></div></a>`;
+  }
+  async function vPlan() {
+    setNav('home'); const U = (await units()).units, c = curWeek(), d = plDone(), pct = Math.round(d / PLAN.length * 100);
+    const col = n => (U.find(u => u.n === n) || {}).col || 'var(--brand)';
+    const lk = L => L.map(([t, h]) => `<a class="chip" href="${h}">${esc(t)}</a>`).join('');
+    const weeks = PLAN.map((w, i) => {
+      const [a, b] = wkDates(i), now = i === c || (c < 0 && i === 0), on = !!PL.w[i], cl = w.u ? col(w.u[0]) : 'var(--brand)';
+      return `<div class="card pw${on ? ' pdone' : ''}${now ? ' pnow' : ''}" id="pw-${i}" style="--c:${cl}">
+        <div class="phead"><label class="ptick"><input type="checkbox" data-pw="${i}"${on ? ' checked' : ''}><span>${on ? '✓' : ''}</span></label>
+        <div style="flex:1;min-width:0"><div class="tiny">Week ${i + 1} · ${fmt(a)} to ${fmt(b)}${now ? ` · <b style="color:var(--c)">${c < 0 ? 'Starts Sunday' : 'This week'}</b>` : ''}</div><h3 style="margin:2px 0">${esc(w.p2)}</h3></div></div>
+        <div class="pgrid"><div><div class="plab">Paper II · weekdays + 3 h weekend</div><div>${lk(w.l2)}${(w.u || []).map(n => `<a class="chip" href="#weight-${n}" style="border:1.5px solid #7c3aed;background:transparent;color:#7c3aed">${ic('chart-column')} U${n} weightage</a>`).join('')}</div>${w.theory ? '<div class="tiny">Theory only: these units rarely need long sums.</div>' : ''}</div>
+        <div><div class="plab" style="color:#b45309">Paper I · weekend 2 h</div><div class="small"><b>Sat 1 h GS:</b> ${esc(w.p1)}</div><div>${lk(w.l1)}</div>
+        <div class="small"><b>Sun 30 min Aptitude:</b> <a href="${w.apt[1]}">${esc(w.apt[0])}</a> · <b>Sun 30 min Tamil:</b> <a href="${w.ta[1]}">${esc(w.ta[0])}</a></div></div></div>
+        ${w.apply ? `<div class="hook">${ic('triangle-alert')} Apply online by Wed 6 Jan, 11:59 PM.</div>` : ''}${i === 4 ? `<div class="tiny">Correction window 10 to 12 Jan, if you need to fix the form.</div>` : ''}</div>`; }).join('');
+    const nowW = PLAN[c] ? `Now: week ${c + 1}. Paper 2: ${PLAN[c].p2}. Paper 1: ${PLAN[c].p1}, then ${PLAN[c].apt[0]} and Tamil.` : c < 0 ? 'The plan starts on Sunday 13 December.' : 'The 11 weeks are over.';
+    main.innerHTML = `${crumbs(['#home', 'Home'], [0, 'Study plan'])}<h1>11-week study plan</h1>
+      <div class="card hero" style="background:linear-gradient(135deg,#db2777,#7c3aed 55%,#1e3a8a)"><p>13 Dec to 27 Feb, for an exam we expect at the end of Feb. Biggest units first, past papers in the last two weeks.</p>
+        <div class="tiles"><div><b>${d}/11</b>weeks done</div><div><b>${pct}%</b>of the plan</div><div><b>${c >= 0 && c < 11 ? c + 1 : '–'}</b>this week</div><div><b>~220 h</b>in all</div></div>
+        <div class="bar" style="margin-top:10px;background:rgba(255,255,255,.25)"><i style="width:${pct}%;background:#fff"></i></div></div>
+      <div class="card"><h3>${ic('calendar-check')} In short</h3><ol class="small" id="pl-sum"><li>${esc(nowW)}</li>
+        <li>Each weekday, 2 hours: 1 and a half hours on the topic, then 30 minutes of its past questions.</li>
+        <li>Each weekend, 5 hours: 3 hours Paper 2. Saturday 1 hour General Studies. Sunday 30 minutes aptitude and 30 minutes Tamil.</li>
+        <li>Apply online by 6 January, 11 59 PM. The exam date is not announced yet, so these dates may move.</li>
+        <li>If you can spare 2 and a half hours at weekends, give the extra half hour to General Studies.</li>
+        <li>இந்த வாரம் ஒரு பாடம் முடித்ததும் டிக் போடுங்கள். ஜனவரி 6-க்குள் விண்ணப்பிக்க மறக்காதீர்கள்.</li></ol>
+        <div class="row">${sayBtn('pl-sum')}${c >= 0 && c < 11 ? `<a class="btn sm go" href="#pw-${c}" data-jump="${c}">${ic('play')} Go to this week</a>` : ''}</div></div>
+      <div class="card" style="border-left:5px solid var(--bad)"><h3>${ic('triangle-alert')} Key dates · Notification 14/2026</h3>
+        <div class="tw"><table><tr><th>Apply online</th><td>8 Dec 2026 to <b>6 Jan 2027, 11:59 PM</b></td></tr><tr><th>Correction window</th><td>10 to 12 Jan 2027</td></tr>
+        <tr><th>Exam date</th><td>Not announced yet. Watch tnpsc.gov.in. This plan assumes the end of Feb.</td></tr><tr><th>Your papers</th><td>Paper I (code 503) + Paper II EEE (code 400)</td></tr>
+        <tr><th>Fee</th><td>Rs 100 exam fee, plus Rs 150 one-time registration if not done</td></tr></table></div>
+        <label class="row small" style="margin-top:10px;cursor:pointer"><input type="checkbox" id="pl-app"${PL.applied ? ' checked' : ''}> <b>I have applied online</b></label></div>
+      <div class="card"><h3>Posts you can pick with the EEE paper</h3><ul class="small"><li><b>AE Electrical, TNPDCL (3266):</b> 539 posts, Rs 39,800 to 1,26,500</li><li><b>AE Electrical, Greater Chennai Corporation (3861):</b> 15 posts, Rs 56,300 to 1,78,000</li><li><b>AE Electrical, TNSIDCO (3855):</b> 1 post</li></ul><p class="tiny">Vacancy numbers are tentative.</p></div>
+      <div class="card"><h3>Marks that decide your rank</h3><ul class="small"><li><b>Paper I:</b> Tamil test is pass only (60 of 150). General Studies 75 + Aptitude 25 = 150 marks that count.</li><li><b>Paper II:</b> 200 questions, 300 marks.</li><li><b>Minimum to be ranked:</b> Paper I B+C plus Paper II together 180 (general) or 135 (reserved).</li><li>55 of the 75 GS questions come from three units: TN history and culture, Economy and TN admin, Polity.</li></ul></div>
+      <h2>Week by week</h2><p class="small muted">Tick a week when it is done. Ticks stay on this device.</p>${weeks}
+      <div class="card"><h3>If the exam date moves</h3><p class="small">TNPSC has not announced the date. When it does, the weeks will be shifted to fit. If your GATE attempt falls in week 8 or 9, keep that week light and push the theory units by a few days.</p></div>`;
+    $$('[data-pw]').forEach(x => x.onchange = () => { const i = +x.dataset.pw; if (x.checked) PL.w[i] = Date.now(); else delete PL.w[i]; savePl(); vPlan().then(() => { const e = $('#pw-' + i); if (e) e.scrollIntoView({ block: 'center' }); }); toast(x.checked ? `Week ${i + 1} done. நல்லது!` : `Week ${i + 1} un-ticked`); });
+    $('#pl-app').onchange = e => { PL.applied = e.target.checked ? Date.now() : 0; savePl(); toast(e.target.checked ? 'Marked as applied' : 'Not applied yet'); };
+    $$('[data-jump]').forEach(a => a.onclick = e => { e.preventDefault(); const x = $('#pw-' + a.dataset.jump); if (x) x.scrollIntoView({ behavior: 'smooth' }); });
+  }
+
   async function vHome() {
     setNav('home'); const I = await units(), R = ready();
     const U = R.length ? await unit(R[0].n) : null;
@@ -242,7 +324,7 @@
     const tot = Object.keys(P.a).length, right = Object.values(P.a).filter(x => x[0]).length;
     main.innerHTML = `<div class="card hero"><h1>TNPSC AE · Electrical (Code 400)</h1><p>Every question is an MCQ with the same marks, and about 7 in 10 are theory. So: no theory point missed, short sums only, and lots of TNPSC-style practice.</p>
       <div class="tiles"><div><b>200</b>MCQs · Paper II</div><div><b>54 s</b>per question</div><div><b>~70%</b>theory</div><div><b>${tot}</b>answered${tot ? ` · ${Math.round(right / tot * 100)}% right` : ''}</div></div></div>
-      ${P.last ? `<a class="btn go" href="${P.last}">${ic('play')} Continue where you stopped</a>` : ''}${warm}${notesCard()}${weightCard()}
+      ${P.last ? `<a class="btn go" href="${P.last}">${ic('play')} Continue where you stopped</a>` : ''}${planCard()}${warm}${notesCard()}${weightCard()}
       <h2>Syllabus units</h2><div class="units">${I.units.map(unitCard).join('')}</div>
       <div class="card"><h3>How to use this app</h3><ul class="small"><li><b>Warm-up</b> – 1 minute to get into a topic, with a memory hook and how TNPSC asks it.</li><li><b>Read</b> – the theory for each syllabus item: key points from TNPSC, TNEB and GATE 1-mark questions, diagrams, formulas, tables, traps and TNEB solved sums.</li><li><b>TNPSC</b> – real TNPSC questions topic-wise, with every option explained.</li><li><b>TNEB · GATE 1-mark · ESE</b> – separate tabs of extra MCQs on the same item; the <b>Questions</b> menu has them unit-wise too. Use <b>Theory only</b> / <b>Numerical only</b> to filter.</li><li><b>Mock</b> – a timed CBT-style test, 54 s a question.</li><li>Works offline once a unit is saved; ${ic('moon')} for night reading; ${ic('volume-2')} to listen while travelling.</li></ul></div>`;
   }
@@ -431,6 +513,7 @@
       if ((m = h.match(/^tnq(?:-(\d+))?(?:-(tn|tneb|gate|ese))?$/))) return await vTnq(m[1], m[2]);
       if ((m = h.match(/^mock(?:-(\d+))?$/))) return await vMock(m[1]);
       if (h === 'notes') return vNotes();
+      if (h === 'plan') return await vPlan();
       if ((m = h.match(/^weight(?:-(\d+))?$/))) return await vWeight(m[1] && +m[1]);
       if (h === 'me') return await vMe();
       return await vHome();
