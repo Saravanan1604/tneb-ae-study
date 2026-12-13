@@ -26,7 +26,24 @@ W = 760
 FONT = "'Noto Sans Tamil','Latha','Nirmala UI','Segoe UI',system-ui,sans-serif"
 
 # ---------- text measuring and wrapping ----------
+_ADV = None
+def _adv():
+    global _ADV
+    if _ADV is None:
+        try:
+            from fontTools.ttLib import TTFont
+            f = TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', 'TNPDFSans-Regular.ttf'))
+            cm, hm, upm = f.getBestCmap(), f['hmtx'], f['head'].unitsPerEm
+            _ADV = {o: hm[g][0] / upm for o, g in cm.items()}
+        except Exception:
+            _ADV = {}
+    return _ADV
+
 def tw(s, size):
+    a = _adv()
+    if a:
+        # real font advances, +6% so bold text fits too
+        return sum(a.get(ord(ch), 0.6) for ch in s) * size * 1.06
     w = 0
     for ch in s:
         o = ord(ch)
