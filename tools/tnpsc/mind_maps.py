@@ -8,7 +8,7 @@ from xml.sax.saxutils import escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mm_base import plain
-import mm_eee_a, mm_eee_b, mm_p1, mm_p1b, mm_scenes
+import mm_eee_a, mm_eee_b, mm_p1, mm_p1b, mm_scenes, mm_big
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 APP = os.path.join(ROOT, 'tnpsc-app')
@@ -122,6 +122,27 @@ def draw(mp):
         y += mm_scenes.H + 24
         mp['scene'] = 1
     y += 6
+    # big picture box
+    bg = mm_big.BIG.get(mp['t'])
+    if bg:
+        idea, alw, spc = bg
+        il = []
+        for para in idea.split('\n'):
+            il += wrap('• ' + para.strip(), 14.5, W - 2 * pad - 28)
+        al_ = wrap('✅ எப்போதும் பொருந்தும்: ' + alw, 14, W - 2 * pad - 28) if alw else []
+        sl_ = wrap('📌 சிறப்பு நிலையில் மட்டும்: ' + spc, 14, W - 2 * pad - 28) if spc else []
+        bh2 = 44 + 21 * len(il) + (8 if (al_ or sl_) else 0) + 20 * (len(al_) + len(sl_)) + 10
+        parts.append(f'<rect x="{pad}" y="{y}" width="{W - 2*pad}" height="{bh2}" rx="12" fill="#f5f3ff" stroke="#c4b5fd"/>')
+        parts.append(text(pad + 14, y + 26, '🌱 அடிப்படை யோசனை (Big picture)', 15.5, '#5b21b6', 800))
+        yy = y + 50
+        for ln in il:
+            parts.append(text(pad + 14, yy, ln, 14.5, '#1f2937', 400, formula=True)); yy += 21
+        yy += 8 if (al_ or sl_) else 0
+        for ln in al_:
+            parts.append(text(pad + 14, yy, ln, 14, '#166534', 600, formula=True)); yy += 20
+        for ln in sl_:
+            parts.append(text(pad + 14, yy, ln, 14, '#9a3412', 600, formula=True)); yy += 20
+        y += bh2 + 14
     # root box
     rf = wrap(mp['root']['f'], 22, W - 2 * pad - 40)
     rm = wrap(mp['root']['m'], 14, W - 2 * pad - 40) if mp['root']['m'] else []
@@ -218,7 +239,11 @@ def check(mp):
 
 def speech(mp):
     """Plain text for Tamil read-aloud."""
-    out = [mp['t'], 'ஒரே பொருள்: ' + mp['obj'], mp['tr'], mp['st'], plain(mp['root']['f']) + '. ' + mp['root']['m']]
+    out = [mp['t'], 'ஒரே பொருள்: ' + mp['obj'], mp['tr'], mp['st']]
+    bg = mm_big.BIG.get(mp['t'])
+    if bg:
+        out += ['அடிப்படை யோசனை: ' + plain(bg[0])] + [plain(x) for x in bg[1:] if x]
+    out.append(plain(mp['root']['f']) + '. ' + mp['root']['m'])
     def walk(n):
         out.append(' '.join(s for s in (n['h'], plain(n['f']), n['m']) if s))
         for k in n['k']:
@@ -250,12 +275,12 @@ def main():
             print('warn: item', mp['it'], 'not in unit', mp['u'])
         open(os.path.join(OUT, mp['id'] + '.svg'), 'w').write(draw(mp))
         out.append({'id': mp['id'], 'u': mp['u'], 'it': mp['it'], 't': mp['t'], 'obj': mp['obj'],
-                    'tr': mp['tr'], 'sc': mp.get('scene', 0), 'q': mp['q'], 'a': mp['a'], 'say': speech(mp),
+                    'tr': mp['tr'], 'sc': mp.get('scene', 0), 'big': 1 if mp['t'] in mm_big.BIG else 0, 'q': mp['q'], 'a': mp['a'], 'say': speech(mp),
                     'n': 1 + sum(1 for _ in _walk(mp['br']))})
     if bad:
         print('CHECK FAILED', bad); sys.exit(1)
     units = [{'n': u, 'name': UNITS[u][0], 'col': UNITS[u][1], 'k': seen[u]} for u in ORDER if u in seen]
-    json.dump({'v': 8, 'units': units, 'maps': out}, open(os.path.join(APP, 'data', 'maps.json'), 'w'), ensure_ascii=False)
+    json.dump({'v': 9, 'units': units, 'maps': out}, open(os.path.join(APP, 'data', 'maps.json'), 'w'), ensure_ascii=False)
     print('maps', len(out), seen, 'checks', nchk, 'formulas', sum(m['n'] for m in out))
     if '--share' in sys.argv:
         d = os.path.join(SHARE, 'maps'); os.makedirs(d, exist_ok=True)
