@@ -889,3 +889,20 @@ SCENES.update({
     'Tamil Nadu dynasties timeline': road_dyn, 'Freedom struggle timeline': road_free,
     'Constitution institutions palace': palace, 'Tamil Nadu at a glance': tn_house,
 })
+
+def solenoid(T):
+    s = [f'<rect x="40" y="80" width="300" height="56" rx="8" fill="#bae6fd" stroke="{B}" stroke-width="2"/>']
+    for i in range(14):
+        x = 56 + i * 20
+        s.append(f'<ellipse cx="{x}" cy="108" rx="7" ry="36" fill="none" stroke="{O}" stroke-width="3"/>')
+    for y in (96, 120):
+        s.append(arrow(60, y, 320, y, '#0369a1', 2))
+    s += [f'<line x1="40" y1="160" x2="340" y2="160" stroke="{K}" stroke-width="2"/>', T(190, 178, '← l (நீளம்) →', 13, K, 800, 'middle'),
+          f'<line x1="26" y1="80" x2="26" y2="136" stroke="{P}" stroke-width="2"/>', T(20, 112, 'A', 15, P, 800, 'end'),
+          T(190, 64, 'N வளையங்கள், current I', 13, O, 800, 'middle'), T(190, 205, 'உள்ளே B (கனமான தண்ணீர் ஓட்டம்)', 12, B, 700, 'middle'),
+          T(370, 45, 'B = μ₀ n I, n = N/l', 15, K, 800), T(370, 76, 'நெருக்கம் × ஓட்டம் = வலிமை', 13, O, 800),
+          T(370, 108, 'L = μ₀ N² A / l', 15, P, 800), T(370, 138, 'N ரெண்டு வேலை: உண்டாக்கும், பிடிக்கும்', 12, P, 700),
+          T(370, 166, 'N × 2 → L × 4', 14, '#b91c1c', 800), T(370, 194, 'A மேலே (அகலம்), l கீழே (நீளம்)', 12, G, 700)]
+    return ''.join(s)
+
+SCENES['Solenoid family: B = μ₀nI'] = solenoid
