@@ -52,7 +52,7 @@
     const S = window.speechSynthesis; if (!S) return toast('Read-aloud is not available in this browser.');
     const on = btn.dataset.on; S.cancel(); $$('.say').forEach(b => { b.innerHTML = ic('volume-2') + ' Read aloud'; delete b.dataset.on; });
     if (on) return;
-    const u = new SpeechSynthesisUtterance(text.replace(/\s+/g, ' ').replace(/[✓✗→⇒]/g, ' ')); u.lang = 'en-IN'; u.rate = +(localStorage.getItem('tn-rate') || 0.95);
+    const u = new SpeechSynthesisUtterance(text.replace(/\s+/g, ' ').replace(/[✓✗→⇒]/g, ' ')); u.lang = /[\u0B80-\u0BFF]/.test(text) ? 'ta-IN' : 'en-IN'; u.rate = +(localStorage.getItem('tn-rate') || 0.95);
     u.onend = u.onerror = () => { btn.innerHTML = ic('volume-2') + ' Read aloud'; delete btn.dataset.on; };
     btn.dataset.on = 1; btn.textContent = '⏹ Stop'; S.speak(u);
   }
@@ -197,6 +197,13 @@
     'Mostly conceptual + one-formula sums': ['#16a34a', 'Theory + one-formula sums'], 'Mostly conceptual + a few two-step sums': ['#65a30d', 'Theory + a few two-step sums'],
     'Formula-only sums': ['#d97706', 'One-formula sums'], 'Mostly formula-only, some two-step': ['#ea580c', 'Mostly one-formula, some two-step'], 'Two-step sums': ['#dc2626', 'Two-step sums'] };
   const depTag = d => { const [c, t] = DEP[d] || ['#94a3b8', d]; return `<span class="chip" style="background:transparent;border:1.5px solid ${c};color:${c}">${esc(t)}</span>`; };
+  const depthBody = (t, id) => { const a = t.ta; return `<div id="${id}"><p class="small"><b>${esc(a.h)}</b>${a.k ? ` ${esc(a.k)}.` : ''}</p>${a.sb.length ? `<div class="tiny">அடிக்கடி வரும் sub-topics</div><ul class="small">${a.sb.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${a.cur ? `<p class="small">${esc(a.cur)}</p>` : ''}${a.g ? `<p class="small">${esc(a.g)}</p>` : ''}<p class="small" style="border-left:4px solid var(--brand);padding:4px 0 4px 10px;margin:8px 0"><b>இந்த அளவு போதும்:</b> ${esc(a.ok)}</p></div>`; };
+  async function depthCard(n, id, col, open) {
+    if (n > 10) return '';
+    try { const W = await wt(), t = W.topics.find(x => x.unit === n && x.id === id); if (!t || !t.ta) return '';
+      return `<details class="card" style="border-left:5px solid ${col}"${open ? ' open' : ''}><summary><b>${ic('chart-column')} எந்த அளவு படிக்கணும்</b> ${depTag(t.depth)}</summary>${depthBody(t, 'dp')}<div class="row">${sayBtn('dp')}<a class="btn sm" href="#weight-${n}">${ic('chart-column')} Unit ${n} weightage</a></div></details>`;
+    } catch (e) { return ''; }
+  }
   function weightCard() {
     return `<a class="unit" href="#weight" style="--c:#7c3aed;display:block;margin:12px 0"><div class="k">${ic('chart-column')} Past-paper weightage map</div><h3>Which units come most, and how deep to go</h3><div class="small muted">4 recent papers by unit · 600 questions by topic · depth limit for each topic</div></a>`;
   }
@@ -210,7 +217,7 @@
     const secs = W.units.slice().sort((a, b) => a.unit - b.unit).map(u => {
       const T = W.topics.filter(t => t.unit === u.unit).sort((a, b) => b.total - a.total);
       const tr = T.map(t => `<tr${t.total ? '' : ' style="opacity:.7"'}><td><a href="#u${t.unit}-${t.id}">${esc(t.topic)}</a>${t.top_subtopics ? `<div class="tiny">${esc(t.top_subtopics)}</div>` : ''}</td><td>${t.p0925}</td><td>${t.p0426}</td><td>${t.ppg}</td><td><b>${t.total}</b></td>
-        <td>${depTag(t.depth)}<div class="tiny">${esc(t.note)}</div>${t.extra ? `<div class="small"><b>${esc(t.extra)}</b></div>` : ''}</td></tr>`).join('');
+        <td>${depTag(t.depth)}<div class="tiny">${esc(t.note)}</div>${t.extra ? `<div class="small"><b>${esc(t.extra)}</b></div>` : ''}${t.ta ? `<details><summary class="tiny"><b>எந்த அளவு படிக்கணும்</b></summary>${depthBody(t, 'wd-' + t.unit + t.id)}${sayBtn('wd-' + t.unit + t.id)}</details>` : ''}</td></tr>`).join('');
       return `<details class="card" id="wt-${u.unit}" style="border-top:5px solid ${col(u.unit)}"${open == u.unit ? ' open' : ''}><summary><b>Unit ${u.unit} · ${esc(u.name)}</b> <span class="tiny">· rank ${u.rank} · official ${u.official} · asked ${Math.min(...u.wb)}–${Math.max(...u.wb)} a paper · ${u.num_pct}% sums</span></summary>
         <div class="tw"><table><tr><th>Topic <span class="tiny">(top sub-topics)</span></th><th>Aug 25</th><th>Aug 26</th><th>Oct 24</th><th>Total</th><th>How deep</th></tr>${tr}</table></div><a class="btn sm" href="#u${u.unit}">${ic('book-open')} Open Unit ${u.unit}</a></details>`; }).join('');
     const li = (L, f) => `<ul class="small">${L.map(f).join('')}</ul>`;
@@ -383,6 +390,7 @@
     const tabs = [['warm', ic('flame') + ' Warm-up'], ['read', ic('book-open-text') + ' Read'], ['tn', `${ic('circle-help')} TNPSC (${it.tn.length})`],
       ...[['tneb', 'notebook-pen', 'TNEB'], ['gate', 'notebook-pen', 'GATE 1-mark'], ['ese', 'notebook-pen', 'ESE']].filter(([k]) => it[k].length).map(([k, i, l]) => [k, `${ic(i)} ${l} (${it[k].length})`])];
     let body = '';
+    const dp = await depthCard(n, id, U.col, tab === 'warm' || tab === 'read');
     if (tab === 'warm') body = `<div class="card warm" style="--u:${U.col}"><div id="wm"><p>${esc(it.warm.what)}</p><div class="hook">${ic('lightbulb')} Memory hook: ${esc(it.warm.hook)}</div>
         <h3>How TNPSC asks it</h3><ul>${it.warm.asks.map(a => `<li>${esc(a)}</li>`).join('')}</ul><h3>Study idea</h3><p>${esc(it.warm.idea)}</p></div>${sayBtn('wm')}</div>
         <div class="card"><div class="tiny">Syllabus words</div><p class="small">${esc(it.syl)}</p><div class="row"><a class="btn go" href="#u${n}-${id}-read">${ic('book-open-text')} Read the theory</a><a class="btn" href="#u${n}-${id}-tn">${ic('circle-help')} See how TNPSC asks</a></div></div>`;
@@ -390,7 +398,7 @@
     if (tab === 'tn') body = qList(U, 'tn', it.tn, 'No TNPSC question has been asked on this item in the papers we have – it can still come. Read it and try the TNEB / GATE tabs.');
     if (['tneb', 'gate', 'ese'].includes(tab)) body = qList(U, tab, it[tab], 'No questions of this type for this item yet.');
     main.innerHTML = `${crumbs(['#units', 'Syllabus'], ['#u' + n, 'Unit ' + n], [0, it.id.toUpperCase()])}<h1 style="--u:${U.col}">${esc(it.title)}</h1>
-      <div class="tabs" style="--u:${U.col}">${tabs.map(([t, l]) => `<a href="#u${n}-${id}-${t}" ${t === tab ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</div>${body}
+      <div class="tabs" style="--u:${U.col}">${tabs.map(([t, l]) => `<a href="#u${n}-${id}-${t}" ${t === tab ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</div>${dp}${body}
       <div class="row" style="justify-content:space-between;margin-top:18px">${prev ? `<a class="btn sm" href="#u${n}-${prev.id}-${tab}">‹ ${esc(prev.title.slice(0, 26))}</a>` : '<span></span>'}${next ? `<a class="btn sm go" href="#u${n}-${next.id}-${tab}">${esc(next.title.slice(0, 26))} ›</a>` : ''}</div>`;
     restore(); scrollTo(0, 0);
   }
