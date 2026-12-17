@@ -8,7 +8,7 @@ from xml.sax.saxutils import escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mm_base import plain
-import mm_eee_a, mm_eee_b, mm_p1, mm_p1b, mm_scenes, mm_big, mm_board
+import mm_eee_a, mm_eee_b, mm_p1, mm_p1b, mm_scenes, mm_big, mm_board, mm_family
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 APP = os.path.join(ROOT, 'tnpsc-app')
@@ -297,19 +297,20 @@ def main():
     if bad:
         print('CHECK FAILED', bad); sys.exit(1)
     # comparison boards go first in their unit
-    for bd in mm_board.BOARDS:
+    for bd in mm_board.BOARDS + [mm_family.FAM]:
+        bm = mm_family if bd.get('mod') == 'family' else mm_board
         seen[bd['u']] = seen.get(bd['u'], 0) + 1
         bid = f"m{bd['u']}-{seen[bd['u']]}"
-        parts, H = mm_board.draw(bd, text, wrap)
+        parts, H = bm.draw(bd, text, wrap)
         markers = '<marker id="bar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>'
         open(os.path.join(OUT, bid + '.svg'), 'w').write(
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="{escape(FONT)}"><defs>{markers}</defs><rect width="{W}" height="{H}" fill="#ffffff"/>' + ''.join(parts) + '</svg>')
         ent = {'id': bid, 'u': bd['u'], 'it': bd['it'], 't': bd['t'], 'obj': bd['obj'], 'tr': bd['tr'], 'sc': 1, 'big': 1,
-               'q': bd['q'], 'a': bd['a'], 'say': mm_board.speech(bd), 'n': mm_board.count(bd), 'board': 1}
+               'q': bd['q'], 'a': bd['a'], 'say': bm.speech(bd), 'n': bm.count(bd), 'board': 1}
         i = next(j for j, m in enumerate(out) if m['u'] == bd['u'])
         out.insert(i, ent)
     units = [{'n': u, 'name': UNITS[u][0], 'col': UNITS[u][1], 'k': seen[u]} for u in ORDER if u in seen]
-    json.dump({'v': 10, 'units': units, 'maps': out}, open(os.path.join(APP, 'data', 'maps.json'), 'w'), ensure_ascii=False)
+    json.dump({'v': 11, 'units': units, 'maps': out}, open(os.path.join(APP, 'data', 'maps.json'), 'w'), ensure_ascii=False)
     print('maps', len(out), seen, 'checks', nchk, 'formulas', sum(m['n'] for m in out))
     if '--share' in sys.argv:
         d = os.path.join(SHARE, 'maps'); os.makedirs(d, exist_ok=True)
