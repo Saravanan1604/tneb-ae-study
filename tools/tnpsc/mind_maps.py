@@ -23,27 +23,67 @@ UNITS = {1: ('Circuits', '#2563eb'), 2: ('Fields', '#7c3aed'), 3: ('Measurements
 PAL = [('#ea580c', '#fff4ec'), ('#0284c7', '#eef7fd'), ('#7c3aed', '#f4f0ff'),
        ('#16a34a', '#eefaf2'), ('#db2777', '#fdf0f6'), ('#b45309', '#fdf6e9'), ('#0f766e', '#ecfaf8')]
 W = 760
-FONT = "'Noto Sans Tamil','Latha','Nirmala UI','Segoe UI',system-ui,sans-serif"
+FONT = "'Noto Serif','Noto Serif Tamil','Noto Sans Math','Noto Sans Symbols 2','Latha','Nirmala UI',serif"
 
 # ---------- text measuring and wrapping ----------
 _ADV = None
+_HB = None
+_HERE = os.path.dirname(os.path.abspath(__file__))
 def _adv():
+    """Advances (em units) for non-Tamil characters: Noto Serif, then math/symbol fallbacks."""
     global _ADV
     if _ADV is None:
+        _ADV = {}
         try:
             from fontTools.ttLib import TTFont
-            f = TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', 'TNPDFSans-Regular.ttf'))
-            cm, hm, upm = f.getBestCmap(), f['hmtx'], f['head'].unitsPerEm
-            _ADV = {o: hm[g][0] / upm for o, g in cm.items()}
+            for path in [os.path.join(_HERE, 'fonts', 'TNPDFSans-Regular.ttf'),
+                         os.path.join(_HERE, 'fonts', 'serif', 'NotoSerif-Regular.ttf')]:
+                f = TTFont(path)
+                cm, hm, upm = f.getBestCmap(), f['hmtx'], f['head'].unitsPerEm
+                _ADV.update({o: hm[g][0] / upm for o, g in cm.items()})
         except Exception:
             _ADV = {}
     return _ADV
 
+def _hb():
+    """HarfBuzz font for Noto Serif Tamil, so Tamil runs are measured after shaping."""
+    global _HB
+    if _HB is None:
+        try:
+            import uharfbuzz as hb
+            blob = hb.Blob.from_file_path(os.path.join(_HERE, 'fonts', 'serif', 'NotoSerifTamil-Bold.ttf'))
+            face = hb.Face(blob)
+            _HB = (hb, hb.Font(face), face.upem)
+        except Exception:
+            _HB = False
+    return _HB
+
+def _tamil(ch):
+    return 0x0B80 <= ord(ch) <= 0x0BFF
+
 def tw(s, size):
     a = _adv()
+    h = _hb()
     if a:
-        # real font advances, +6% so bold text fits too
-        return sum(a.get(ord(ch), 0.6) for ch in s) * size * 1.06
+        tot, run = 0.0, ''
+        def flush(r):
+            if not r:
+                return 0.0
+            if h:
+                hb, font, upm = h
+                buf = hb.Buffer(); buf.add_str(r); buf.guess_segment_properties()
+                hb.shape(font, buf, {})
+                return sum(p.x_advance for p in buf.glyph_positions) / upm
+            return len(r) * 0.62
+        for ch in s:
+            if _tamil(ch):
+                run += ch
+            else:
+                tot += flush(run); run = ''
+                tot += a.get(ord(ch), 0.6)
+        tot += flush(run)
+        # bold Tamil measured; +4% so bold Latin fits too
+        return tot * size * 1.04
     w = 0
     for ch in s:
         o = ord(ch)
