@@ -1,0 +1,293 @@
+{
+ "checked": "2026-12-19",
+ "site": "https://learn.pyramidiasacademy.co.in/web/courses",
+ "notesFolder": "https://drive.google.com/drive/folders/1NZ5WK1hfLBgiQT-C9B8iasFH_LiN_da8",
+ "otherNotes": [
+  {
+   "t": "EM_31 notes (AC power, power factor, machines intro), 16 Dec",
+   "url": "https://drive.google.com/file/d/15HqwFLh2wYo8nsSjtmUWki5QJuA7VaQ1/view"
+  }
+ ],
+ "eee": [
+  {
+   "id": "6b1b7ebbc4ab44ce122e58ed",
+   "name": "EEE Introduction",
+   "unit": null,
+   "url": "https://learn.pyramidiasacademy.co.in/web/courses/details/6b1b7ebbc4ab44ce122e58ed",
+   "classes": [
+    {
+     "t": "CLASS-1",
+     "dur": "1h 40m",
+     "added": "2026-12-11",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b7ebbc4ab44ce122e58ed?chapter=6b1b7ebceafb3e1e9eacbc96"
+    }
+   ]
+  },
+  {
+   "id": "6b1b81d5c4ab44ce122f56d6",
+   "name": "Electrical Machines",
+   "unit": 5,
+   "url": "https://learn.pyramidiasacademy.co.in/web/courses/details/6b1b81d5c4ab44ce122f56d6",
+   "classes": [
+    {
+     "t": "CLASS-1",
+     "dur": "1h 40m",
+     "added": "2026-12-11",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b81d5c4ab44ce122f56d6?chapter=6b1b81d676b1bd8e9d7a04d5"
+    },
+    {
+     "t": "CLASS-2",
+     "dur": "1h 32m",
+     "added": "2026-12-12",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b81d5c4ab44ce122f56d6?chapter=6b1cd5431558d57e9ea8c7ea"
+    },
+    {
+     "t": "CLASS-3",
+     "dur": "1h 34m",
+     "added": "2026-12-12",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b81d5c4ab44ce122f56d6?chapter=6b1cd5cfee53a563995e4afa"
+    },
+    {
+     "t": "CLASS-4",
+     "dur": "1h 42m",
+     "added": "2026-12-12",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b81d5c4ab44ce122f56d6?chapter=6b1d676bb0b0963ed62ed9a3"
+    },
+    {
+     "t": "CLASS-5",
+     "dur": "1h 43m",
+     "added": "2026-12-13",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b81d5c4ab44ce122f56d6?chapter=6b1e2fe8165d4790c0658e6d"
+    },
+    {
+     "t": "CLASS-6",
+     "dur": "1h 37m",
+     "added": "2026-12-13",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b81d5c4ab44ce122f56d6?chapter=6b1ea2de97eb443784064d25"
+    },
+    {
+     "t": "CLASS-7",
+     "dur": "1h 44m",
+     "added": "2026-12-13",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b81d5c4ab44ce122f56d6?chapter=6b1ea2fab0b0963ed67d17eb"
+    },
+    {
+     "t": "CLASS-8",
+     "dur": "1h 44m",
+     "added": "2026-12-15",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b81d5c4ab44ce122f56d6?chapter=6b20cd24b1d5954be5959dc6"
+    },
+    {
+     "t": "CLASS-9",
+     "dur": "1h 33m",
+     "added": "2026-12-15",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b81d5c4ab44ce122f56d6?chapter=6b20cd3d976cc433e464e91a"
+    },
+    {
+     "t": "CLASS-10",
+     "dur": "1h 49m",
+     "added": "2026-12-16",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b81d5c4ab44ce122f56d6?chapter=6b2218819b7f26225e5fc402"
+    },
+    {
+     "t": "CLASS-11",
+     "dur": "1h 45m",
+     "added": "2026-12-17",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b81d5c4ab44ce122f56d6?chapter=6b236c099c67f0dd444d6564",
+     "note": {
+      "t": "Machines-11 notes (Armature reaction, sparking)",
+      "url": "https://drive.google.com/file/d/1UMucJsvMk1PtJ3UL_4AIDAKiwz1y4vbE/view"
+     }
+    },
+    {
+     "t": "CLASS-12",
+     "dur": "1h 40m",
+     "added": "2026-12-18",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b81d5c4ab44ce122f56d6?chapter=6b24b100efb64ec219df6329"
+    }
+   ]
+  },
+  {
+   "id": "6b1b7f925063b40cc8c43a44",
+   "name": "Analog and Digital Electronics",
+   "unit": null,
+   "url": "https://learn.pyramidiasacademy.co.in/web/courses/details/6b1b7f925063b40cc8c43a44",
+   "classes": [
+    {
+     "t": "CLASS-1",
+     "dur": "1h 45m",
+     "added": "2026-12-11",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b7f925063b40cc8c43a44?chapter=6b1b7f93743218e0a769ca99"
+    },
+    {
+     "t": "CLASS-2",
+     "dur": "1h 43m",
+     "added": "2026-12-15",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b7f925063b40cc8c43a44?chapter=6b2157f5babf0402fcddab13",
+     "note": {
+      "t": "Diode, transistor, logic gates notes",
+      "url": "https://drive.google.com/file/d/1U54fW3fMOe9pQ8GCf-T6Qa5Ybat7YmoZ/view"
+     }
+    },
+    {
+     "t": "CLASS-3",
+     "dur": "1h 41m",
+     "added": "2026-12-17",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b7f925063b40cc8c43a44?chapter=6b237e86fc974d07117bec12",
+     "note": {
+      "t": "ADE-3 notes (Inverters, multivibrators, universal gates)",
+      "url": "https://drive.google.com/file/d/1nSyELCLx6EZu2IK6I7izrwbv4YewREc1/view"
+     }
+    },
+    {
+     "t": "CLASS-4",
+     "dur": "1h 47m",
+     "added": "2026-12-17",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b7f925063b40cc8c43a44?chapter=6b23fbad3a696e70be71cac9"
+    },
+    {
+     "t": "CLASS-5 (18.12.2026)",
+     "dur": "1h 44m",
+     "added": "2026-12-19",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b1b7f925063b40cc8c43a44?chapter=6b260acb160029a1cb0394fe"
+    }
+   ]
+  },
+  {
+   "id": "6b24b15040dd1df9ea219ae3",
+   "name": "Circuit Theory",
+   "unit": 1,
+   "url": "https://learn.pyramidiasacademy.co.in/web/courses/details/6b24b15040dd1df9ea219ae3",
+   "classes": [
+    {
+     "t": "CLASS-1",
+     "dur": "1h 37m",
+     "added": "2026-12-18",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b24b15040dd1df9ea219ae3?chapter=6b24b15040dd1df9ea219af3"
+    },
+    {
+     "t": "CLASS-2 (19.12.2026)",
+     "dur": "1h 35m",
+     "added": "2026-12-19",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b24b15040dd1df9ea219ae3?chapter=6b261080160029a1cb05b6e4"
+    }
+   ]
+  },
+  {
+   "id": "6b20d38cd9330874aa9afe16",
+   "name": "Aptitude",
+   "unit": null,
+   "url": "https://learn.pyramidiasacademy.co.in/web/courses/details/6b20d38cd9330874aa9afe16",
+   "classes": [
+    {
+     "t": "CLASS-1",
+     "dur": "1h 34m",
+     "added": "2026-12-15",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b20d38cd9330874aa9afe16?chapter=6b20d38d4a2ccdfc32dc1c08"
+    },
+    {
+     "t": "CLASS-2",
+     "dur": "1h 43m",
+     "added": "2026-12-17",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b20d38cd9330874aa9afe16?chapter=6b236a1a9c67f0dd444cea52"
+    },
+    {
+     "t": "CLASS-3",
+     "dur": "1h 17m",
+     "added": "2026-12-17",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b20d38cd9330874aa9afe16?chapter=6b236a4412710a996826173b"
+    },
+    {
+     "t": "CLASS-4",
+     "dur": "1h 46m",
+     "added": "2026-12-18",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b20d38cd9330874aa9afe16?chapter=6b251bb8b3e17b40be988904"
+    },
+    {
+     "t": "CLASS-5 (18.12.2026)",
+     "dur": "1h 37m",
+     "added": "2026-12-19",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b20d38cd9330874aa9afe16?chapter=6b2606ca9765a183fca182e3"
+    },
+    {
+     "t": "CLASS-6 (19.12.2026)",
+     "dur": "1h 23m",
+     "added": "2026-12-19",
+     "url": "https://learn.pyramidiasacademy.co.in/web/courses/6b20d38cd9330874aa9afe16?chapter=6b2606f91394597dd14df5a8"
+    }
+   ]
+  }
+ ],
+ "gs": [
+  {
+   "name": "Unit-6 TN History & Culture + Sangam Age",
+   "url": "https://learn.pyramidiasacademy.co.in/web/courses/details/6aaf8ea8659243a54fdfd7a6",
+   "count": 82,
+   "hours": "132h 35m",
+   "pdfs": []
+  },
+  {
+   "name": "Unit-6 (GS)",
+   "url": "https://learn.pyramidiasacademy.co.in/web/courses/details/6a97d3f45c2c7111490cca97",
+   "count": 29,
+   "hours": "48h 18m",
+   "pdfs": []
+  },
+  {
+   "name": "Polity (AE batch)",
+   "url": "https://learn.pyramidiasacademy.co.in/web/courses/details/6a8d4376ad92ab36e61812af",
+   "count": 26,
+   "hours": "42h 9m",
+   "pdfs": []
+  },
+  {
+   "name": "Geography",
+   "url": "https://learn.pyramidiasacademy.co.in/web/courses/details/6a8be913b42e8f78f5258ba6",
+   "count": 9,
+   "hours": "14h 41m",
+   "pdfs": [
+    "GEOGRAPHY NOTES"
+   ]
+  },
+  {
+   "name": "History",
+   "url": "https://learn.pyramidiasacademy.co.in/web/courses/details/6a8be1c8e1a9d022f188f47f",
+   "count": 12,
+   "hours": "22h 2m",
+   "pdfs": [
+    "NOTES",
+    "FULL PDF"
+   ]
+  },
+  {
+   "name": "Economy (JDO)",
+   "url": "https://learn.pyramidiasacademy.co.in/web/courses/details/6a703ee7512af2dc941fd407",
+   "count": 14,
+   "hours": "24h 44m",
+   "pdfs": [
+    "ECONOMY NOTES"
+   ]
+  },
+  {
+   "name": "Online Aptitude",
+   "url": "https://learn.pyramidiasacademy.co.in/web/courses/details/6a461045db639505d302f606",
+   "count": 26,
+   "hours": "41h 2m",
+   "pdfs": []
+  },
+  {
+   "name": "Unit-5 Tamil Nadu History",
+   "url": "https://learn.pyramidiasacademy.co.in/web/courses/details/6a4601643ed4205f3dd412b4",
+   "count": 8,
+   "hours": "11h 26m",
+   "pdfs": []
+  },
+  {
+   "name": "Reasoning",
+   "url": "https://learn.pyramidiasacademy.co.in/web/courses/details/6a44acd9ce6502e780ec587c",
+   "count": 20,
+   "hours": "32h 54m",
+   "pdfs": []
+  }
+ ]
+}

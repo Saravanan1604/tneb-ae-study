@@ -1,6 +1,6 @@
 /* TNPSC AE · EEE (Code 400) – a separate study app. Vanilla JS, no build step.
    Data: data/units.json (all 10 units) + data/uNN.json (one per unit, made by tools/tnpsc/app_data.py).
-   Views (hash): #home  #units  #u5  #u5-d3[-warm|-read|-tn|-tneb|-gate|-ese]  #tnq[-tneb]  #tnq-5[-gate]  #mock  #me  #notes (discussion key points)  #weight[-5] (past-paper weightage map)  #plan (11-week study plan)  #tricks[-5] (formula family mind maps) */
+   Views (hash): #home  #units  #u5  #u5-d3[-warm|-read|-tn|-tneb|-gate|-ese]  #tnq[-tneb]  #tnq-5[-gate]  #mock  #me  #notes (discussion key points)  #classes (Pyramid coaching class list)  #weight[-5] (past-paper weightage map)  #plan (11-week study plan)  #tricks[-5] (formula family mind maps) */
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const main = $('#main');
@@ -335,7 +335,7 @@
     const tot = Object.keys(P.a).length, right = Object.values(P.a).filter(x => x[0]).length;
     main.innerHTML = `<div class="card hero"><h1>TNPSC AE · Electrical (Code 400)</h1><p>Every question is an MCQ with the same marks, and about 7 in 10 are theory. So: no theory point missed, short sums only, and lots of TNPSC-style practice.</p>
       <div class="tiles"><div><b>200</b>MCQs · Paper II</div><div><b>54 s</b>per question</div><div><b>~70%</b>theory</div><div><b>${tot}</b>answered${tot ? ` · ${Math.round(right / tot * 100)}% right` : ''}</div></div></div>
-      ${P.last ? `<a class="btn go" href="${P.last}">${ic('play')} Continue where you stopped</a>` : ''}${planCard()}${tricksCard()}${warm}${notesCard()}${weightCard()}
+      ${P.last ? `<a class="btn go" href="${P.last}">${ic('play')} Continue where you stopped</a>` : ''}${planCard()}${tricksCard()}${warm}${notesCard()}${classesCard()}${weightCard()}
       <h2>Syllabus units</h2><div class="units">${I.units.map(unitCard).join('')}</div>
       <div class="card"><h3>How to use this app</h3><ul class="small"><li><b>Warm-up</b> – 1 minute to get into a topic, with a memory hook and how TNPSC asks it.</li><li><b>Read</b> – the theory for each syllabus item: key points from TNPSC, TNEB and GATE 1-mark questions, diagrams, formulas, tables, traps and TNEB solved sums.</li><li><b>TNPSC</b> – real TNPSC questions topic-wise, with every option explained.</li><li><b>TNEB · GATE 1-mark · ESE</b> – separate tabs of extra MCQs on the same item; the <b>Questions</b> menu has them unit-wise too. Use <b>Theory only</b> / <b>Numerical only</b> to filter.</li><li><b>Mock</b> – a timed CBT-style test, 54 s a question.</li><li>Works offline once a unit is saved; ${ic('moon')} for night reading; ${ic('volume-2')} to listen while travelling.</li></ul></div>`;
   }
@@ -559,6 +559,34 @@
     const m = e.target.closest('[data-mk]'); if (m) { const id = m.dataset.mk; MCK[id] ? delete MCK[id] : (MCK[id] = Date.now()); mcSave(); m.classList.toggle('on', !!MCK[id]); m.setAttribute('aria-pressed', !!MCK[id]); m.textContent = MCK[id] ? '✓ தெரியும்' : 'தெரியுமா?'; }
   });
 
+  /* ---------- Pyramid coaching classes: data/pyramid-classes.json (read from the course site in Chrome, 19 Dec 2026) ---------- */
+  let PY = null; const py = async () => PY ||= await get('data/pyramid-classes.json');
+  const PYR = JSON.parse(localStorage.getItem('tn-pyr') || '{}'); const pySave = () => localStorage.setItem('tn-pyr', JSON.stringify(PYR));
+  const pyDate = s => new Date(s + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  function classesCard() {
+    const n = PY ? PY.eee.reduce((a, c) => a + c.classes.length, 0) : 26, r = Object.keys(PYR).length;
+    return `<a class="unit" href="#classes" style="--c:#ea580c;display:block;margin:12px 0"><div class="k">${ic('play')} Pyramid coaching classes · ${r}/${n} revised</div><h3>EEE class list with your notes</h3><div class="small muted">Machines, ADE, Circuits, Aptitude · GS courses and their notes PDFs</div></a>`;
+  }
+  async function vClasses() {
+    setNav('home'); const D = await py();
+    const row = (c, k) => { const on = !!PYR[k];
+      return `<div class="phead" style="padding:8px 0;border-top:1px solid var(--line)"><label class="ptick" title="Tick when you have revised this class"><input type="checkbox" data-py="${esc(k)}"${on ? ' checked' : ''}><span>${on ? '✓' : ''}</span></label>
+        <div style="flex:1;min-width:0"><b>${esc(c.t)}</b> <span class="tiny">· added ${pyDate(c.added)} · ${esc(c.dur)}</span>
+        <div><a class="chip" href="${esc(c.url)}" target="_blank" rel="noopener">${ic('play')} Watch on Pyramid</a>${c.note ? `<a class="chip T" href="${esc(c.note.url)}" target="_blank" rel="noopener">${ic('file-text')} ${esc(c.note.t)}</a>` : ''}</div></div></div>`; };
+    const eee = D.eee.map(c => { const done = c.classes.filter((_, i) => PYR[c.id + ':' + i]).length;
+      return `<div class="card" style="--c:#ea580c"><div class="tiny">${c.classes.length} classes · ${done} revised${c.unit ? ` · <a href="#u${c.unit}">Unit ${c.unit}</a>` : ''}</div><h2 style="margin:2px 0 6px"><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a></h2>
+        ${c.classes.map((x, i) => row(x, c.id + ':' + i)).reverse().join('')}</div>`; }).join('');
+    const gs = D.gs.map(g => `<div class="phead" style="padding:8px 0;border-top:1px solid var(--line)"><div style="flex:1;min-width:0"><a href="${esc(g.url)}" target="_blank" rel="noopener"><b>${esc(g.name)}</b></a> <span class="tiny">· ${g.count} classes · ${esc(g.hours)}</span>
+      ${g.pdfs.length ? `<div>${g.pdfs.map(p => `<a class="chip T" href="${esc(g.url)}" target="_blank" rel="noopener">${ic('file-text')} ${esc(p)} (PDF on site)</a>`).join('')}</div>` : ''}</div></div>`).join('');
+    main.innerHTML = `${crumbs(['#home', 'Home'], [0, 'Pyramid classes'])}<h1>Pyramid coaching classes</h1>
+      <p class="muted small">2026 TNEB CC EEE course on the Pyramid site, newest class first. "Watch on Pyramid" opens the class on the site (sign in there first). Tick a class once you have revised it. List checked on ${pyDate(D.checked)}; classes added after that are on the site.</p>
+      <div class="row"><a class="btn sm go" href="${esc(D.site)}" target="_blank" rel="noopener">${ic('play')} All courses on Pyramid</a><a class="btn sm" href="${esc(D.notesFolder)}" target="_blank" rel="noopener">${ic('file-text')} Class notes folder (Drive)</a></div>
+      <h2 style="margin-top:16px">EEE classes</h2><p class="tiny">The site has no notes or PDFs attached to these classes. The green chips are the notes made from your recordings.</p>${eee}
+      <div class="card"><h3>Other class notes</h3>${D.otherNotes.map(n => `<a class="chip T" href="${esc(n.url)}" target="_blank" rel="noopener">${ic('file-text')} ${esc(n.t)}</a>`).join('')}</div>
+      <h2 style="margin-top:16px">Paper I (GS) courses</h2><div class="card">${gs}</div>`;
+    $$('[data-py]').forEach(x => x.onchange = () => { const k = x.dataset.py; if (x.checked) PYR[k] = Date.now(); else delete PYR[k]; pySave(); x.nextElementSibling.textContent = x.checked ? '✓' : ''; toast(x.checked ? 'Revised. நல்லது!' : 'Un-ticked'); });
+  }
+
   /* ---------- router ---------- */
   async function route() {
     speechSynthesis && speechSynthesis.cancel();
@@ -572,6 +600,7 @@
       if ((m = h.match(/^tnq(?:-(\d+))?(?:-(tn|tneb|gate|ese))?$/))) return await vTnq(m[1], m[2]);
       if ((m = h.match(/^mock(?:-(\d+))?$/))) return await vMock(m[1]);
       if (h === 'notes') return vNotes();
+      if (h === 'classes') return await vClasses();
       if (h === 'plan') return await vPlan();
       if ((m = h.match(/^tricks(?:-(\d+))?$/))) return await vTricks(m[1] && +m[1]);
       if ((m = h.match(/^weight(?:-(\d+))?$/))) return await vWeight(m[1] && +m[1]);
