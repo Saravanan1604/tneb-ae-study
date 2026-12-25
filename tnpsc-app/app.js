@@ -79,9 +79,13 @@
     const S = window.speechSynthesis; if (!S) return toast('Read-aloud is not available in this browser.');
     const on = btn.dataset.on; S.cancel(); $$('.say').forEach(b => { b.innerHTML = ic('volume-2') + ' Read aloud'; delete b.dataset.on; });
     if (on) return;
-    const u = new SpeechSynthesisUtterance(text.replace(/\s+/g, ' ').replace(/[✓✗→⇒]/g, ' ')); u.lang = /[\u0B80-\u0BFF]/.test(text) ? 'ta-IN' : 'en-IN'; u.rate = +(localStorage.getItem('tn-rate') || 0.95);
-    u.onend = u.onerror = () => { btn.innerHTML = ic('volume-2') + ' Read aloud'; delete btn.dataset.on; };
-    btn.dataset.on = 1; btn.textContent = '⏹ Stop'; S.speak(u);
+    // short pieces, because some browsers stop a long text half way; a piece with Tamil letters gets the Tamil voice
+    const L = [], ta = t => /[\u0B80-\u0BFF]/.test(t), back = () => { btn.innerHTML = ic('volume-2') + ' Read aloud'; delete btn.dataset.on; };
+    (text.replace(/[✓✗→⇒⇄›]/g, ' ').match(/(?:[^.?!\n]|[.?!](?!\s|$))+[.?!]*/g) || []).map(t => t.replace(/\s+/g, ' ').trim()).filter(t => /[\p{L}\p{N}]/u.test(t)).forEach(t => { const p = L[L.length - 1]; if (p && ta(p) === ta(t) && p.length + t.length < 180) L[L.length - 1] = /[.?!:,;]$/.test(p) ? p + ' ' + t : p + '. ' + t; else L.push(t); });
+    if (!L.length) return;
+    const U = L.map(t => { const u = new SpeechSynthesisUtterance(t); u.lang = ta(t) ? 'ta-IN' : 'en-IN'; u.rate = +(localStorage.getItem('tn-rate') || 0.95); return u; });
+    U[U.length - 1].onend = back; U.forEach(u => { u.onerror = back; });
+    btn.dataset.on = 1; btn.textContent = '⏹ Stop'; say.u = U; U.forEach(u => S.speak(u));   // kept in say.u, or the browser may drop them before the end
   }
   const sayBtn = id => `<button class="say" data-say="${id}">${ic('volume-2')} Read aloud</button>`;
 
@@ -182,7 +186,7 @@
   const right = (q, i) => q.allok || q.ka === '*' ? true : q.ka ? q.ka.includes(LET[i]) : i === q.ok;
   // shared click handling: answer a question, reveal, read aloud
   main.addEventListener('click', e => {
-    const sb = e.target.closest('[data-say]'); if (sb) { const el = $('#' + sb.dataset.say); if (el) say(sb, el.innerText); return; }
+    const sb = e.target.closest('[data-say]'); if (sb) { const el = $('#' + sb.dataset.say); if (el) { el.classList.add('hush'); const t = el.innerText; el.classList.remove('hush'); say(sb, t); } return; }
     const cb = e.target.closest('.clr'); if (cb) { const ids = cb.closest('.sbar').dataset.ids.split(','); if (confirm(`Clear your ${ids.filter(q => P.a[q]).length} answer(s) here and test again?`)) { ids.forEach(q => delete P.a[q]); save(); route(); } return; }
     const card = e.target.closest('.q'); if (!card || !card.dataset.q) return;
     const ob = e.target.closest('.opt'), rv = e.target.closest('.rv');
@@ -439,7 +443,7 @@
     const tabs = [['warm', ic('flame') + ' Warm-up'], ['read', ic('book-open-text') + ' Read'], ['tn', `${ic('circle-help')} TNPSC (${it.tn.length})`],
       ...[['tneb', 'notebook-pen', 'TNEB'], ['gate', 'notebook-pen', 'GATE 1-mark'], ['ese', 'notebook-pen', 'ESE']].filter(([k]) => it[k].length).map(([k, i, l]) => [k, `${ic(i)} ${l} (${it[k].length})`])];
     let body = '';
-    const dp = await depthCard(n, id, U.col, tab === 'warm' || tab === 'read');
+    const dp = await depthCard(n, id, U.col, tab === 'warm' || tab === 'read') + (tab === 'warm' || tab === 'read' ? await TV.classLinks(n, id) : '');
     if (tab === 'warm') body = `<div class="card warm" style="--u:${U.col}"><div id="wm"><p>${esc(it.warm.what)}</p><div class="hook">${ic('lightbulb')} Memory hook: ${esc(it.warm.hook)}</div>
         <h3>How TNPSC asks it</h3><ul>${it.warm.asks.map(a => `<li>${esc(a)}</li>`).join('')}</ul><h3>Study idea</h3><p>${esc(it.warm.idea)}</p></div>${sayBtn('wm')}</div>
         <div class="card"><div class="tiny">Syllabus words</div><p class="small">${esc(it.syl)}</p><div class="row"><a class="btn go" href="#u${n}-${id}-read">${ic('book-open-text')} Read the theory</a><a class="btn" href="#u${n}-${id}-tn">${ic('circle-help')} See how TNPSC asks</a></div></div>`;
@@ -601,7 +605,7 @@
   const TV = window.TN_VIEWS({ $, $$, main, esc, get, toast, ic, sayBtn, units, unit, UD, itemOf, itemOfQ, qCard, qBody, optHtml, reveal, restore, right, scoreBar, setNav, crumbs, P, save });
   const TM = window.TN_MENU({ $, $$, main, esc, get, toast, ic, sayBtn, units, unit, UD, qCard, setNav, crumbs, P, TV, route, theme });
   async function route() {
-    TV.leave(); TM.close(); main.classList.toggle('mid', /^#?(home|units|exam|pyq|marks|tnq|strat|me|facts)?$/.test(location.hash));
+    TV.leave(); TM.close(); main.classList.toggle('mid', /^#?(home|units|exam|pyq|marks|tnq|strat|me|facts|class(-\w+)?)?$/.test(location.hash));
     speechSynthesis && speechSynthesis.cancel();
     const h = location.hash.slice(1) || 'home';
     try {
@@ -624,7 +628,8 @@
       if (h === 'set') return TM.vSet();
       if (h === 'help') return TM.vHelp();
       if (h === 'notes') return vNotes();
-      if (h === 'classes' || h === 'class') return await vClasses();
+      if (h === 'classes') return await vClasses();
+      if ((m = h.match(/^class(?:-(\w+))?$/))) return await TV.vClass(m[1]);
       if (h === 'plan') return await vPlan();
       if ((m = h.match(/^tricks(?:-(\d+))?$/))) return await vTricks(m[1] && +m[1]);
       if ((m = h.match(/^weight(?:-(\d+))?$/))) return await vWeight(m[1] && +m[1]);

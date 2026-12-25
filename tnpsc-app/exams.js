@@ -259,7 +259,7 @@ window.TN_VIEWS = H => {
       <div>${timeCard(rows, R)}<div class="card"><h3>${ic('target')} Read these first</h3>${weak.length ? weak.map(v => { const [n, it] = v.k.split('-'); return `<a class="lk" href="#u${n}-${it}-read"><span><b>${esc(ttl(+n, it))}</b><span class="tiny">Unit ${n} · ${v.a - v.r} of ${v.a} missed</span></span>›</a>`; }).join('') : '<p class="small">Nothing missed. மிக நன்று!</p>'}</div>
       ${rep.length ? `<div class="card"><h3>${ic('repeat')} Repeated ideas you missed</h3><p class="tiny">TNPSC asked these in more than one paper, so they are the best marks to win back.</p>${rep.map(c => `<a class="lk" href="#ask-${c.n}"><span><b>${esc(c.t)}</b><span class="tiny">Unit ${c.u} · came in ${c.pp} papers</span></span>›</a>`).join('')}</div>` : ''}</div></div>
       <h2 id="rev">Check your answers</h2><div id="rv"></div>
-      <div class="row" style="margin-top:14px">${R.id in EXTRA || p ? `<a class="btn go" href="#exam-${R.id}">${ic('repeat')} Take it again</a>` : `<a class="btn go" href="#mock">${ic('timer')} New test</a>`}<a class="btn" href="#exam">All exams</a></div>`;
+      <div class="row" style="margin-top:14px">${R.id in EXTRA || p ? `<a class="btn go" href="#exam-${R.id}">${ic('repeat')} Take it again</a>` : R.id.startsWith('cls-') ? `<a class="btn go" href="#class-${R.id.slice(4)}">${ic('graduation-cap')} Back to the class</a>` : `<a class="btn go" href="#mock">${ic('timer')} New test</a>`}<a class="btn" href="#exam">All exams</a></div>`;
     const F = { w: ['Wrong', x => x.st === 'w'], s: ['Not answered', x => 'se'.includes(x.st)], r: ['Right', x => x.st === 'r'], m: ['Marked', x => x.m], a: ['All', () => true] };
     const draw = jump => {
       const Z = rows.filter(F[RF][1]), N = 20, pg = Math.max(1, Math.ceil(Z.length / N)); RP = Math.min(RP, pg - 1);
@@ -392,5 +392,60 @@ window.TN_VIEWS = H => {
     scrollTo(0, 0);
   }
 
-  return { vExam, vStart, vRun, vResult, vPyq, vAsk, vIdea, vStrat, vStratUnit, modeTiles, resumeCard, begin, leave, left, running: () => X, resRow, results, saveResults, qTabs, refA, seg, pick, modePick, pager, onPage, papers, mins, secs, mk };
+  /* =====================================================================================
+     MY CLASS: short notes of the recorded classes, each with the real questions on the same ideas
+     ===================================================================================== */
+  const CT = ls.get('tn-cls', {});
+  const clsNm = c => /^\d/.test(c.no) ? (/\D/.test(c.no) ? 'Classes ' : 'Class ') + c.no : c.no;
+  const clsNo = c => { const d = c.no.match(/\d+/g); return d.length > 1 ? d[0] + '–' + d[d.length - 1] : d[0]; };
+  const video = (c, v, h) => { const [H, M] = (h || '0:00').split(':'), t = H * 60 + +M; return `https://drive.google.com/file/d/${c.v[v - 1][1]}/view${t ? `?t=${t}m0s` : ''}`; };
+  const pdfUrl = id => `https://drive.google.com/file/d/${id}/view`;
+  const out = 'target="_blank" rel="noopener"';
+  // the classes that taught one syllabus topic, shown on the topic page
+  const classLinks = async (n, id) => { const D = await classes(), k = `${n}-${id}`; if (!D) return ''; const L = D.s.flatMap(s => s.k.filter(c => c.it.some(i => i[0] === k)).map(c => [s, c])); return L.length ? `<div class="row clk"><span class="tiny">${ic('graduation-cap')} Your class on this:</span>${L.map(([s, c]) => `<a class="chip ref" href="#class-${c.id}">${esc(s.n)}, ${clsNm(c).toLowerCase()}</a>`).join('')}</div>` : ''; };
+
+  async function vClass(id) {
+    setNav('menu'); const D = await classes(); if (!D) { main.innerHTML = `<div class="card">Your class notes could not be loaded. Check your connection and try again.</div>`; return; }
+    const A = D.s.flatMap(s => s.k.map(c => ({ s, c }))), k = A.findIndex(x => x.c.id === id); if (k >= 0) return classPage(D, A, k);
+    const done = A.filter(x => CT[x.c.id]).length, nx = A.find(x => !CT[x.c.id]), qs = new Set(A.flatMap(x => x.c.r)).size;
+    const row = (s, c) => `<a class="cr" href="#class-${c.id}"><span class="n${CT[c.id] ? ' on' : ''}">${CT[c.id] ? ic('circle-check') : clsNo(c)}</span><span class="t"><b>${esc(c.t)}</b><span class="tiny">${/^\d/.test(c.no) ? esc(c.len) + ' · ' : ''}${plural(c.r.length, 'past question')}${CT[c.id] ? ' · understood' : ''}</span></span><span aria-hidden="true">›</span></a>`;
+    const box = s => { const d = s.k.filter(c => CT[c.id]).length; return `<div class="card" style="--c:${s.c};--u:${s.c}"><div class="pph"><h2>${esc(s.n)}</h2><span class="tiny">${d} of ${s.k.length} understood</span></div><p class="small muted">${esc(s.d)}</p><div class="bar"><i style="width:${d / s.k.length * 100}%"></i></div>${s.k.map(c => row(s, c)).join('')}</div>`; };
+    main.innerHTML = `<div class="card hero"><h1>${ic('graduation-cap')} My class</h1><p id="clh">Short notes of your recorded classes, in easy words. Each one has the real TNPSC questions on the same ideas. Read it, answer the questions, then tick it.</p>
+        <div class="tiles"><div><b>${A.length}</b>lessons</div><div><b>${done}</b>understood</div><div><b>${qs}</b>real questions</div><div><b>${A.reduce((a, x) => a + x.c.e.length, 0)}</b>short sums</div></div>
+        <div class="row" style="margin-top:12px">${nx ? `<a class="btn sm" href="#class-${nx.c.id}">${ic('play')} ${done ? 'Next' : 'Start'}: ${esc(nx.c.t)}</a>` : ''}${sayBtn('clh')}</div></div>
+      <div class="cols"><div>${D.s.filter((_, i) => i < 2).map(box).join('')}</div><div>${D.s.filter((_, i) => i > 1).map(box).join('')}</div></div>
+      <a class="item" href="#classes" style="--u:var(--brand)"><span class="n">${ic('video')}</span><span class="t"><b>All coaching classes on the site</b><span class="tiny">The full list with dates, and your notes folder</span></span><span aria-hidden="true">›</span></a>`;
+    scrollTo(0, 0);
+  }
+
+  async function classPage(D, A, k) {
+    const { s, c } = A[k], prev = A[k - 1], next = A[k + 1], L = await papers(), C = await conc(), two = s.id !== 'ap', many = c.v.length > 1;
+    const Q = c.r.map(r => { const [p, n] = r.split('-'), pp = L.find(x => x.id === p), [u, id] = pp.o[n - 1], v = C.q[r]; return { r, u, id, y: pp.name, nm: `${pp.name} Q${n}`, t: v ? v[2] : D.x[r], k: v ? (v[5] === 'S' ? 'sum' : 'theory') : '' }; });
+    const sums = Q.filter(q => q.k === 'sum').length, yrs = {}; Q.forEach(q => { const y = q.y.slice(-4), g = y > 2023 ? 'in ' + y : '2017 to 2023'; yrs[g] = (yrs[g] || 0) + 1; });
+    const time = (v, h) => h ? `<a class="tm" href="${video(c, v, h)}" ${out} aria-label="Open the video${many ? ' part ' + v : ''} at ${h}">${ic('play')} ${many ? `Part ${v} · ` : ''}${h}</a>` : '';
+    main.innerHTML = `${crumbs(['#class', 'My class'], [0, `${s.n}, ${clsNm(c).toLowerCase()}`])}
+      <div class="card hero"><div class="tiny" style="color:inherit;opacity:.9">${esc(s.n)} · ${clsNm(c)}${/^\d/.test(c.no) ? ' · ' + esc(c.len) : ''}</div><h1>${esc(c.t)}</h1><p>${plural(Q.length, 'real question')} on these ideas${two ? `: ${Q.length - sums} theory, ${plural(sums, 'sum')}` : ' in the Paper I papers'}.</p>
+        ${two ? `<div class="conh light">${stripHead}${stripRefs(c.r)}</div>` : `<div class="tiles">${Object.entries(yrs).map(([y, n]) => `<div><b>${n}</b>${y}</div>`).join('')}</div>`}</div>
+      <div class="row">${c.v.map(([l], i) => `<a class="btn" href="${video(c, i + 1)}" ${out}>${ic('video')} ${many ? esc(l) : 'Watch the class'}</a>`).join('')}${c.b.map(([l, id]) => `<a class="btn" href="${pdfUrl(id)}" ${out}>${ic('file-text')} ${esc(l)}</a>`).join('')}</div>
+      <div class="card hook big">${ic('lightbulb')} <span>${c.w}</span></div>
+      <div class="cols"><div>
+        <div class="card"><div id="kp">${c.p.map(([v, h, t, P]) => `<div class="ch"><h3>${t}</h3>${time(v, h)}</div><ul>${P.map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}</div>${sayBtn('kp')}${c.v.length ? '<p class="tiny">The time opens your video in Drive. If it starts from the beginning, move to that minute.</p>' : ''}</div>
+        <div class="card"><h3>Formulas to write down</h3>${c.f.map(f => `<div class="ff2">${f}</div>`).join('')}</div>
+        <div class="card"><h3>Try these sums</h3><p class="tiny">Do each one on paper first. Then tap to see the answer.</p>${c.e.map(([q, a]) => `<details class="ex"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
+      </div><div>
+        <div class="card"><h3>${ic('target')} How TNPSC asks it</h3><p id="ct">${c.tip}</p>${c.con.length ? `<div class="tiny">Ideas from this class that came again and again</div><div>${c.con.map(n => `<a class="chip ref" href="#ask-${n}">${esc(C.n[n].t)} · ${C.n[n].pp} papers</a>`).join('')}</div>` : ''}<div class="row" style="margin-top:10px">${sayBtn('ct')}</div></div>
+        <div class="card"><h3>${ic('circle-help')} The real questions</h3><p class="tiny">Can you answer them after the class? Tap one to open it in its paper.</p><details class="ql"${Q.length < 12 || innerWidth > 899 ? ' open' : ''}><summary>${plural(Q.length, 'question')}</summary>${Q.map(q => `<a class="qa" href="#pyq-${q.r}"><span class="qr">${q.nm}</span><span class="qt2">${two ? esc(q.t) : q.t}${q.k ? `<span class="tiny">${q.k}</span>` : ''}</span></a>`).join('')}</details>
+          <div class="row" style="margin-top:12px"><button class="btn go" id="cq">${ic('circle-help')} Answer them here</button><button class="btn" id="cx">${ic('timer')} Test with the clock · ${Q.length < 2 ? '54 s' : Math.round(Q.length * 0.9) + ' min'}</button></div></div>
+        <label class="card okl"><input type="checkbox" id="ck"${CT[c.id] ? ' checked' : ''}><span class="okb">${ic('circle-check')}</span><span><b>I understood this class</b><small id="cks"></small></span></label>
+        <div class="card"><h3>${ic('book-open-text')} Read more in the syllabus</h3>${c.it.map(([i, t]) => `<a class="lk" href="#u${i}-read"><span><b>${esc(t)}</b><span class="tiny">Unit ${i.split('-')[0]}</span></span>›</a>`).join('')}</div>
+      </div></div><div id="cql"></div>
+      <div class="row nx">${prev ? `<a class="btn sm" href="#class-${prev.c.id}">‹ ${esc(prev.c.t)}</a>` : '<span></span>'}${next ? `<a class="btn sm" href="#class-${next.c.id}">${esc(next.c.t)} ›</a>` : ''}</div>`;
+    const say2 = () => { const n = A.filter(x => CT[x.c.id]).length; $('#cks').textContent = CT[c.id] ? `Ticked on ${new Date(CT[c.id]).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}. ${n} of ${A.length} lessons done.` : 'Tick it when you can answer the questions.'; }; say2();
+    $('#ck').onchange = e => { if (e.target.checked) CT[c.id] = Date.now(); else delete CT[c.id]; ls.set('tn-cls', CT); say2(); toast(e.target.checked ? 'மிக நன்று! Lesson done.' : 'Tick removed'); };
+    $('#cq').onclick = async e => { e.currentTarget.disabled = true; await load(Q.map(q => q.u)); $('#cql').innerHTML = `<h2>Answer them here</h2>${Q.map(q => `<div class="rq"><div class="small rqh"><b>${q.nm}</b></div>${qCard(UD[q.u], q.id, { bare: true })}</div>`).join('')}`; restore(); $('#cql').scrollIntoView(); };
+    $('#cx').onclick = e => { if (X && !confirm(`Your unfinished exam (${X.name}) will be removed. Start this test?`)) return; e.currentTarget.disabled = true; begin({ id: 'cls-' + c.id, name: 'Class test · ' + c.t, q: shuffle(Q.map(q => [q.u, q.id])), min: Q.length * 0.9, md: localStorage.getItem('tn-mode') || 'real' }); };
+    scrollTo(0, 0);
+  }
+
+  return { vExam, vStart, vRun, vResult, vPyq, vAsk, vIdea, vStrat, vStratUnit, vClass, classLinks, modeTiles, resumeCard, begin, leave, left, running: () => X, resRow, results, saveResults, qTabs, refA, seg, pick, modePick, pager, onPage, papers, mins, secs, mk };
 };
