@@ -3,7 +3,7 @@
    #exam (hub)  #exam-a26 / -new / -rep (start page)  #run (the exam)  #result-<k>
    #pyq  #pyq-a26  #pyq-a26-178 (jump to a question)  #ask  #ask-71 (one repeated idea)  #strat  #strat-5  #class  #class-<id>
    Data: data/papers.json, concepts.json, strategy.json, models.json, classes.json; xNN.json is merged by unit() in app.js.
-   Kept on this device only: tn-exam (exam in progress), tn-exams (results), tn-rule, tn-cls (class ticks). */
+   Kept on this device only: tn-exam (exam in progress), tn-exams (results), tn-mode (last exam mode), tn-cls (class ticks). */
 window.TN_VIEWS = H => {
   const { $, $$, main, esc, get, toast, ic, sayBtn, units, unit, UD, itemOf, itemOfQ, qCard, qBody, optHtml, reveal, restore, right, scoreBar, setNav, crumbs, P, save } = H;
   const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }, del(k) { localStorage.removeItem(k); } };
@@ -22,7 +22,10 @@ window.TN_VIEWS = H => {
   const keyChip = p => `<span class="chip ${KEY[p.key][0]}">${KEY[p.key][1]}</span>`;
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const hms = s => { s = Math.max(0, Math.round(s)); const p = x => String(x).padStart(2, '0'); return `${Math.floor(s / 3600)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`; };
+  const secs = s => s < 120 ? `${Math.round(s)} s` : mins(s);
   const mins = s => s < 60 ? `${Math.round(s)} s` : Math.round(s / 60) < 60 ? `${Math.round(s / 60)} min` : `${Math.floor(Math.round(s / 60) / 60)} h${Math.round(s / 60) % 60 ? ` ${Math.round(s / 60) % 60} min` : ''}`;
+  const mk = r => { const m = r * 1.5; return m % 1 ? m.toFixed(1) : String(m); };   // right answers -> marks, one and a half each
+  const dur = m => m === 180 ? '3 hours' : m === 90 ? '1½ hours' : m + ' min';
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const loading = t => { main.innerHTML = `<div class="card">${esc(t || 'Loading…')}</div>`; };
   const load = L => Promise.all([...new Set(L)].map(unit));
@@ -40,16 +43,20 @@ window.TN_VIEWS = H => {
     ['#strat', 'target', '#16a34a', 'Topic strategy', 'What to study first, and how each topic is asked'],
     ['#class', 'graduation-cap', '#db2777', 'My class', 'Key points of your classes, with their past questions']];
   const modeTiles = () => `<div class="modes">${MODES.map(([h, i, c, t, s]) => `<a href="${h}" style="--c:${c}"><b class="mi">${ic(i)}</b><span><b>${t}</b><small>${s}</small></span></a>`).join('')}</div>`;
-  const resumeCard = () => X ? `<a class="card resume" href="#run"><b class="mi">${ic('play')}</b><span><b>Continue your exam: ${esc(X.name)}</b><small>${X.a.filter(a => a >= 0).length} of ${X.n} answered${X.ck ? ` · ${mins(X.left)} left` : ''}. The clock is stopped.</small></span></a>` : '';
+  const left = () => X.end ? (X.end - Date.now()) / 1000 : X.left;   // real exam: the clock runs even when the app is closed
+  const resumeCard = () => !X ? '' : `<a class="card resume" href="#run"><b class="mi">${ic(X.ck && left() <= 0 ? 'trophy' : 'play')}</b><span><b>${X.ck && left() <= 0 ? 'Time is over' : 'Continue your exam'}: ${esc(X.name)}</b><small>${X.ck && left() <= 0 ? 'Open it to see your marks.' : `${X.a.filter(a => a >= 0).length} of ${X.n} answered${X.ck ? ` · ${mins(left())} left. ${X.end ? 'The clock is running.' : 'The clock is stopped.'}` : ''}`}</small></span></a>`;
 
   /* =====================================================================================
      EXAMS
-     X = exam in progress: k id name q:[[unit,qid]] n a:[-1 none, 0-3 option, 4 = E] v:[visited] m:[marked] i left lim used rule ck e mk
+     X = exam in progress: k id name p(aper) q:[[unit,qid]] n a:[-1 none, 0-3 option, 4 = E] v:[visited] m:[marked] pt:[seconds on each] i left lim end(real clock) used md(mode) rule ck e
      ===================================================================================== */
   let X = ls.get('tn-exam', null), clock = 0, last = 0, sel = -1;
-  if (X && (!X.q || !X.a)) X = null;
+  if (X && (!X.q || !X.a || !X.pt)) X = null;
   const keep = () => { if (X && !ls.set('tn-exam', X)) toast('This phone is out of storage space, so the exam may not be saved.'); };
   const results = () => ls.get('tn-exams', []);
+  const saveResults = L => { while (!ls.set('tn-exams', L) && L.length > 1) L = L.slice(0, -1); };   // drop the oldest if storage is full
+  const MODE = { real: ['timer', 'Real exam', 'The clock never stops, even if you close the app.'], easy: ['repeat', 'Practice', 'The clock stops when you leave. Every tap is saved.'], free: ['book-open-text', 'No clock', 'Take your time. Every tap is saved.'] };
+  const modePick = omr => { const md = localStorage.getItem('tn-mode') || 'real'; return `<div class="mpick">${Object.entries(MODE).map(([k, [i, t, s]]) => `<label><input type="radio" name="xm" value="${k}" ${k === md ? 'checked' : ''}><b class="mi">${ic(i)}</b><span><b>${t}</b><small>${s}${k === 'real' && !omr ? ' An answer counts only after Save & Next.' : ''}</small></span></label>`).join('')}</div>`; };
 
   const OFFICIAL = [25, 20, 20, 15, 25, 30, 15, 15, 10, 25];   // questions per unit in the syllabus, units 1 to 10
   const EXTRA = {
@@ -57,32 +64,32 @@ window.TN_VIEWS = H => {
     rep: { id: 'rep', name: 'Repeated ideas test', p: 'M', n: 50, min: 45, mk: 75, key: 'p', kt: 'Only ideas that came in two or more papers, one question from each idea. The most repeated ideas come first.' }
   };
 
-  async function vExam() {
+  async function vExam(p1) {
     setNav('exam'); const L = await papers(), R = results();
-    const best = id => { const r = R.filter(x => x.id === id); return r.length ? Math.max(...r.map(x => Math.round(x.r / x.n * 100))) : null; };
-    const row = (p, t, s) => { const b = best(p.id); return `<a class="item" href="#exam-${p.id}" style="--u:var(--brand)"><span class="n">${ic(p.id === 'new' ? 'shuffle' : p.id === 'rep' ? 'repeat' : 'clipboard-check')}</span><span class="t"><b>${esc(t || p.name)}</b><span class="tiny">${s || `${p.n} questions · ${p.min === 60 ? '1 hour' : '3 hours'}${p.key === 'x' ? '' : ' · ' + KEY[p.key][1].toLowerCase()}`}</span></span>${b == null ? '' : `<span class="best"><b>${b}%</b><small>best</small></span>`}<span aria-hidden="true">›</span></a>`; };
+    const best = id => { const r = R.filter(x => x.id === id); return r.length ? Math.max(...r.map(x => x.r)) : null; };
+    const row = (p, t, s) => { const b = best(p.id); return `<a class="item" href="#exam-${p.id}" style="--u:var(--brand)"><span class="n">${ic(p.id === 'new' ? 'shuffle' : p.id === 'rep' ? 'repeat' : 'clipboard-check')}</span><span class="t"><b>${esc(t || p.name)}</b><span class="tiny">${s || `${p.n} questions · ${dur(p.min)}${p.key === 'x' ? '' : ' · ' + KEY[p.key][1].toLowerCase()}`}</span></span>${b == null ? '' : `<span class="best"><b>${mk(b)}</b><small>best</small></span>`}<span aria-hidden="true">›</span></a>`; };
     const by = k => L.filter(p => p.p === k);
-    main.innerHTML = `<div class="card hero"><h1>${ic('clipboard-check')} Exams</h1><p id="xh">Same as the real computer test: 200 questions, 3 hours, one and a half marks each. Your answers are saved, so you can stop and continue after your shift.</p>${sayBtn('xh')}</div>
+    main.innerHTML = `<div class="card hero"><h1>${ic('clipboard-check')} Exams</h1><p id="xh">Same as the real computer test: 200 questions, 3 hours, one and a half marks each. Choose the real clock that never stops, or a practice clock you can pause for your shift.</p>${sayBtn('xh')}</div>
       ${resumeCard()}
       <h2>Real Paper II papers <span class="tiny">Electrical, code 400</span></h2><div class="two">${by('II').map(p => row(p)).join('')}</div>
       <h2>Practice papers</h2><div class="two">${row(EXTRA.new, 0, '200, 100 or 50 questions · new mix every time')}${row(EXTRA.rep, 0, '25, 50 or 100 questions · ideas TNPSC asked again')}${by('M').map(p => row(p)).join('')}
       <a class="item" href="#mock" style="--u:var(--brand)"><span class="n">${ic('timer')}</span><span class="t"><b>Make my own test</b><span class="tiny">Choose units, number of questions, or only your wrong answers</span></span><span aria-hidden="true">›</span></a></div>
-      <details class="fold"><summary><h2>Real Paper I papers <span class="tiny">Tamil, GS, Aptitude · ${by('I').length} papers</span></h2></summary><div class="two">${by('I').map(p => row(p)).join('')}</div></details>
-      ${R.length ? `<h2>My results</h2>${R.slice(0, 12).map(resRow).join('')}` : ''}`;
+      <details class="fold" id="p1"${p1 ? ' open' : ''}><summary><h2>Real Paper I papers <span class="tiny">Tamil, GS, Aptitude · ${by('I').length} papers</span></h2></summary><div class="two">${by('I').map(p => row(p)).join('')}</div></details>
+      ${R.length ? `<h2>My marks</h2>${R.slice(0, 5).map(resRow).join('')}${R.length > 5 ? `<a class="btn" href="#marks">${ic('trophy')} All ${R.length} exams</a>` : ''}` : ''}`;
+    if (p1) setTimeout(() => $('#p1') && $('#p1').scrollIntoView(), 40);
   }
-  const resRow = r => `<a class="item" href="#result-${r.k}" style="--u:var(--brand)"><span class="n">${Math.round(r.r / r.n * 100)}%</span><span class="t"><b>${esc(r.nm)}</b><span class="tiny">${new Date(r.d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · ${r.r} of ${r.n} right · ${mins(r.t)}</span></span><span aria-hidden="true">›</span></a>`;
+  const resRow = r => `<a class="item" href="#result-${r.k}" style="--u:var(--brand)"><span class="n mkn"><b>${mk(r.r)}</b><small>/${r.n * 1.5}</small></span><span class="t"><b>${esc(r.nm)}</b><span class="tiny">${new Date(r.d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · ${r.r} of ${r.n} right · ${mins(r.t)}${r.lg ? ' · in second brain' : ''}</span></span><span aria-hidden="true">›</span></a>`;
 
   async function vStart(id) {
-    setNav('exam'); const L = await papers(), p = L.find(x => x.id === id) || EXTRA[id]; if (!p) return vExam();
-    const rule = localStorage.getItem('tn-rule') || 'cbt', omr = p.p === 'I';
+    setNav('exam'); const L = await papers(), p = L.find(x => x.id === id) || EXTRA[id]; if (!p) return vExam(id === 'p1');
+    const omr = p.p === 'I';
     const own = id === 'new' ? `<h3>How many questions</h3>${seg('xn', [[200, '200 · 3 h'], [100, '100 · 1½ h'], [50, '50 · 45 min']], 200)}<h3>Questions from</h3>${seg('xs', [['mix', 'Real and practice papers'], ['real', 'Real papers only']], 'mix')}`
       : id === 'rep' ? `<h3>How many questions</h3>${seg('xn', [[25, '25'], [50, '50'], [100, '100']], 50)}` : '';
     main.innerHTML = `${crumbs(['#exam', 'Exams'], [0, p.name])}
       <div class="card hero"><h1>${esc(p.p === 'II' ? 'Paper II · ' + p.name : p.p === 'I' ? 'Paper I · ' + p.name : p.name)}</h1><p>${esc(p.p === 'I' ? p.t : p.kt)}</p>
-        <div class="tiles"><div><b>${p.n}</b>questions</div><div><b>${p.min >= 180 ? '3 h' : p.min + ' min'}</b>time</div><div><b>${p.mk || '–'}</b>marks</div><div><b>${Math.round(p.min * 60 / p.n)} s</b>per question</div></div></div>
+        <div class="tiles"><div><b id="xt1">${p.n}</b>questions</div><div><b id="xt2">${p.min === 180 ? '3 h' : p.min === 90 ? '1½ h' : p.min + ' min'}</b>time</div><div><b id="xt3">${p.n * 1.5}</b>marks, 1½ each</div><div><b>54 s</b>per question</div></div></div>
       ${X ? `<div class="card warnc"><b>${ic('triangle-alert')} You have an unfinished exam: ${esc(X.name)}</b><p class="small">Starting this one will remove it.</p><a class="btn sm" href="#run">${ic('play')} Continue the old one</a></div>` : ''}
-      <div class="card">${own}<h3>How answers are saved</h3>${seg('xr', [['cbt', 'Like the real test'], ['tap', 'Easy: every tap is saved']], rule)}
-        <p class="tiny" id="xrt"></p><h3>Clock</h3>${seg('xc', [['1', 'With clock'], ['0', 'No clock']], 1)}
+      <div class="card">${own}<h3>Choose your exam hall</h3>${modePick(omr)}
         <div class="row" style="margin-top:16px"><button class="btn go big" id="xgo">${ic('play')} Start the exam</button>${L.includes(p) ? `<a class="btn" href="#pyq-${id}">${ic('book-open-text')} Study it with answers</a>` : ''}</div></div>
       <div class="card"><h3>${ic('list-checks')} ${omr ? 'In the real Paper I (OMR sheet)' : 'In the real Paper II (computer test)'}</h3><ul class="small" id="xrl">${(omr ? [
         'Tamil 100 questions, General Studies 75, Aptitude 25. Three hours together.', 'Tamil is only a pass test: 60 of 150. General Studies and Aptitude, 150 marks, count for your rank.',
@@ -90,13 +97,13 @@ window.TN_VIEWS = H => {
         'One question on the screen at a time. Use the mouse, not the keyboard.', 'An answer counts only after you press Save and Next.', 'You can go back, skip, and mark a question for review.',
         'Every question has a fifth option E, Answer not known. It gives no marks.', 'The notification does not mention a minus mark for a wrong answer, so a good guess is better than E.',
         'The clock is at the top right. The test closes by itself when time is over.', 'No calculator and no log table.']).map(x => `<li>${x}</li>`).join('')}</ul>${sayBtn('xrl')}
-        <p class="tiny">From TNPSC Notification 14/2026. In this app the clock stops when you leave the page; in the real exam it never stops.</p></div>`;
-    const tip = () => { $('#xrt').textContent = pick('xr') === 'cbt' ? 'Your answer is kept only when you press “Save & Next” or “Mark & next”. Good habit for exam day.' : 'You can move freely; the option you tapped stays saved.'; };
-    $$('input[name="xr"]').forEach(e => { e.onchange = () => { localStorage.setItem('tn-rule', pick('xr')); tip(); }; }); tip();
+        <p class="tiny">From TNPSC Notification 14/2026. </p></div>`;
+    const tl = () => { const n = +pick('xn') || p.n; $('#xt1').textContent = n; $('#xt2').textContent = n === 200 ? '3 h' : n === 100 ? '1½ h' : Math.round(n * 0.9) + ' min'; $('#xt3').textContent = n * 1.5; };
+    $$('input[name="xn"]').forEach(e => { e.onchange = tl; });
     $('#xgo').onclick = async e => {
       e.target.disabled = true; let q = p.o, n = p.n;
       if (!q) { n = +pick('xn'); q = id === 'new' ? await makePaper(n, pick('xs') === 'mix') : await repeatPaper(n); }
-      begin({ id, name: p.name, q, min: p.o ? p.min : q.length * 0.9, rule: pick('xr'), ck: pick('xc') === '1', e: p.n !== 100 });
+      begin({ id, name: p.name, p: p.p, q, min: q.length * 0.9, md: pick('xm'), e: p.n !== 100 });
     };
   }
 
@@ -124,8 +131,8 @@ window.TN_VIEWS = H => {
 
   async function begin(o) {
     toast('Getting your questions ready…'); await load(o.q.map(x => x[0]));
-    const n = o.q.length, f = v => Array(n).fill(v), s = Math.round(o.min * 60);
-    X = { k: Date.now(), id: o.id, name: o.name, q: o.q, n, a: f(-1), v: f(0), m: f(0), i: 0, left: s, lim: s, used: 0, rule: o.rule || 'cbt', ck: o.ck !== false, e: o.e !== false };
+    const n = o.q.length, f = v => Array(n).fill(v), s = Math.round(o.min * 60), md = MODE[o.md] ? o.md : 'real'; localStorage.setItem('tn-mode', md);
+    X = { k: Date.now(), id: o.id, name: o.name, p: o.p || '', q: o.q, n, a: f(-1), v: f(0), m: f(0), pt: f(0), i: 0, left: s, lim: s, end: md === 'real' ? Date.now() + s * 1000 : 0, used: 0, md, rule: md === 'real' && o.p !== 'I' ? 'cbt' : 'tap', ck: md !== 'free', e: o.e !== false };
     keep(); location.hash = '#run';
     // pictures are fetched now, so the exam also works if the network drops
     [...new Set(o.q.map(([u, id]) => UD[u].Q[id]).map(q => (q.img || q.fig || [])[0]).filter(Boolean))].forEach((u, i) => setTimeout(() => fetch(u).catch(() => {}), i * 40));
@@ -141,14 +148,16 @@ window.TN_VIEWS = H => {
     document.body.classList.add('exam-on'); main.classList.add('wide');
     main.innerHTML = `<div class="xtop"><button class="ib" id="xexit" aria-label="Save and leave the exam" title="Save and leave">${ic('log-out')}</button>
         <div class="xname"><b>${esc(X.name)}</b><span class="tiny" id="xct"></span></div>
-        <div class="xclock" id="xcl" role="timer" aria-label="Time left"></div><button class="btn" id="xpb" aria-expanded="false" aria-controls="xpal">${ic('layout-grid')}<span>All</span></button></div>
+        <div class="xclock" id="xcl" role="timer" aria-label="Time left"></div><button class="btn" id="xpb" aria-expanded="false" aria-controls="xpal">${ic('layout-grid')}<span>All</span></button><i class="xpace" id="xpace" aria-hidden="true"><i></i><b></b></i></div>
       <div class="xgrid"><section id="xq" aria-live="polite"></section>
-        <aside class="xpal" id="xpal" aria-label="All questions"><div class="xph"><b>All questions</b><button class="ib" id="xpx" aria-label="Close">${ic('x')}</button></div><div class="xleg" id="xleg"></div>
-          <div class="xcells" id="xcells">${X.q.map((_, k) => `<button data-k="${k}"></button>`).join('')}</div><button class="btn go big" id="xsub">Submit the exam</button></aside></div><div class="xback" id="xback"></div>
+        <aside class="xpal" id="xpal" aria-label="All questions"><div class="xph"><b>All questions</b>${document.fullscreenEnabled ? `<button class="ib" id="xfs" aria-label="Full screen" title="Full screen">${ic('maximize')}</button>` : ''}<button class="ib" id="xpx" aria-label="Close">${ic('x')}</button></div><div class="xleg" id="xleg"></div>
+          <div class="xcells" id="xcells">${X.q.map((_, k) => `<button data-k="${k}"></button>`).join('')}</div><p class="tiny" id="xpt"></p><button class="btn go big" id="xsub">Submit the exam</button></aside></div><div class="xback" id="xback"></div>
       <div class="xact"><button class="btn" id="xpv" aria-label="Previous question">${ic('chevron-left')}<span>Back</span></button><button class="btn" id="xcr">Clear</button><button class="btn" id="xmk">${ic('star')}<span>Mark &amp; next</span></button><button class="btn go" id="xnx">Save &amp; Next</button></div>
       <dialog class="xdlg" id="xdlg"></dialog>`;
     const pal = on => { $('#xpal').classList.toggle('open', on); $('#xback').classList.toggle('open', on); $('#xpb').setAttribute('aria-expanded', on); };
-    $('#xexit').onclick = () => { location.hash = '#exam'; toast('Saved. Continue any time from Exams.'); };
+    $('#xexit').onclick = () => { if (!X.end) { location.hash = '#exam'; return toast('Saved. The clock is stopped. Continue any time.'); } ask('Leave the exam hall?', '<p class="small">The clock keeps running, like the real exam. Saved answers are safe, and you can come back before the time is over.</p>', 'Stay', 'Leave', () => { location.hash = '#exam'; }); };
+    if ($('#xfs')) $('#xfs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+    awake();
     $('#xpb').onclick = () => pal(true); $('#xpx').onclick = $('#xback').onclick = () => pal(false);
     $('#xcells').onclick = e => { const b = e.target.closest('button'); if (b) { pal(false); go(+b.dataset.k); } };
     $('#xpv').onclick = () => go(X.i - 1);
@@ -160,10 +169,10 @@ window.TN_VIEWS = H => {
   }
   function show() {
     const [u, id] = X.q[X.i], q = UD[u].Q[id]; X.v[X.i] = 1; sel = X.a[X.i];
-    $('#xq').innerHTML = `<div class="q xq"><div class="row xh"><b>Question ${X.i + 1}</b><span class="tiny">of ${X.n}</span>${q.img ? '' : `<span style="flex:1"></span>${sayBtn('xqt')}`}</div><div id="xqt">${qBody(q)}</div>${optHtml(q, X.e)}<div class="tiny xhint" id="xhint"></div></div>`;
+    $('#xq').innerHTML = `<div class="q xq"><div class="row xh"><b>Question ${X.i + 1}</b><span class="tiny">of ${X.n} · 1½ marks</span>${q.img ? '' : `<span style="flex:1"></span>${sayBtn('xqt')}`}</div><div id="xqt">${qBody(q)}</div>${optHtml(q, X.e)}<div class="tiny xhint" id="xhint"></div></div>`;
     cell(X.i); mark(); $$('#xcells .cur').forEach(b => b.classList.remove('cur')); const c = $(`#xcells [data-k="${X.i}"]`); c.classList.add('cur');
     const pl = $('#xpal'); if (c.offsetTop < pl.scrollTop + 60 || c.offsetTop > pl.scrollTop + pl.clientHeight - 130) pl.scrollTop = c.offsetTop - 160;
-    $('#xpv').disabled = !X.i; $('#xnx').textContent = X.i === X.n - 1 ? 'Save' : 'Save & Next'; scrollTo(0, 0); keep();
+    $('#xpv').disabled = !X.i; $('#xnx').textContent = X.rule === 'tap' ? (X.i === X.n - 1 ? 'Finish' : 'Next') : X.i === X.n - 1 ? 'Save' : 'Save & Next'; scrollTo(0, 0); keep();
   }
   function mark() {
     $$('#xq .opt').forEach((b, k) => { b.classList.toggle('sel', k === sel); b.setAttribute('aria-pressed', k === sel); });
@@ -182,62 +191,72 @@ window.TN_VIEWS = H => {
   function store(m) {
     if (m && !X.m[X.i] && sel < 0 && X.a[X.i] < 0) toast('Marked for review.');
     X.a[X.i] = sel; X.m[X.i] = m; keep(); cell(X.i);
-    if (X.i < X.n - 1) { X.i++; show(); } else { mark(); toast('This is the last question. Open “All” to check, then submit.'); }
+    if (X.i < X.n - 1) { X.i++; show(); } else { mark(); confirmEnd(); }
   }
   function beat(first) {
     const now = Date.now(), d = Math.min(3, (now - last) / 1000); last = now; if (!X || !$('#xcl')) return;
-    if (!first) { const w = X.left; X.used += d; if (X.ck) { X.left -= d; if (w > 600 && X.left <= 600 && X.lim > 1200) toast('10 minutes left.'); } if (Math.floor(X.used) % 10 === 0) keep(); }
+    const w = X.left; if (!first) { X.used += d; X.pt[X.i] = Math.round((X.pt[X.i] + d) * 10) / 10; } if (X.ck) X.left = X.end ? (X.end - now) / 1000 : first ? w : w - d;
+    if (!first) { if (w > 600 && X.left <= 600 && X.lim > 1200) toast('10 minutes left.'); if (Math.floor(X.used) % 10 === 0) keep(); }
+    if (X.ck) { const c = tally(), an = c.an + c.am, el = 1 - Math.max(0, X.left) / X.lim, at = Math.min(X.n, Math.floor(el * X.n)); $('#xpace i').style.width = an / X.n * 100 + '%'; $('#xpace b').style.left = el * 100 + '%'; $('#xpt').textContent = `Pace: ${an} answered. At 54 seconds each you would be at ${at} now.`; }
     const el = $('#xcl'); el.innerHTML = `${ic('timer')}<span>${hms(X.ck ? X.left : X.used)}</span>`; el.classList.toggle('low', X.ck && X.left < 600);
     if (X.ck && X.left <= 0) finish(1);
   }
+  // keep the phone screen on during an exam
+  let WL = null; const awake = () => { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(w => { if (document.body.classList.contains('exam-on')) WL = w; else w.release(); }).catch(() => {}); }, asleep = () => { if (WL) { WL.release().catch(() => {}); WL = null; } };
+  function ask(t, h, no, yes, f) { const d = $('#xdlg'); d.innerHTML = `<h2>${t}</h2>${h}<div class="row"><button class="btn" id="xno">${no}</button><button class="btn go" id="xok">${yes}</button></div>`; $('#xno').onclick = () => d.close(); $('#xok').onclick = () => { d.close(); f(); }; d.showModal(); }
   function confirmEnd() {
-    const c = tally(), d = $('#xdlg'), un = c.na + c.nv + c.mr;
-    d.innerHTML = `<h2>Submit the exam?</h2><table>${Object.keys(SN).map(s => `<tr><td>${SN[s]}</td><td><b>${c[s]}</b></td></tr>`).join('')}</table>
-      ${un ? `<p class="small">${plural(un, 'question')} without an answer. A guess is better than a blank, so use the time you have.</p>` : '<p class="small">Every question has an answer. நல்லது!</p>'}
-      <div class="row"><button class="btn" id="xno">Go back</button><button class="btn go" id="xok">Submit</button></div>`;
-    $('#xno').onclick = () => d.close(); $('#xok').onclick = () => { d.close(); finish(); }; d.showModal();
+    const c = tally(), un = c.na + c.nv + c.mr;
+    ask('Submit the exam?', `<table>${Object.keys(SN).map(s => `<tr><td>${SN[s]}</td><td><b>${c[s]}</b></td></tr>`).join('')}</table>
+      ${un ? `<p class="small">${plural(un, 'question')} without an answer. A guess is better than a blank, so use the time you have.</p>` : '<p class="small">Every question has an answer. நல்லது!</p>'}`, 'Go back', 'Submit', () => finish());
   }
   function finish(auto) {
-    clearInterval(clock); let r = 0, e = 0, s = 0;
+    clearInterval(clock); let r = 0, e = 0, s = 0; const t = X.end ? X.lim - Math.max(0, (X.end - Date.now()) / 1000) : X.used;
     X.q.forEach(([u, id], k) => { const a = X.a[k], q = UD[u].Q[id], ok = a >= 0 && a < 4 && right(q, a); if (ok) r++; if (a === 4) e++; if (a < 0) s++; else P.a[id] = [ok ? 1 : 0, a, Date.now()]; });
-    const fixed = PP && PP.some(p => p.id === X.id), R = { k: X.k, id: X.id, nm: X.name, d: Date.now(), n: X.n, r, e, s, t: Math.round(X.used), a: X.a, m: X.m, q: fixed ? 0 : X.q };
+    const fixed = X.p && !(X.id in EXTRA), R = { k: X.k, id: X.id, nm: X.name, p: X.p, md: X.md, d: X.end && X.end < Date.now() ? X.end : Date.now(), n: X.n, r, e, s, t: Math.round(t), a: X.a, m: X.m, pt: X.pt.map(Math.round), q: fixed ? 0 : X.q };
     P.mocks.push({ d: R.d, n: R.n, r, u: X.name, k: R.k }); save();
-    let L = [R, ...results()].slice(0, 40); while (!ls.set('tn-exams', L) && L.length > 1) L = L.slice(0, -1);   // drop the oldest if storage is full
+    saveResults([R, ...results()].slice(0, 40));
     X = null; ls.del('tn-exam'); if (auto) toast('Time is over. Your exam is submitted.'); location.hash = '#result-' + R.k;
   }
   // called by the router before every page: stop the clock, keep the exam
-  function leave() { clearInterval(clock); clock = 0; if (X && document.body.classList.contains('exam-on')) keep(); document.body.classList.remove('exam-on'); main.classList.remove('wide'); }
+  function leave() { clearInterval(clock); clock = 0; asleep(); if (X && document.body.classList.contains('exam-on')) keep(); document.body.classList.remove('exam-on'); main.classList.remove('wide'); }
   document.addEventListener('visibilitychange', () => {
     if (!X || !document.body.classList.contains('exam-on')) return;
-    if (document.hidden) { clearInterval(clock); clock = 0; keep(); } else if (!clock) { last = Date.now(); clock = setInterval(beat, 1000); }
+    if (document.hidden) { clearInterval(clock); clock = 0; keep(); } else if (!clock) { last = Date.now(); clock = setInterval(beat, 1000); beat(1); awake(); }
   });
 
   /* ---------- result ---------- */
   let RF = 'w', RP = 0;
   async function vResult(k) {
-    setNav('exam'); const R = results().find(r => r.k === k); if (!R) return vExam();
+    setNav('exam'); const RS = results(), R = RS.find(r => r.k === k); if (!R) return vExam();
     loading('Checking your answers…'); const L = await papers(), p = L.find(x => x.id === R.id), Q = R.q || p.o, D = await conc(), S = await strat(), I = await units(); await load(Q.map(x => x[0]));
     const rows = Q.map(([u, id], j) => { const q = UD[u].Q[id], a = R.a[j], n = typeof u === 'number' ? u : q.u, it = typeof u === 'number' ? (itemOfQ(UD[u], id) || {}).id : q.i;
       return { j, u, id, q, a, n, it, m: R.m[j], st: a < 0 ? 's' : a === 4 ? 'e' : right(q, a) ? 'r' : 'w', con: q.con }; });
-    const cnt = s => rows.filter(x => s.includes(x.st)).length, r = cnt('r'), pc = Math.round(r / R.n * 100), marks = r * 1.5;
+    const cnt = s => rows.filter(x => s.includes(x.st)).length, r = cnt('r'), pc = Math.round(r / R.n * 100);
     const ttl = (n, it) => { const t = n <= 10 ? S.u[n - 1].t.find(x => x.i === it) : itemOf(UD[n], it); return t ? t.t || t.title : ''; };
     const group = f => { const g = {}; rows.forEach(x => { const k = f(x); if (k == null) return; const v = g[k] ||= { k, a: 0, r: 0, w: 0, x }; v.a++; if (x.st === 'r') v.r++; if (x.st === 'w') v.w++; }); return Object.values(g); };
-    const meter = (t, v, h) => `<${h ? `a href="${h}"` : 'div'} class="mtr"><span class="mt">${t}</span><span class="mv"><b>${v.r}</b>/${v.a}</span><span class="bar"><i style="width:${v.r / v.a * 100}%"></i></span></${h ? 'a' : 'div'}>`;
+    const meter = (t, v, h) => `<${h ? `a href="${h}"` : 'div'} class="mtr"><span class="mt">${t}</span><span class="mv"><b>${v.r}</b>/${v.a} · ${mk(v.r)} marks</span><span class="bar"><i style="width:${v.r / v.a * 100}%"></i></span></${h ? 'a' : 'div'}>`;
+    // kept with the result for the marks page and the second brain log: unit scores, and wrong questions by paper
+    if (!R.u) {
+      const back = {}; Object.entries(D.q).forEach(([ref, v]) => { back[v[1]] = ref; }); R.u = {}; R.wr = {};
+      rows.forEach(x => { const v = R.u[x.n] ||= [0, 0]; v[1]++; if (x.st === 'r') v[0]++; if (x.st !== 'w') return; const ref = !R.q ? [p.name, x.j + 1] : back[x.id] ? [yr[back[x.id].split('-')[0]], +back[x.id].split('-')[1]] : null; if (ref) (R.wr[ref[0]] ||= []).push(ref[1]); });
+      saveResults(RS);
+    }
     const un = n => I.units.find(u => u.n === +n), G = group(x => x.n).sort((a, b) => a.r / a.a - b.r / b.a);
     const weak = group(x => x.it ? x.n + '-' + x.it : null).filter(v => v.r < v.a).sort((a, b) => (b.a - b.r) - (a.a - a.r) || a.r / a.a - b.r / b.a).slice(0, 8);
     const rep = [...new Set(rows.filter(x => x.st !== 'r' && x.con).map(x => x.con))].map(n => D.n[n]).filter(Boolean).sort((a, b) => b.pp - a.pp || b.r.length - a.r.length).slice(0, 8);
     const ts = group(x => x.q.num || (x.q.A && x.q.A.st === 'S') ? 'Sums' : 'Theory');
-    const full1 = R.n === 200 && p && p.p === 'I', sec = n => G.filter(v => (n === 13) === (+v.k === 13)).reduce((a, v) => a + v.r, 0) * 1.5;
-    const facts = R.n !== 200 ? '' : full1 ? `<p class="small">Tamil: <b>${sec(13)}</b> of 150 (60 is a pass). General Studies and Aptitude: <b>${sec(11)}</b> of 150, and only these count for your rank.</p>`
+    const full1 = R.n === 200 && p && p.p === 'I', sec = n => G.filter(v => (n === 13) === (+v.k === 13)).reduce((a, v) => a + v.r, 0) ;
+    const facts = R.n !== 200 ? '' : full1 ? `<p class="small">Tamil: <b>${mk(sec(13))}</b> of 150 (60 is a pass). General Studies and Aptitude: <b>${mk(sec(11))}</b> of 150, and only these count for your rank.${cnt('s') ? ` On the real OMR sheet, ${plural(cnt('s'), 'blank question')} would also cut ${cnt('s') / 2} marks.` : ''}</p>`
       : '<p class="small">Paper II is 300 of the 450 rank marks. To be ranked, both papers together need at least 135 (SC, SC(A), ST, MBC/DC, BC, BCM) or 180 (others). Selection depends on rank, so aim well above it.</p>';
     if (vResult.k !== k) { vResult.k = k; RF = cnt('w') ? 'w' : 'a'; RP = 0; }
     main.innerHTML = `${crumbs(['#exam', 'Exams'], [0, 'Result'])}
       <div class="card hero"><div class="tiny" style="color:inherit;opacity:.9">${esc(R.nm)} · ${new Date(R.d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
-        <div class="bigm" id="rs"><b>${marks % 1 ? marks.toFixed(1) : marks}</b> of ${R.n * 1.5} marks</div><p>${r} of ${R.n} right (${pc}%) in ${mins(R.t)}. ${pc >= 75 ? 'மிக நன்று! Keep this level.' : pc >= 50 ? 'Good base. Fix the topics below and try again.' : 'A start. Read the topics below, then take it again.'}</p>
-        <div class="tiles"><div><b>${r}</b>right</div><div><b>${cnt('w')}</b>wrong</div><div><b>${cnt('e')}</b>answer not known</div><div><b>${cnt('s')}</b>no answer</div></div></div>
+        <div class="bigm" id="rs"><b>${mk(r)}</b> of ${R.n * 1.5} marks</div><p>${r} of ${R.n} right (${pc}%) in ${mins(R.t)}. ${pc >= 75 ? 'மிக நன்று! Keep this level.' : pc >= 50 ? 'Good base. Fix the topics below and try again.' : 'A start. Read the topics below, then take it again.'}</p>
+        <div class="tiles"><div><b>${r}</b>right</div><div><b>${cnt('w')}</b>wrong</div><div><b>${cnt('e')}</b>answer not known</div><div><b>${cnt('s')}</b>no answer</div></div>
+        <div class="row" style="margin-top:12px"><button class="btn sm" data-log="${R.k}">${ic(R.lg ? 'circle-check' : 'brain')} ${R.lg ? 'Saved to second brain' : 'Save to second brain'}</button><a class="btn sm" href="#marks">${ic('trophy')} All my marks</a></div></div>
       ${facts ? `<div class="card">${facts}</div>` : ''}
       <div class="cols"><div class="card"><h3>${ic('chart-column')} Unit by unit, weakest first</h3>${G.map(v => meter(`${+v.k <= 10 ? 'U' + v.k + ' · ' : ''}${esc(un(v.k).name)}`, v, `#u${v.k}`)).join('')}<h3>Theory and sums</h3>${ts.map(v => meter(v.k, v)).join('')}</div>
-      <div><div class="card"><h3>${ic('target')} Read these first</h3>${weak.length ? weak.map(v => { const [n, it] = v.k.split('-'); return `<a class="lk" href="#u${n}-${it}-read"><span><b>${esc(ttl(+n, it))}</b><span class="tiny">Unit ${n} · ${v.a - v.r} of ${v.a} missed</span></span>›</a>`; }).join('') : '<p class="small">Nothing missed. மிக நன்று!</p>'}</div>
+      <div>${timeCard(rows, R)}<div class="card"><h3>${ic('target')} Read these first</h3>${weak.length ? weak.map(v => { const [n, it] = v.k.split('-'); return `<a class="lk" href="#u${n}-${it}-read"><span><b>${esc(ttl(+n, it))}</b><span class="tiny">Unit ${n} · ${v.a - v.r} of ${v.a} missed</span></span>›</a>`; }).join('') : '<p class="small">Nothing missed. மிக நன்று!</p>'}</div>
       ${rep.length ? `<div class="card"><h3>${ic('repeat')} Repeated ideas you missed</h3><p class="tiny">TNPSC asked these in more than one paper, so they are the best marks to win back.</p>${rep.map(c => `<a class="lk" href="#ask-${c.n}"><span><b>${esc(c.t)}</b><span class="tiny">Unit ${c.u} · came in ${c.pp} papers</span></span>›</a>`).join('')}</div>` : ''}</div></div>
       <h2 id="rev">Check your answers</h2><div id="rv"></div>
       <div class="row" style="margin-top:14px">${R.id in EXTRA || p ? `<a class="btn go" href="#exam-${R.id}">${ic('repeat')} Take it again</a>` : `<a class="btn go" href="#mock">${ic('timer')} New test</a>`}<a class="btn" href="#exam">All exams</a></div>`;
@@ -245,11 +264,18 @@ window.TN_VIEWS = H => {
     const draw = jump => {
       const Z = rows.filter(F[RF][1]), N = 20, pg = Math.max(1, Math.ceil(Z.length / N)); RP = Math.min(RP, pg - 1);
       $('#rv').innerHTML = `<div class="seg">${Object.entries(F).map(([f, [t, g]]) => `<label><input type="radio" name="rf" value="${f}" ${f === RF ? 'checked' : ''}><span>${t} (${rows.filter(g).length})</span></label>`).join('')}</div>
-        ${Z.slice(RP * N, RP * N + N).map(x => `<div class="rq"><div class="small rqh"><b>Q${x.j + 1}</b> ${x.st === 'r' ? `<span class="st ok">${ic('circle-check')} right</span>` : x.st === 'w' ? `<span class="st no">${ic('x')} you chose ${'ABCD'[x.a]}</span>` : `<span class="st">${x.st === 'e' ? 'answer not known' : 'no answer'}</span>`}</div>${qCard(UD[x.u], x.id, { noReveal: true })}</div>`).join('') || '<div class="card">Nothing here.</div>'}${pager(RP, pg)}`;
+        ${Z.slice(RP * N, RP * N + N).map(x => `<div class="rq"><div class="small rqh"><b>Q${x.j + 1}</b> ${x.st === 'r' ? `<span class="st ok">${ic('circle-check')} right</span>` : x.st === 'w' ? `<span class="st no">${ic('x')} you chose ${'ABCD'[x.a]}</span>` : `<span class="st">${x.st === 'e' ? 'answer not known' : 'no answer'}</span>`}${R.pt && R.pt[x.j] ? `<span class="tiny">${secs(R.pt[x.j])}</span>` : ''}</div>${qCard(UD[x.u], x.id, { noReveal: true })}</div>`).join('') || '<div class="card">Nothing here.</div>'}${pager(RP, pg)}`;
       $$('#rv .q').forEach((c, i) => reveal(c, Z[RP * N + i].a < 0 ? null : Z[RP * N + i].a));
       $$('input[name="rf"]').forEach(e => { e.onchange = () => { RF = e.value; RP = 0; draw(1); }; }); onPage(n => { RP = n; draw(1); }); if (jump) $('#rev').scrollIntoView();
     };
     draw(); scrollTo(0, 0);
+  }
+  // where the time went, against the 54 seconds a question of the real exam
+  function timeCard(rows, R) {
+    const T = R.pt ? rows.filter(x => R.pt[x.j] > 0).map(x => ({ x, t: R.pt[x.j], s: x.q.num || (x.q.A && x.q.A.st === 'S') })) : []; if (T.length < 5) return '';
+    const av = L => L.length ? L.reduce((a, v) => a + v.t, 0) / L.length : 0, sum = T.filter(v => v.s), th = T.filter(v => !v.s), bar = (n, v) => v ? `<div class="mtr"><span class="mt">${n}</span><span class="mv"><b>${secs(v)}</b> each</span><span class="bar"><i style="width:${Math.min(100, v / 108 * 100)}%"></i></span></div>` : '';
+    const slow = T.slice().sort((a, b) => b.t - a.t).slice(0, 4).filter(v => v.t > 54);
+    return `<div class="card"><h3>${ic('timer')} Your time</h3><p class="small">You took <b>${secs(av(T))}</b> for each question you opened. The exam gives 54 s.</p>${bar('Theory', av(th))}${bar('Sums', av(sum))}${slow.length ? `<p class="tiny">Longest: ${slow.map(v => `Q${v.x.j + 1} (${secs(v.t)}, ${v.x.st === 'r' ? 'right' : v.x.st === 'w' ? 'wrong' : 'no answer'})`).join(', ')}.</p>` : ''}</div>`;
   }
   const pager = (p, n) => n < 2 ? '' : `<nav class="pg" aria-label="Pages"><button class="btn" data-pg="${p - 1}" ${p ? '' : 'disabled'} aria-label="Previous page">${ic('chevron-left')}</button><span>Page ${p + 1} of ${n}</span><button class="btn" data-pg="${p + 1}" ${p < n - 1 ? '' : 'disabled'} aria-label="Next page">${ic('chevron-right')}</button></nav>`;
   const onPage = f => $$('[data-pg]').forEach(b => { b.onclick = () => f(+b.dataset.pg); });
@@ -339,7 +365,7 @@ window.TN_VIEWS = H => {
      STRATEGY
      ===================================================================================== */
   async function vStrat() {
-    setNav('home'); const S = await strat(), I = await units(), D = await conc(), all = Object.entries(D.q);
+    setNav('menu'); const S = await strat(), I = await units(), D = await conc(), all = Object.entries(D.q);
     const tot = u => { const s = S.u[u - 1]; return s.t.reduce((a, t) => a + t.c.reduce((x, y) => x + y, 0), 0); };
     const R = I.units.filter(u => u.n <= 10).sort((a, b) => b.q - a.q || tot(b.n) - tot(a.n)), mx = Math.max(...R.map(u => u.q));
     const l3 = YR.slice(0, 3).map(y => y[0]), new3 = all.filter(([r]) => l3.includes(r.split('-')[0])), s3 = Math.round(new3.filter(([, v]) => v[5] === 'S').length / 3), rep = OLD.map(([k, n], i) => { const before = OLD.slice(0, i).map(x => x[0]); const c = i ? all.filter(([r, v]) => r.startsWith(k + '-') && v[7] && D.n[v[7]].r.some(x => before.includes(x.split('-')[0]))).length : 0; return [n, c]; }).slice(1);
@@ -351,7 +377,7 @@ window.TN_VIEWS = H => {
         <p class="small">Questions come in unit blocks, and the order of the blocks changes every time. If one unit is hard, use the question box to jump to your strong unit first.</p><p class="tiny">The three rounds are my suggestion. The rest is from the notification and the papers.</p></div><div class="row">${sayBtn('sp')}<a class="btn" href="#weight">${ic('chart-column')} How deep to study each topic</a><a class="btn" href="#plan">${ic('calendar-check')} Study plan</a></div>`;
   }
   async function vStratUnit(n) {
-    setNav('home'); const S = await strat(), D = await conc(), I = await units(), s = S.u[n - 1], U = I.units.find(u => u.n === n); if (!s) return vStrat();
+    setNav('menu'); const S = await strat(), D = await conc(), I = await units(), s = S.u[n - 1], U = I.units.find(u => u.n === n); if (!s) return vStrat();
     const sum = t => t.c.reduce((a, b) => a + b, 0), T = s.t.slice().sort((a, b) => sum(b) - sum(a)), at = i => S.p[i][0], nm = i => (s.t.find(t => t.i === i) || {}).t, all = T.reduce((a, t) => a + sum(t), 0), sm = T.reduce((a, t) => a + t.s, 0);
     const per = S.p.map((_, j) => s.t.reduce((a, t) => a + t.c[j], 0));
     main.innerHTML = `${crumbs(['#home', 'Home'], ['#strat', 'Topic strategy'], [0, 'Unit ' + n])}
@@ -366,5 +392,5 @@ window.TN_VIEWS = H => {
     scrollTo(0, 0);
   }
 
-  return { vExam, vStart, vRun, vResult, vPyq, vAsk, vIdea, vStrat, vStratUnit, modeTiles, resumeCard, begin, leave, running: () => X, resRow, results, qTabs, refA, seg, pick };
+  return { vExam, vStart, vRun, vResult, vPyq, vAsk, vIdea, vStrat, vStratUnit, modeTiles, resumeCard, begin, leave, left, running: () => X, resRow, results, saveResults, qTabs, refA, seg, pick, modePick, pager, onPage, papers, mins, secs, mk };
 };

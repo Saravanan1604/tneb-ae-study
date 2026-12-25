@@ -1,7 +1,7 @@
 /* TNPSC AE · EEE (Code 400) – a separate study app. Vanilla JS, no build step.
    Data: data/units.json (all 10 units) + data/uNN.json (one per unit, made by tools/tnpsc/app_data.py).
    Views (hash): #home  #units  #u5  #u5-d3[-warm|-read|-tn|-tneb|-gate|-ese]  #tnq[-tneb]  #tnq-5[-gate]  #mock  #me  #notes (discussion key points)  #classes (Pyramid coaching class list)  #weight[-5] (past-paper weightage map)  #plan (11-week study plan)  #tricks[-5] (formula family mind maps)
-   Exams, past papers by year, "which question asked", strategy and class pages are in exams.js (TN_VIEWS). */
+   Exams, past papers by year, "which question asked", strategy and class pages are in exams.js (TN_VIEWS). The right-side menu, marks, second brain log and settings are in menu.js (TN_MENU). */
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const main = $('#main');
@@ -49,7 +49,18 @@
     'video': '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
     'shuffle': '<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/>',
     'list-checks': '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
-    'log-out': '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>'
+    'log-out': '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
+    'menu': '<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>',
+    'settings': '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+    'brain': '<path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294"/><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.465"/><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.465"/><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77"/>',
+    'maximize': '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+    'cloud-upload': '<path d="M12 13v8"/><path d="M5 16.75A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742"/><path d="m9 16 3-3 3 3"/>',
+    'share-2': '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>',
+    'copy': '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    'trophy': '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
+    'info': '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+    'circle-x': '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+    'a-large-small': '<path d="m15 16 2.536-7.328a1.02 1.02 1 0 1 1.928 0L22 16"/><path d="M15.697 14h5.606"/><path d="m2 16 4.039-9.69a.5.5 0 0 1 .923 0L11 16"/><path d="M3.304 13h6.392"/>'
   };
   const ic = (n, fill) => `<svg class="ic" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
   /* ---------- progress (stays on this phone) ---------- */
@@ -59,7 +70,8 @@
 
   /* ---------- theme ---------- */
   const paintTheme = () => { $('#theme').innerHTML = ic(document.documentElement.dataset.theme === 'night' ? 'sun' : 'moon'); };
-  $('#theme').onclick = () => { const t = document.documentElement.dataset.theme === 'night' ? 'day' : 'night'; document.documentElement.dataset.theme = t; localStorage.setItem('tn-theme', t); paintTheme(); };
+  const theme = v => { if (v) { document.documentElement.dataset.theme = v; localStorage.setItem('tn-theme', v); paintTheme(); } return document.documentElement.dataset.theme; };
+  $('#theme').onclick = () => theme(theme() === 'night' ? 'day' : 'night');
   paintTheme();
 
   /* ---------- read aloud ---------- */
@@ -165,7 +177,7 @@
   const restore = () => $$('.q').forEach(c => { const a = P.a[c.dataset.q]; if (a) reveal(c, a[1]); });
   // top bar on question lists: score so far + clear to retest
   const scoreBar = ids => { const A = ids.filter(q => P.a[q]), r = A.filter(q => P.a[q][0]).length;
-    return `<div class="card sbar" data-ids="${ids.join(',')}"><span><b>${A.length}/${ids.length}</b> answered${A.length ? ` · <b style="color:var(--ok)">${r} right</b> · <b style="color:var(--bad)">${A.length - r} wrong</b>` : ''}</span>${A.length ? `<button class="btn sm clr">${ic('repeat')} Clear &amp; retest</button>` : '<span class="tiny">Answers save automatically</span>'}</div>`; };
+    return `<div class="card sbar" data-ids="${ids.join(',')}"><span><b>${A.length}/${ids.length}</b> answered${A.length ? ` · <b style="color:var(--ok)">${r} right</b> · <b style="color:var(--bad)">${A.length - r} wrong</b> · <b>${TV.mk(r)} marks</b>` : ''}</span>${A.length ? `<button class="btn sm clr">${ic('repeat')} Clear &amp; retest</button>` : '<span class="tiny">Answers save automatically</span>'}</div>`; };
   // allok: a past question where every option is correct · ka: the TNPSC key where it differs from our working ('*' = marks for all, 'AB' = A or B)
   const right = (q, i) => q.allok || q.ka === '*' ? true : q.ka ? q.ka.includes(LET[i]) : i === q.ok;
   // shared click handling: answer a question, reveal, read aloud
@@ -177,6 +189,11 @@
     if (ob && !ob.disabled) { const i = +ob.dataset.i, q = UD[card.dataset.u].Q[card.dataset.q]; P.a[card.dataset.q] = [right(q, i) ? 1 : 0, i, Date.now()]; save(); reveal(card, i); const sb = $('.sbar'); if (sb) sb.outerHTML = scoreBar(sb.dataset.ids.split(',')); }
     else if (rv) reveal(card, null);
   });
+
+  // tap a picture question or a figure to read it large
+  const ZD = document.createElement('dialog'); ZD.className = 'zoom'; document.body.append(ZD);
+  ZD.onclick = () => ZD.close();
+  main.addEventListener('click', e => { const im = e.target.closest('.qimg img, .qfig img'); if (im) { ZD.innerHTML = `<button class="ib" aria-label="Close">${ic('x')}</button><div><img src="${im.getAttribute('src')}" alt="${esc(im.alt)}" style="width:max(100%,${Math.round(Math.min(900, im.getAttribute('width') * 1.05))}px)"></div>`; ZD.showModal(); } });
 
   /* ---------- question sources and the theory / numerical filter ---------- */
   const SRCS = [['tn', 'TNPSC', 'Real TNPSC past questions, each with the reason.'], ['tneb', 'TNEB', 'TNEB / TANGEDCO past questions and TNEB book MCQs.'],
@@ -190,7 +207,7 @@
     return L.length ? `<p class="muted small">${d} Tap an option to answer; answers save automatically.</p>${kindBar()}${F.length ? scoreBar(F) + F.map(q => qCard(U, q)).join('') : '<div class="card">No questions of this kind here – choose “All”.</div>'}` : `<div class="card">${empty}</div>`; };
 
   /* ---------- views ---------- */
-  const setNav = v => $$('nav.bot a').forEach(a => a.dataset.nav === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const setNav = v => $$('nav.bot [data-nav]').forEach(a => a.dataset.nav === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const crumbs = (...c) => `<div class="tiny" style="margin:2px 0 6px">${c.map(([h, t]) => h ? `<a href="${h}">${esc(t)}</a>` : esc(t)).join(' › ')}</div>`;
 
   /* ---------- discussion key points: one-page sheets made after a study discussion (tools/tnpsc/key_points.py) ---------- */
@@ -217,7 +234,7 @@
         'TNPSC past questions: 09 2025 Q57, Q62, PG paper Q85, and definition questions. Practise in Unit 1, Thevenin and Norton.'] }
   ];
   function vNotes() {
-    setNav('home');
+    setNav('menu');
     main.innerHTML = `${crumbs(['#home', 'Home'], [0, 'Discussion key points'])}<h1>Discussion key points</h1><p class="muted">One page for each study discussion: the sums we worked, the traps and short Tamil hints. Open the PDF to print or save it.</p>` +
       NOTES.map(n => `<div class="card"><div class="tiny">${esc(n.date)} · Unit ${n.unit}</div><h2>${esc(n.title)}</h2>
         <div class="row">${sayBtn('kp-' + n.id)}<a class="btn sm go" href="../tnpsc/${n.file}.pdf" target="_blank" rel="noopener">${ic('file-text')} Open PDF</a><a class="btn sm" href="#u${n.unit}">${ic('book-open')} Unit ${n.unit}</a></div>
@@ -239,7 +256,7 @@
     } catch (e) { return ''; }
   }
   async function vWeight(open) {
-    setNav('home'); const W = await wt(), I = await units();
+    setNav('menu'); const W = await wt(), I = await units();
     const col = n => (I.units.find(u => u.n === n) || {}).col || 'var(--brand)';
     const mx = Math.max(...W.units.map(u => u.wb_share));
     const top4 = W.units.slice(0, 4), t4 = top4.reduce((a, u) => a + u.official, 0);
@@ -318,7 +335,7 @@
     return `<a class="unit" href="#plan" style="--c:#db2777;display:block;margin:12px 0"><div class="k">${ic('calendar-check')} 11-week study plan · ${d}/11 weeks done</div><h3>${lead}</h3><div class="small muted">Paper II + Paper I for an end-of-Feb exam${ap}</div><div class="bar" style="margin-top:8px"><i style="width:${pct}%"></i></div></a>`;
   }
   async function vPlan() {
-    setNav('home'); const U = (await units()).units, c = curWeek(), d = plDone(), pct = Math.round(d / PLAN.length * 100);
+    setNav('menu'); const U = (await units()).units, c = curWeek(), d = plDone(), pct = Math.round(d / PLAN.length * 100);
     const col = n => (U.find(u => u.n === n) || {}).col || 'var(--brand)';
     const lk = L => L.map(([t, h]) => `<a class="chip" href="${h}">${esc(t)}</a>`).join('');
     const weeks = PLAN.map((w, i) => {
@@ -326,13 +343,13 @@
       return `<div class="card pw${on ? ' pdone' : ''}${now ? ' pnow' : ''}" id="pw-${i}" style="--c:${cl}">
         <div class="phead"><label class="ptick"><input type="checkbox" data-pw="${i}"${on ? ' checked' : ''}><span>${on ? '✓' : ''}</span></label>
         <div style="flex:1;min-width:0"><div class="tiny">Week ${i + 1} · ${fmt(a)} to ${fmt(b)}${now ? ` · <b style="color:var(--c)">${c < 0 ? 'Starts Sunday' : 'This week'}</b>` : ''}</div><h3 style="margin:2px 0">${esc(w.p2)}</h3></div></div>
-        <div class="pgrid"><div><div class="plab">Paper II · weekdays + 3 h weekend</div><div>${lk(w.l2)}${(w.u || []).map(n => `<a class="chip" href="#weight-${n}" style="border:1.5px solid #7c3aed;background:transparent;color:#7c3aed">${ic('chart-column')} U${n} weightage</a>`).join('')}</div>${w.theory ? '<div class="tiny">Theory only: these units rarely need long sums.</div>' : ''}</div>
+        <div class="pgrid"><div><div class="plab">Paper II · weekdays + 3 h weekend</div><div>${lk(w.l2)}${(w.u || []).map(n => `<a class="chip" href="#weight-${n}" style="border:1.5px solid var(--brand);background:transparent;color:var(--brand)">${ic('chart-column')} U${n} weightage</a>`).join('')}</div>${w.theory ? '<div class="tiny">Theory only: these units rarely need long sums.</div>' : ''}</div>
         <div><div class="plab" style="color:#b45309">Paper I · weekend 2 h</div><div class="small"><b>Sat 1 h GS:</b> ${esc(w.p1)}</div><div>${lk(w.l1)}</div>
         <div class="small"><b>Sun 30 min Aptitude:</b> <a href="${w.apt[1]}">${esc(w.apt[0])}</a> · <b>Sun 30 min Tamil:</b> <a href="${w.ta[1]}">${esc(w.ta[0])}</a></div></div></div>
         ${w.apply ? `<div class="hook">${ic('triangle-alert')} Apply online by Wed 6 Jan, 11:59 PM.</div>` : ''}${i === 4 ? `<div class="tiny">Correction window 10 to 12 Jan, if you need to fix the form.</div>` : ''}</div>`; }).join('');
     const nowW = PLAN[c] ? `Now: week ${c + 1}. Paper 2: ${PLAN[c].p2}. Paper 1: ${PLAN[c].p1}, then ${PLAN[c].apt[0]} and Tamil.` : c < 0 ? 'The plan starts on Sunday 13 December.' : 'The 11 weeks are over.';
     main.innerHTML = `${crumbs(['#home', 'Home'], [0, 'Study plan'])}<h1>11-week study plan</h1>
-      <div class="card hero" style="background:linear-gradient(135deg,#db2777,#7c3aed 55%,#1e3a8a)"><p>13 Dec to 27 Feb, for an exam we expect at the end of Feb. Biggest units first, past papers in the last two weeks.</p>
+      <div class="card hero"><p>13 Dec to 27 Feb, for an exam we expect at the end of Feb. Biggest units first, past papers in the last two weeks.</p>
         <div class="tiles"><div><b>${d}/11</b>weeks done</div><div><b>${pct}%</b>of the plan</div><div><b>${c >= 0 && c < 11 ? c + 1 : '–'}</b>this week</div><div><b>~220 h</b>in all</div></div>
         <div class="bar" style="margin-top:10px;background:rgba(255,255,255,.25)"><i style="width:${pct}%;background:#fff"></i></div></div>
       <div class="card"><h3>${ic('calendar-check')} In short</h3><ol class="small" id="pl-sum"><li>${esc(nowW)}</li>
@@ -363,15 +380,13 @@
     if (U) { const day = Math.floor(Date.now() / 864e5), it = U.items[day % U.items.length];
       warm = `<div class="card warm" style="--u:${U.col}"><div class="tiny">Today's warm-up · Unit ${U.n}</div><h3>${esc(it.title)}</h3><p id="wd">${esc(it.warm.what)}</p><div class="hook">${ic('lightbulb')} ${esc(it.warm.hook)}</div>
         <div class="row">${sayBtn('wd')}<a class="btn sm go" href="#u${U.n}-${it.id}-read">Read it</a><a class="btn sm" href="#u${U.n}-${it.id}-tn">TNPSC questions</a></div></div>`; }
-    const tot = Object.keys(P.a).length, right = Object.values(P.a).filter(x => x[0]).length;
-    const tool = (h, i, c, t, s) => `<a class="item" href="${h}" style="--u:${c}"><span class="n">${ic(i)}</span><span class="t"><b>${t}</b><span class="tiny">${s}</span></span><span aria-hidden="true">›</span></a>`;
-    main.innerHTML = `<div class="card hero"><h1>TNPSC AE · Electrical (Code 400)</h1><p id="hh">Every question has the same marks, and about 7 in 10 are theory. So miss no theory point, do short sums only, and practise with real papers.</p>${sayBtn('hh')}
-      <div class="tiles"><div><b>200</b>MCQs · Paper II</div><div><b>54 s</b>per question</div><div><b>~70%</b>theory</div><div><b>${tot}</b>answered${tot ? ` · ${Math.round(right / tot * 100)}% right` : ''}</div></div></div>
-      ${TV.resumeCard()}${P.last ? `<a class="btn go" href="${P.last}">${ic('play')} Continue where you stopped</a>` : ''}
-      ${TV.modeTiles()}${planCard()}${warm}
-      <h2>More to study with</h2>${tool('#tricks', 'lightbulb', '#ea580c', 'Formula mind maps', `One picture for each formula family · ${Object.keys(MCK).length} marked தெரியும்`)}${tool('#notes', 'notebook-pen', '#0f766e', 'Discussion key points', `${NOTES.length} one-page sheets · latest: ${esc(NOTES[0].title)}`)}${tool('#weight', 'chart-column', '#2563eb', 'Weightage map', 'How deep to go in each topic')}${tool('#classes', 'play', '#db2777', 'Pyramid class list', `${Object.keys(PYR).length} classes revised · opens the course site`)}
-      <h2>Syllabus units</h2><div class="units">${I.units.map(unitCard).join('')}</div>
-      <div class="card"><h3>How to use this app</h3><ul class="small" id="hu"><li><b>Study a topic:</b> open a unit, read the topic, then answer its TNPSC questions.</li><li><b>See the pattern:</b> “Which question asked” shows every real question on a word, and the ideas that repeat.</li><li><b>Test:</b> take one full paper as an exam each week. The result shows which topics to read first.</li><li><b>On the bus or in a shift break:</b> press Read aloud, or do 10 questions with “Make my own test”.</li><li><b>No network:</b> open a unit and press “Save this unit for offline”.</li></ul>${sayBtn('hu')}</div>`;
+    const tot = Object.keys(P.a).length, right = Object.values(P.a).filter(x => x[0]).length, R0 = TV.results(), big = R0.filter(r => r.n === 200);
+    const tile = (a, b) => `<div><b>${a}</b>${b}</div>`;
+    main.innerHTML = `<div class="card hero"><h1>TNPSC AE · Electrical</h1><p id="hh">Every question has the same marks, and about 7 in 10 are theory. So miss no theory point, do short sums only, and practise with real papers.</p>${sayBtn('hh')}
+      <a class="tiles" href="${R0.length ? '#marks' : '#facts'}">${R0.length ? tile(TV.mk(R0[0].r), `marks in the last exam, of ${R0[0].n * 1.5}`) + tile(big.length ? TV.mk(Math.max(...big.map(r => r.r))) : '–', 'best, of 300') : tile(200, 'questions, 3 hours') + tile(300, 'marks, 1½ each')}${tile(tot, 'questions answered')}${tile(tot ? Math.round(right / tot * 100) + '%' : '54 s', tot ? 'right' : 'for each question')}</a></div>
+      ${TV.resumeCard()}${TV.modeTiles()}${P.last ? `<a class="btn go" href="${P.last}">${ic('play')} Continue the topic you were reading</a>` : ''}
+      ${planCard()}${warm}
+      <h2>Syllabus units</h2><div class="units">${I.units.map(unitCard).join('')}</div>`;
   }
   function unitCard(u) {
     return u.ready ? `<a class="unit" href="#u${u.n}" style="--c:${u.col}"><div class="k">Unit ${u.n} · ${u.q} official Qs</div><h3>${esc(u.name)}</h3><div class="small muted">${u.tn} TNPSC Qs · ${u.nq} questions in all · ${100 - u.num}% theory</div><div class="bar" style="margin-top:8px"><i style="width:${pctUnit(u)}%"></i></div></a>`
@@ -470,53 +485,48 @@
   }
 
   /* ---------- make my own test (runs in the exam screen of exams.js) ---------- */
-  let wantWeak = 0;
   async function vMock(n) {
-    setNav('exam'); await units(); const R = ready(); await Promise.all(R.map(u => unit(u.n)));
-    const wrong = R.reduce((a, u) => a + Object.keys(UD[u.n].Q).filter(id => P.a[id] && !P.a[id][0]).length, 0);
+    const weak = n === 'w'; if (weak) n = 0;
+    setNav('exam'); await units(); const R = ready(); await Promise.all([...R.map(u => unit(u.n)), unit('me')]);
+    const MQ = ['me', 'mm', 'mh'].flatMap(k => Object.keys(UD[k].Q).map(id => [k, id])), bad = id => P.a[id] && !P.a[id][0];   // practice papers count for “my wrong answers” too
+    const wrong = R.reduce((a, u) => a + Object.keys(UD[u.n].Q).filter(bad).length, 0) + MQ.filter(x => bad(x[1])).length;
     main.innerHTML = `${crumbs(['#exam', 'Exams'], [0, 'Make my own test'])}<h1>Make my own test</h1><div class="card"><p class="small muted" id="mki">Choose what you want to test. It opens in the same screen as the real computer test, with 54 seconds for each question.</p>${sayBtn('mki')}
       <h3>Units</h3><div class="seg" id="mu">${R.map(u => `<label><input type="checkbox" value="${u.n}" ${!n || +n === u.n ? 'checked' : ''}><span>${u.n <= 10 ? u.n + ' · ' : ''}${esc(u.name)}</span></label>`).join('')}</div>${n ? '' : '<button class="btn sm" id="mnone" style="margin-top:8px">Clear all units</button>'}
       <h3>Questions</h3>${TV.seg('mn', [[10, '10'], [25, '25'], [50, '50'], [100, '100']], 25)}
-      <h3>From</h3>${TV.seg('ms', [['all', 'All sources'], ['tn', 'TNPSC only'], ['weak', `My wrong answers (${wrong})`], ['new', 'Not tried yet']], wantWeak ? 'weak' : 'all')}
+      <h3>From</h3>${TV.seg('ms', [['all', 'All sources'], ['tn', 'TNPSC only'], ['weak', `My wrong answers (${wrong})`], ['new', 'Not tried yet']], weak ? 'weak' : 'all')}
       <h3>Type</h3>${TV.seg('mt', [['all', 'All'], ['th', 'Theory only'], ['nu', 'Sums only']], 'all')}
-      <h3>Clock</h3>${TV.seg('mc', [['1', 'With clock'], ['0', 'No clock']], 1)}
+      <h3>Choose your exam hall</h3>${TV.modePick()}
       <div class="row" style="margin-top:16px"><button class="btn go big" id="start">${ic('play')} Start</button></div></div>`;
-    wantWeak = 0;
     if ($('#mnone')) $('#mnone').onclick = () => $$('#mu input').forEach(i => { i.checked = false; });
     $('#start').onclick = () => {
       const us = $$('#mu input:checked').map(i => +i.value), cnt = +TV.pick('mn'), src = TV.pick('ms'), ty = TV.pick('mt');
       if (!us.length) return toast('Choose at least one unit.');
       let L = us.flatMap(u => Object.keys(UD[u].Q).map(id => [u, id]));
       if (src === 'tn') L = L.filter(([u, id]) => UD[u].Q[id].ex === 'TNPSC');
-      if (src === 'weak') L = L.filter(([, id]) => P.a[id] && !P.a[id][0]);
+      if (src === 'weak') L = L.concat(MQ.filter(([k, id]) => us.includes(UD[k].Q[id].u))).filter(([, id]) => bad(id));
       if (src === 'new') L = L.filter(([, id]) => !P.a[id]);
       if (ty !== 'all') L = L.filter(([u, id]) => (ty === 'nu') === !!UD[u].Q[id].num);
       if (!L.length) return toast(src === 'weak' ? 'No wrong answers here yet. நல்லது!' : 'No question matches these choices.');
       for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
       L = L.slice(0, cnt); if (TV.running() && !confirm(`Your unfinished exam (${TV.running().name}) will be removed. Start this test?`)) return;
       const nm = us.length === 1 ? UD[us[0]].name : us.length === R.length ? 'All units' : us.length + ' units';
-      TV.begin({ id: 'own', name: (src === 'weak' ? 'My wrong answers' : 'My test') + ' · ' + nm, q: L, min: L.length * 0.9, rule: localStorage.getItem('tn-rule') || 'cbt', ck: TV.pick('mc') === '1' });
+      TV.begin({ id: 'own', name: (src === 'weak' ? 'My wrong answers' : 'My test') + ' · ' + nm, q: L, min: L.length * 0.9, md: TV.pick('xm') });
     };
   }
 
   async function vMe() {
-    setNav('me'); await units(); for (const u of ready()) await unit(u.n);
+    setNav('menu'); await units(); for (const u of ready()) await unit(u.n);
     const rows = ready().map(u => { const U = UD[u.n]; return U.items.map(it => { const L = qsOf(U, it).filter(q => P.a[q]), r = L.filter(q => P.a[q][0]).length; return [U, it, L.length, r, qsOf(U, it).length]; }); }).flat();
     const tried = rows.filter(x => x[2]), weak = tried.filter(x => x[3] / x[2] < 0.7).sort((a, b) => a[3] / a[2] - b[3] / b[2]);
     const all = ready().flatMap(u => Object.keys(UD[u.n].Q).filter(id => P.a[id]).map(id => [u.n, id, P.a[id][0]]));
     const ut = ready().map(u => { const A = all.filter(x => x[0] === u.n), r = A.filter(x => x[2]).length; return [UD[u.n], A.length, r]; }).filter(x => x[1]);
     const wrong = all.filter(x => !x[2]).length;
     main.innerHTML = `<h1>My progress</h1><p class="small muted">Saved on this phone only.</p>
-      ${TV.results().length ? `<h2>My exams</h2>${TV.results().slice(0, 5).map(TV.resRow).join('')}` : ''}
+      ${TV.results().length ? `<h2>My marks</h2>${TV.results().slice(0, 3).map(TV.resRow).join('')}<a class="btn sm" href="#marks">${ic('trophy')} All my marks</a>` : ''}
       ${ut.length ? `<div class="card"><h3>${ic('chart-column')} Unit-wise result</h3>${ut.sort((a, b) => a[2] / a[1] - b[2] / b[1]).map(([U, a, r]) => { const p = Math.round(r / a * 100), c = p < 50 ? 'var(--bad)' : p < 70 ? 'var(--acc)' : 'var(--ok)'; return `<a class="item" href="#u${U.n}" style="--u:${U.col}"><span class="n">${U.n}</span><span class="t"><b>${esc(U.name)}</b><span class="tiny"><b style="color:${c}">${r}/${a} right (${p}%)</b>${p < 50 ? ' · ' + ic('triangle-alert') + ' weak' : ''}</span><div class="bar"><i style="width:${p}%;background:${c}"></i></div></span>›</a>`; }).join('')}</div>` : '<div class="card"><p>Answer some questions or take an exam – your weak topics will show here.</p></div>'}
       ${weak.length ? `<div class="card"><h3>${ic('triangle-alert')} Where I am weak – revise these first</h3><p class="tiny">Topics below 70% right, weakest first. Tap to read again.</p>${weakHtml(all.filter(([u, id]) => weak.some(([U, it]) => U.n === u && itemOfQ(U, id) === it)))}
-        ${wrong ? `<div class="row" style="margin-top:8px"><a class="btn go" href="#mock" id="redo">${ic('repeat')} Test my ${wrong} wrong answers</a></div>` : ''}</div>` : ''}
-      <div class="card"><h3>Every syllabus item</h3>${rows.map(([U, it, a, r, t]) => `<a class="item" href="#u${U.n}-${it.id}" style="--u:${U.col}"><span class="n">${it.id.toUpperCase()}</span><span class="t"><b>${esc(it.title)}</b><span class="tiny">${a}/${t} tried${a ? ` · ${Math.round(r / a * 100)}% right` : ''}</span><div class="bar"><i style="width:${t ? a / t * 100 : 0}%;background:${U.col}"></i></div></span></a>`).join('')}</div>
-      <div class="card"><h3>Read-aloud speed</h3><input type="range" min="0.7" max="1.3" step="0.05" value="${localStorage.getItem('tn-rate') || 0.95}" id="rate" style="width:100%"></div>
-      <div class="row"><button class="btn sm" id="reset">Reset my progress</button></div>`;
-    if ($('#redo')) $('#redo').onclick = () => { wantWeak = 1; };
-    $('#rate').onchange = e => localStorage.setItem('tn-rate', e.target.value);
-    $('#reset').onclick = () => { if (confirm('Clear all your answers and exam results on this phone?')) { ['tn-p', 'tn-exams', 'tn-exam'].forEach(k => localStorage.removeItem(k)); location.reload(); } };
+        ${wrong ? `<div class="row" style="margin-top:8px"><a class="btn go" href="#mock-w">${ic('timer')} Test my ${wrong} wrong answers</a><a class="btn" href="#wrong">${ic('circle-x')} See them</a></div>` : ''}</div>` : ''}
+      <div class="card"><h3>Every syllabus item</h3>${rows.map(([U, it, a, r, t]) => `<a class="item" href="#u${U.n}-${it.id}" style="--u:${U.col}"><span class="n">${it.id.toUpperCase()}</span><span class="t"><b>${esc(it.title)}</b><span class="tiny">${a}/${t} tried${a ? ` · ${Math.round(r / a * 100)}% right` : ''}</span><div class="bar"><i style="width:${t ? a / t * 100 : 0}%;background:${U.col}"></i></div></span></a>`).join('')}</div>`;
   }
 
   /* ---------- memory mind maps (#tricks, #tricks-5): one light image per formula family; data/maps.json + img/maps/*.svg from tools/tnpsc/mind_maps.py ---------- */
@@ -547,7 +557,7 @@
       <div class="row"><button class="say" data-ta="1" data-sayta="${c.id}-r">${ic('volume-2')} தமிழில் கேள்</button><a class="btn sm" href="#u${c.u}-${c.it}-read">${ic('book-open')} Read the topic</a></div></div>`;
   }
   async function vTricks(n) {
-    setNav('home'); const D = await mtGet(); n = n && D.units.some(u => u.n === n) ? n : D.units[0].n;
+    setNav('menu'); const D = await mtGet(); n = n && D.units.some(u => u.n === n) ? n : D.units[0].n;
     const U = D.units.find(u => u.n === n), C = D.maps.filter(c => c.u === n), k = C.filter(c => MCK[c.id]).length;
     main.innerHTML = `${crumbs(['#home', 'Home'], [0, 'Formula mind maps'])}
       <div class="card hero"><h2 style="margin:0 0 4px">${ic('lightbulb')} Formula mind maps</h2><div class="small" style="opacity:.92">ஒரு family-க்கு ஒரு படம்: மேலே parent formula, கீழே எல்லா derived formula-வும், ஒவ்வொரு அம்புக்குறியிலும் step. ஒரு map முழுக்க ஒரே பொருள் (energy = தண்ணீர் தொட்டி). கடைசியில் cross question box. ${D.maps.length} maps.</div></div>
@@ -567,7 +577,7 @@
   const PYR = JSON.parse(localStorage.getItem('tn-pyr') || '{}'); const pySave = () => localStorage.setItem('tn-pyr', JSON.stringify(PYR));
   const pyDate = s => new Date(s + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
   async function vClasses() {
-    setNav('home'); const D = await py();
+    setNav('menu'); const D = await py();
     const row = (c, k) => { const on = !!PYR[k];
       return `<div class="phead" style="padding:8px 0;border-top:1px solid var(--line)"><label class="ptick" title="Tick when you have revised this class"><input type="checkbox" data-py="${esc(k)}"${on ? ' checked' : ''}><span>${on ? '✓' : ''}</span></label>
         <div style="flex:1;min-width:0"><b>${esc(c.t)}</b> <span class="tiny">· added ${pyDate(c.added)} · ${esc(c.dur)}</span>
@@ -589,8 +599,9 @@
   /* ---------- router ---------- */
   // exams.js gets the helpers it needs from here
   const TV = window.TN_VIEWS({ $, $$, main, esc, get, toast, ic, sayBtn, units, unit, UD, itemOf, itemOfQ, qCard, qBody, optHtml, reveal, restore, right, scoreBar, setNav, crumbs, P, save });
+  const TM = window.TN_MENU({ $, $$, main, esc, get, toast, ic, sayBtn, units, unit, UD, qCard, setNav, crumbs, P, TV, route, theme });
   async function route() {
-    TV.leave();
+    TV.leave(); TM.close(); main.classList.toggle('mid', /^#?(home|units|exam|pyq|marks|tnq|strat|me|facts)?$/.test(location.hash));
     speechSynthesis && speechSynthesis.cancel();
     const h = location.hash.slice(1) || 'home';
     try {
@@ -600,13 +611,18 @@
       if ((m = h.match(/^u(\d+)$/))) return await vUnit(+m[1]);
       if ((m = h.match(/^u(\d+)-([a-z]\d)(?:-(warm|read|tn|prac))?$/))) return await vItem(+m[1], m[2], m[3]);
       if ((m = h.match(/^tnq(?:-(\d+))?(?:-(tn|tneb|gate|ese))?$/))) return await vTnq(m[1], m[2]);
-      if ((m = h.match(/^mock(?:-(\d+))?$/))) return await vMock(m[1]);
+      if ((m = h.match(/^mock(?:-(\d+|w))?$/))) return await vMock(m[1]);
       if ((m = h.match(/^exam(?:-(\w+))?$/))) return await (m[1] ? TV.vStart(m[1]) : TV.vExam());
       if (h === 'run') return await TV.vRun();
       if ((m = h.match(/^result-(\d+)$/))) return await TV.vResult(+m[1]);
       if ((m = h.match(/^pyq(?:-(\w+?)(?:-(\d+))?)?$/))) return await TV.vPyq(m[1], m[2] && +m[2]);
       if ((m = h.match(/^ask(?:-(\d+))?$/))) return await (m[1] ? TV.vIdea(+m[1]) : TV.vAsk());
       if ((m = h.match(/^strat(?:-(\d+))?$/))) return await (m[1] ? TV.vStratUnit(+m[1]) : TV.vStrat());
+      if (h === 'marks') return await TM.vMarks();
+      if (h === 'wrong') return await TM.vWrong();
+      if (h === 'facts') return TM.vFacts();
+      if (h === 'set') return TM.vSet();
+      if (h === 'help') return TM.vHelp();
       if (h === 'notes') return vNotes();
       if (h === 'classes' || h === 'class') return await vClasses();
       if (h === 'plan') return await vPlan();
