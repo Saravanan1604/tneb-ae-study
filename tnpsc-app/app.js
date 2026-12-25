@@ -75,17 +75,46 @@
   paintTheme();
 
   /* ---------- read aloud ---------- */
+  const idle = b => { b.innerHTML = ic('volume-2') + (b.dataset.sayq === 'i' ? '' : b.dataset.ta ? ' தமிழில் கேள்' : ' Read aloud'); delete b.dataset.on; };
+  // signs as words, so the voice says "V squared" and not "V 2"
+  const pw = t => t === '2' ? 'squared' : t === '3' ? 'cubed' : 'to the power ' + t.replace(/^[-−]/, 'minus ');
+  const WORDS = [[/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿᵗᵀˣ]+/g, m => ` ${pw(m.normalize('NFKC'))} `], [/[₀-₉₊₋ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ]+/g, m => ` ${m.normalize('NFKC')} `], [/½/g, ' half '], [/¼/g, ' one by four '], [/¾/g, ' three by four '], [/([A-Za-z])\u0307/g, '$1 dot '], [/([XYxyθ])\u0308/g, '$1 double dot '], [/([A-Za-z])[\u0304\u0305]/g, '$1 bar '], [/′/g, ' prime '], [/″/g, ' double prime '], [/(\d)\s*[φϕ]/g, '$1 phase '], [/k\s?Ω/g, ' kilo ohm '], [/M\s?Ω/g, ' mega ohm '], [/Ω/g, ' ohm '], [/[µμ](?=\s?[A-Z])/g, ' micro '],
+    [/×/g, ' times '], [/÷/g, ' divided by '], [/≤/g, ' less than or equal to '], [/≥/g, ' greater than or equal to '], [/≠/g, ' not equal to '], [/≪/g, ' much less than '], [/≫/g, ' much greater than '], [/[∥‖]/g, ' parallel '], [/≈/g, ' about '], [/∝/g, ' is proportional to '], [/±/g, ' plus or minus '],
+    [/−/g, ' minus '], [/√/g, ' root '], [/∞/g, ' infinity '], [/∠/g, ' angle '], [/∇/g, ' del '], [/∂/g, ' partial '], [/∮/g, ' closed integral '], [/∫/g, ' integral '], [/_{3,}/g, ' blank '],
+    ...Object.entries({ α: 'alpha', β: 'beta', γ: 'gamma', δ: 'delta', Δ: 'delta', '∆': 'delta', ε: 'epsilon', ϵ: 'epsilon', ζ: 'zeta', η: 'eta', θ: 'theta', λ: 'lambda', µ: 'mu', μ: 'mu', π: 'pi', ρ: 'rho', σ: 'sigma', Σ: 'sum', τ: 'tau', φ: 'phi', ϕ: 'phi', Φ: 'phi', χ: 'chi', ψ: 'psi', ω: 'omega', Γ: 'gamma', '⊕': 'exclusive or', '⊙': 'exclusive nor', '↑': 'up', '↓': 'down' }).map(([a, b]) => [new RegExp(a, 'g'), ` ${b} `])];
+  // text of a page part, with fractions, powers and matrices turned into words
+  function spoken(el) {
+    const c = el.cloneNode(true), T = x => x.textContent.replace(/\s+/g, ' ').trim();
+    [...c.querySelectorAll('.sgm,.mx,.fr,.ov,sup,sub')].reverse().forEach(x => {   // inner parts first
+      const k = x.classList, K = x.children, t = T(x), p = x.previousSibling; let w = t;
+      if (k.contains('fr')) w = `${T(K[0])} over ${T(K[1])}`;
+      else if (k.contains('sgm')) w = `sum from ${T(K[1])} to ${T(K[2])} of`;
+      else if (k.contains('mx')) { const n = +x.style.getPropertyValue('--c') || 1; w = 'matrix ' + [...K].map((y, i) => T(y) + (i % n === n - 1 ? ';' : ',')).join(' '); }
+      else if (k.contains('ov')) w = p && p.nodeType === 3 && /√\s*$/.test(p.data) ? t : t + ' bar';
+      else if (x.tagName === 'SUP') w = /^[°o]$/.test(t) ? 'degrees' : pw(t);
+      x.replaceWith(` ${w} `);
+    });
+    c.querySelectorAll('.eo').forEach(x => { const l = T(x.children[0]), y = document.createElement('p'); y.textContent = (/^[A-E]$/.test(l) ? l + ', ' : '') + T(x.children[1]); x.replaceWith(y); });   // "A, because ..." in one breath
+    c.classList.add('hush'); c.style.cssText = 'position:absolute;left:-9999px;top:0;width:640px'; el.after(c);   // in the page for a moment, so hidden parts stay out of the text
+    const t = c.innerText; c.remove(); return t;
+  }
+  // a question card: the question, its options, and the answer once it is open
+  function sayCard(btn) {
+    const c = btn.closest('.q'), x = c.querySelector('.exp:not(.hide)'), end = t => /[.?!:;]\s*$/.test(t) ? t : t.trimEnd() + '.';
+    say(btn, [...c.querySelectorAll('.qt')].map(spoken).map(end).concat([...c.querySelectorAll('.opts .opt')].slice(0, 4).map(o => end(`${o.children[0].textContent}, ${spoken(o.children[1])}`)), x ? [spoken(x)] : []).join('\n'));
+  }
   function say(btn, text) {
     const S = window.speechSynthesis; if (!S) return toast('Read-aloud is not available in this browser.');
-    const on = btn.dataset.on; S.cancel(); $$('.say').forEach(b => { b.innerHTML = ic('volume-2') + ' Read aloud'; delete b.dataset.on; });
+    const on = btn.dataset.on; S.cancel(); $$('.say').forEach(idle);
     if (on) return;
+    text = WORDS.reduce((t, [a, b]) => t.replace(a, b), text.normalize('NFD')).normalize('NFC');
     // short pieces, because some browsers stop a long text half way; a piece with Tamil letters gets the Tamil voice
-    const L = [], ta = t => /[\u0B80-\u0BFF]/.test(t), back = () => { btn.innerHTML = ic('volume-2') + ' Read aloud'; delete btn.dataset.on; };
-    (text.replace(/[✓✗→⇒⇄›]/g, ' ').match(/(?:[^.?!\n]|[.?!](?!\s|$))+[.?!]*/g) || []).map(t => t.replace(/\s+/g, ' ').trim()).filter(t => /[\p{L}\p{N}]/u.test(t)).forEach(t => { const p = L[L.length - 1]; if (p && ta(p) === ta(t) && p.length + t.length < 180) L[L.length - 1] = /[.?!:,;]$/.test(p) ? p + ' ' + t : p + '. ' + t; else L.push(t); });
+    const L = [], ta = t => /[\u0B80-\u0BFF]/.test(t), back = () => idle(btn);
+    (text.replace(/[✓✗✔✘⚠→⇒⇄↔←›∣|]/g, ' ').match(/(?:[^.?!\n]|[.?!](?!\s|$))+[.?!]*/g) || []).map(t => t.replace(/\s+/g, ' ').trim()).filter(t => /[\p{L}\p{N}]/u.test(t)).forEach(t => { const p = L[L.length - 1]; if (p && ta(p) === ta(t) && p.length + t.length < 180) L[L.length - 1] = /[.?!:,;]$/.test(p) ? p + ' ' + t : p + '. ' + t; else L.push(t); });
     if (!L.length) return;
     const U = L.map(t => { const u = new SpeechSynthesisUtterance(t); u.lang = ta(t) ? 'ta-IN' : 'en-IN'; u.rate = +(localStorage.getItem('tn-rate') || 0.95); return u; });
     U[U.length - 1].onend = back; U.forEach(u => { u.onerror = back; });
-    btn.dataset.on = 1; btn.textContent = '⏹ Stop'; say.u = U; U.forEach(u => S.speak(u));   // kept in say.u, or the browser may drop them before the end
+    btn.dataset.on = 1; btn.textContent = btn.dataset.sayq === 'i' ? '⏹' : '⏹ Stop'; say.u = U; U.forEach(u => S.speak(u));   // kept in say.u, or the browser may drop them before the end
   }
   const sayBtn = id => `<button class="say" data-say="${id}">${ic('volume-2')} Read aloud</button>`;
 
@@ -99,9 +128,16 @@
   async function loadUnit(n) {
     const f = String(n).padStart(2, '0'), [U, X] = await Promise.all([get(`data/u${f}.json`), n > 10 ? get(`data/u${n}_books.json`).catch(() => null) : get(`data/x${f}.json`).catch(() => null)]);
     if (n > 10) { U.B = X; return U; }   // Paper I: school-book map
+    // one style of name for all six papers: month and year
+    const PN = [['TNPSC CTSE EEE (400) 04/2026', 'Aug 2026'], ['TNPSC CTSE EEE (400) 09/2025', 'Aug 2025'], ['TNPSC EEE (400) PG-level paper', 'Oct 2024']];
+    Object.values(U.Q).forEach(q => { const m = PN.find(m => q.src && q.src.startsWith(m[0])); if (m) q.src = 'TNPSC AE (400) ' + m[1] + q.src.slice(m[0].length); });
     if (X) {   // Paper II: Mar 2026, Nov 2024 and Jan 2024 questions, and answer-key notes on the older ones
       Object.assign(U.Q, X.Q); U.items.forEach(it => { it.tn = it.tn.concat(X.items[it.id] || []); });
-      Object.entries(X.A).forEach(([id, a]) => { const q = U.Q[id]; if (q) { q.A = a; if (a.ka) q.ka = a.ka; if (a.con) q.con = a.con; } });
+      Object.entries(X.A).forEach(([id, a]) => {
+        const q = U.Q[id]; if (!q) return;
+        q.A = a; if (a.ka) q.ka = a.ka; if (a.con) q.con = a.con;
+        if (a.h) { q.old = q.img; q.h = a.h; if (a.o) q.o = a.o; if (a.fig) q.fig = a.fig; delete q.img; }   // Oct 2024, Aug 2025, Aug 2026: typed text; the old picture stays one tap away
+      });
     }
     return U;
   }
@@ -121,7 +157,7 @@
   }
 
   /* ---------- a question ---------- */
-  // q.img = the whole question as a picture · q.h = typed question (HTML) with an optional figure · q.q = plain text
+  // q.img = the whole question as a picture · q.h = typed question (HTML) with an optional figure · q.q = plain text · q.old = picture of a question that is typed now
   const pic = (f, c) => `<div class="${c}"><img loading="lazy" src="${f[0]}" width="${f[1]}" height="${f[2]}" alt="${c === 'qimg' ? 'Question' : 'Figure for this question'}"></div>`;
   const qBody = q => q.img ? pic(q.img, 'qimg') : `<div class="qt">${q.h || esc(q.q)}</div>${q.fig ? pic(q.fig, 'qfig') : ''}`;
   const optHtml = (q, five) => q.o && !q.img ? `<div class="opts">${q.o.map(([l, t], i) => `<button class="opt" data-i="${i}"><b>${esc(l)}</b><span>${t}</span></button>`).join('')}${five ? '<button class="opt" data-i="4"><b>E</b><span>Answer not known</span></button>' : ''}</div>`
@@ -129,10 +165,19 @@
   function qCard(U, id, o = {}) {
     const q = U.Q[id], [cls, nm] = EXN[q.ex];
     const head = o.bare ? '' : `<div class="row"><span class="chip ${cls}">${esc(nm)}</span><span class="chip ${q.num ? 'N' : 'T'}">${q.num ? 'Numerical' : 'Theory'}</span><span class="tiny">${esc(q.src)}</span></div>`;
-    return `<div class="q" data-q="${id}" data-u="${U.n}">${head}${qBody(q)}${optHtml(q)}<div class="row" style="margin-top:10px">${o.noReveal ? '' : '<button class="btn sm rv">' + ic('eye') + ' Show answer &amp; explanation</button>'}</div><div class="exp hide"></div></div>`;
+    return `<div class="q" data-q="${id}" data-u="${U.n}">${head}${qBody(q)}${optHtml(q)}<div class="row" style="margin-top:10px">${o.noReveal ? '' : '<button class="btn sm rv">' + ic('eye') + ' Show answer &amp; explanation</button>'}${q.img ? '' : `<button class="say ico" data-sayq="i" aria-label="Read this question aloud" title="Read aloud">${ic('volume-2')}</button>`}</div><div class="exp hide"></div></div>`;
   }
-  // I_a -> I<sub>a</sub> (subscripts typed with an underscore in the source notes)
-  const sub = h => h.replace(/(^|[^A-Za-z0-9])([A-Za-zφωθδ])_\{?([A-Za-z0-9]{1,4})\}?/g, '$1$2<sub>$3</sub>');
+  // I_a, kV_old, e^{−t} -> small letters below and powers (typed with _ and ^ in the source notes)
+  const sub = h => h.replace(/([A-Za-z\u0370-\u03ff)\]}\u0300-\u036f′²∫])_(?:\{([^}]{1,12})\}|((?:no|full)-load|Th|[a-z]{1,13}|[A-Z]{1,3}(?!_)|\d{1,2}))/g, (m, a, b, c) => `${a}<sub>${b || c}</sub>`)
+    .replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/\^\(((?:[^()]|\([^()]*\))*)\)/g, '<sup>$1</sup>').replace(/\^([-−]?\d+(?:\.\d+)?|[A-Za-z])/g, '<sup>$1</sup>');
+  // the same for notes, maps and lists: text that comes to the page with _ or ^ in it is redrawn before it is seen
+  const RAW = /[A-Za-z0-9\u0370-\u03ff)\]}′²∫][_^][A-Za-z0-9{(\-−]/;
+  function tidy(n) {
+    if (n.nodeType === 3) n = n.parentNode; if (!n || !n.isConnected) return;
+    const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), L = []; while (w.nextNode()) if (RAW.test(w.currentNode.data)) L.push(w.currentNode);
+    L.forEach(t => { const e = t.parentElement; if (!e || e.closest('svg,textarea,script,style')) return; const x = document.createElement('span'), h = esc(t.data), k = sub(h); if (k === h) return; x.innerHTML = k; /flex|grid/.test(getComputedStyle(e).display) ? t.replaceWith(x) : t.replaceWith(...x.childNodes); });
+  }
+  new MutationObserver(M => M.forEach(m => m.addedNodes.forEach(tidy))).observe(main, { childList: true, subtree: true });
   // newest unit PDF: Paper II units use the fuller review copies in tnpsc/review/
   const unitPdf = n => n > 10
     ? `TNPSC-AE-Paper1-U${n}-${['Aptitude', 'General-Studies', 'Tamil'][n - 11]}.pdf`
@@ -162,13 +207,14 @@
       if (q.sol.length) b += q.sol.map(s => `<div>${s}</div>`).join('');
       if (q.why) b += `<div>${q.why}</div>`;
     }
-    h += q.h ? b : sub(b);
-    if (q.mis) h += `<div class="mis">${q.h ? '<b>Trap:</b> ' + q.mis : sub(q.mis)}</div>`;
+    h += q.h && !q.old ? b : sub(b);
+    if (q.mis) h += `<div class="mis">${q.h && !q.old ? '<b>Trap:</b> ' + q.mis : sub(q.mis)}</div>`;
     if (A.trap) h += `<div class="mis"><b>Trap:</b> ${A.trap}</div>`;
     if (A.trick) h += `<div class="trk">${ic('lightbulb')} <span>${A.trick}</span></div>`;
     if (A.nt) h += `<div class="nt">${A.nt}</div>`;
     if (q.rf && q.rf.length) h += `<div class="small" style="margin-top:8px">Real questions like this: ${q.rf.map(TV.refA).join('')}</div>`;
     if (q.con) h += `<a class="btn sm" style="margin-top:8px" href="#ask-${q.con}">${ic('repeat')} This idea came in other papers too</a>`;
+    if (q.old) h += `<details class="orig"><summary>${ic('maximize')} See the question picture</summary>${pic(q.old, 'qimg')}</details>`;
     return h;
   }
   function reveal(card, pick) {
@@ -186,7 +232,8 @@
   const right = (q, i) => q.allok || q.ka === '*' ? true : q.ka ? q.ka.includes(LET[i]) : i === q.ok;
   // shared click handling: answer a question, reveal, read aloud
   main.addEventListener('click', e => {
-    const sb = e.target.closest('[data-say]'); if (sb) { const el = $('#' + sb.dataset.say); if (el) { el.classList.add('hush'); const t = el.innerText; el.classList.remove('hush'); say(sb, t); } return; }
+    const sb = e.target.closest('[data-say]'); if (sb) { const el = $('#' + sb.dataset.say); if (el) say(sb, spoken(el)); return; }
+    const sq = e.target.closest('[data-sayq]'); if (sq) return sayCard(sq);
     const cb = e.target.closest('.clr'); if (cb) { const ids = cb.closest('.sbar').dataset.ids.split(','); if (confirm(`Clear your ${ids.filter(q => P.a[q]).length} answer(s) here and test again?`)) { ids.forEach(q => delete P.a[q]); save(); route(); } return; }
     const card = e.target.closest('.q'); if (!card || !card.dataset.q) return;
     const ob = e.target.closest('.opt'), rv = e.target.closest('.rv');
@@ -194,10 +241,10 @@
     else if (rv) reveal(card, null);
   });
 
-  // tap a picture question or a figure to read it large
+  // tap a picture question or a figure to read it large: a figure fits the screen, a whole question picture may scroll sideways on a phone
   const ZD = document.createElement('dialog'); ZD.className = 'zoom'; document.body.append(ZD);
   ZD.onclick = () => ZD.close();
-  main.addEventListener('click', e => { const im = e.target.closest('.qimg img, .qfig img'); if (im) { ZD.innerHTML = `<button class="ib" aria-label="Close">${ic('x')}</button><div><img src="${im.getAttribute('src')}" alt="${esc(im.alt)}" style="width:max(100%,${Math.round(Math.min(900, im.getAttribute('width') * 1.05))}px)"></div>`; ZD.showModal(); } });
+  main.addEventListener('click', e => { const im = e.target.closest('.qimg img, .qfig img'); if (im) { ZD.innerHTML = `<button class="ib" aria-label="Close">${ic('x')}</button><div><img src="${im.getAttribute('src')}" alt="${esc(im.alt)}" style="width:${im.closest('.qfig') ? `min(100%,${im.getAttribute('width') * 2}px);max-height:94dvh;object-fit:contain` : `max(min(100%,1100px),${Math.round(Math.min(900, im.getAttribute('width') * 1.05))}px)`}"></div>`; ZD.showModal(); } });
 
   /* ---------- question sources and the theory / numerical filter ---------- */
   const SRCS = [['tn', 'TNPSC', 'Real TNPSC past questions, each with the reason.'], ['tneb', 'TNEB', 'TNEB / TANGEDCO past questions and TNEB book MCQs.'],
@@ -538,12 +585,12 @@
   const MCK = JSON.parse(localStorage.getItem('tn-mm') || '{}'); const mcSave = () => localStorage.setItem('tn-mm', JSON.stringify(MCK));
   function sayTa(btn, text) {
     const S = window.speechSynthesis; if (!S) return toast('Read-aloud is not available in this browser.');
-    const on = btn.dataset.on; S.cancel(); $$('.say').forEach(b => { b.innerHTML = ic('volume-2') + (b.dataset.ta ? ' தமிழில் கேள்' : ' Read aloud'); delete b.dataset.on; });
+    const on = btn.dataset.on; S.cancel(); $$('.say').forEach(idle);
     if (on) return;
     const u = new SpeechSynthesisUtterance(text.replace(/\s+/g, ' ').replace(/[✓✗→⇒⚠💡🎬↳•]/g, ' '));
     const v = S.getVoices().find(v => /^ta/i.test(v.lang)); u.lang = v ? v.lang : 'ta-IN'; if (v) u.voice = v;
     u.rate = +(localStorage.getItem('tn-rate') || 0.95);
-    u.onend = u.onerror = () => { btn.innerHTML = ic('volume-2') + ' தமிழில் கேள்'; delete btn.dataset.on; };
+    u.onend = u.onerror = () => idle(btn);
     btn.dataset.on = 1; btn.textContent = '⏹ Stop'; S.speak(u);
     if (!v && !MT_WARNED) { MT_WARNED = 1; toast('No Tamil voice on this device, so it may read in English. Add Tamil in your phone’s text-to-speech settings.'); }
   }
@@ -638,5 +685,13 @@
     } catch (e) { main.innerHTML = `<div class="card">Could not load this page (${esc(e.message)}). Check your connection and try again.</div>`; }
   }
   addEventListener('hashchange', route); route();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // offline: once per version the exam files (all ten units and their circuit pictures, about 1 MB) are saved quietly, so a test also starts with no internet
+  async function keepAll() {
+    const v = (document.querySelector('script[src*="app.js"]').src.split('v=')[1] || '0'), net = navigator.connection || {};
+    if (localStorage.getItem('tn-off') === v || !navigator.onLine || net.saveData || !navigator.serviceWorker.controller) return;
+    const F = []; for (let n = 1; n < 11; n++) for (const k of 'ux') { const r = await fetch(`data/${k}${String(n).padStart(2, '0')}.json`); if (!r.ok) return; if (k === 'x') { const X = await r.json(); Object.values(X.Q).concat(Object.values(X.A)).forEach(q => q.fig && F.push(q.fig[0])); } }
+    for (const f of F) if (!(await fetch(f)).ok) return;
+    localStorage.setItem('tn-off', v);
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => setTimeout(() => keepAll().catch(() => {}), 5000)).catch(() => {});
 })();

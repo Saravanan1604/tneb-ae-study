@@ -168,8 +168,9 @@ window.TN_VIEWS = H => {
     show(); last = Date.now(); clearInterval(clock); clock = setInterval(beat, 1000); beat(1);
   }
   function show() {
+    if (window.speechSynthesis) speechSynthesis.cancel();   // the voice stops when the next question opens
     const [u, id] = X.q[X.i], q = UD[u].Q[id]; X.v[X.i] = 1; sel = X.a[X.i];
-    $('#xq').innerHTML = `<div class="q xq"><div class="row xh"><b>Question ${X.i + 1}</b><span class="tiny">of ${X.n} · 1½ marks</span>${q.img ? '' : `<span style="flex:1"></span>${sayBtn('xqt')}`}</div><div id="xqt">${qBody(q)}</div>${optHtml(q, X.e)}<div class="tiny xhint" id="xhint"></div></div>`;
+    $('#xq').innerHTML = `<div class="q xq"><div class="row xh"><b>Question ${X.i + 1}</b><span class="tiny">of ${X.n} · 1½ marks</span>${q.img ? '' : `<span style="flex:1"></span><button class="say ico" data-sayq="i" aria-label="Read this question aloud" title="Read aloud">${ic('volume-2')}</button>`}</div><div id="xqt">${qBody(q)}</div>${optHtml(q, X.e)}<div class="tiny xhint" id="xhint"></div></div>`;
     cell(X.i); mark(); $$('#xcells .cur').forEach(b => b.classList.remove('cur')); const c = $(`#xcells [data-k="${X.i}"]`); c.classList.add('cur');
     const pl = $('#xpal'); if (c.offsetTop < pl.scrollTop + 60 || c.offsetTop > pl.scrollTop + pl.clientHeight - 130) pl.scrollTop = c.offsetTop - 160;
     $('#xpv').disabled = !X.i; $('#xnx').textContent = X.rule === 'tap' ? (X.i === X.n - 1 ? 'Finish' : 'Next') : X.i === X.n - 1 ? 'Save' : 'Save & Next'; scrollTo(0, 0); keep();
@@ -181,7 +182,7 @@ window.TN_VIEWS = H => {
   function cell(k, quiet) {
     const b = $(`#xcells [data-k="${k}"]`), s = state(k); b.className = s + (k === X.i ? ' cur' : ''); b.textContent = k + 1; b.setAttribute('aria-label', `Question ${k + 1}, ${SN[s]}`);
     if (quiet && k < X.n - 1) return;
-    const c = tally(); $('#xct').textContent = `Q ${X.i + 1} of ${X.n} · ${c.an + c.am} answered`; $('#xleg').innerHTML = Object.keys(SN).map(s => `<span><i class="${s}">${c[s]}</i>${SN[s]}</span>`).join('');
+    const c = tally(); $('#xct').textContent = `${c.an + c.am}/${X.n} answered`; $('#xleg').innerHTML = Object.keys(SN).map(s => `<span><i class="${s}">${c[s]}</i>${SN[s]}</span>`).join('');
   }
   function go(k) {
     if (k < 0 || k >= X.n) return;
@@ -319,12 +320,12 @@ window.TN_VIEWS = H => {
      WHICH QUESTION WAS ASKED: search the 1,200 real questions, and the ideas that repeat
      ===================================================================================== */
   const AF = { q: '', u: 0, pp: 2 };
-  const plain = s => String(s).replace(/<[^>]+>/g, '').toLowerCase();
-  const askRow = (D, r) => { const [u, , t, a, at, ts] = D.q[r]; return `<a class="qa" href="#pyq-${r}"><span class="qr">${refNm(r)}</span><span class="qt2">${esc(t)}<span class="tiny">Answer: ${esc(at || a)} · Unit ${u} · ${ts === 'S' ? 'sum' : 'theory'}</span></span></a>`; };
+  const plain = s => String(s).replace(/<[^>]+>/g, '').normalize('NFKC').replace(/\u0304/g, '').toLowerCase();
+  const askRow = (D, r) => { const [u, , t, a, at, ts] = D.q[r]; return `<a class="qa" href="#pyq-${r}"><span class="qr">${refNm(r)}</span><span class="qt2"><span class="qc">${esc(t)}</span><span class="tiny">Answer: ${esc(at || a)} · Unit ${u} · ${ts === 'S' ? 'sum' : 'theory'}</span></span></a>`; };
   async function vAsk() {
     setNav('tnq'); const D = await conc(), S = await strat(), I = await units();
     const T = {}; S.u.forEach(u => u.t.forEach(t => { T[u.n + t.i] = t.t; }));
-    const HAY = vAsk.hay ||= Object.entries(D.q).map(([r, v]) => [r, plain(`${v[2]} ${v[4]} ${T[v[0] + v[6]] || ''} ${v[7] ? D.n[v[7]].t : ''}`)]);
+    const HAY = vAsk.hay ||= Object.entries(D.q).map(([r, v]) => [r, plain(`${v[2]} ${v[8] || ''} ${v[4]} ${T[v[0] + v[6]] || ''} ${v[7] ? D.n[v[7]].t : ''}`)]);
     main.innerHTML = `<h1>Which question was asked?</h1><p class="muted" id="aki">Type a word to find it in the last six Paper II papers: 1,200 real questions. Or open an idea that TNPSC asked again.</p>${qTabs('#ask')}
       <label class="srch">${ic('search')}<input id="aq" type="search" placeholder="hunting, skin effect, 8085, M26 45…" value="${esc(AF.q)}" autocomplete="off" enterkeyhint="search" aria-label="Search the real questions"></label><div id="al"></div>`;
     const draw = () => {

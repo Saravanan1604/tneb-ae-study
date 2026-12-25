@@ -80,7 +80,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid 
 .opt b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:12.5px}
 .opt.sel{border-color:var(--brand)}.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--bad);background:var(--badbg)}
 .lets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.lets .opt{justify-content:center}
-.exp{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:14.5px}.exp .ans{display:inline-block;background:var(--okbg);color:var(--ok);font-weight:800;border-radius:99px;padding:3px 12px;margin-bottom:6px}
+.exp{overflow-wrap:anywhere;margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:14.5px}.exp .ans{display:inline-block;background:var(--okbg);color:var(--ok);font-weight:800;border-radius:99px;padding:3px 12px;margin-bottom:6px}
 .exp .eo{display:grid;grid-template-columns:28px 1fr;gap:6px;padding:5px 0}.exp .eo b{color:var(--ink3)}.exp .eo.k b,.exp .eo.k{color:var(--ok)}
 .exp .mis{color:#b45309}[data-theme=night] .exp .mis{color:#fbbf24}
 .hide{display:none}
@@ -159,6 +159,11 @@ main.wide{max-width:1180px}body.exam-on nav.bot{display:none}body.exam-on{paddin
 .mx{display:inline-grid;grid-template-columns:repeat(var(--c,2),auto);gap:2px 12px;padding:3px 9px;margin:0 .15em;vertical-align:middle;text-align:center;border:solid currentColor;border-width:0 1.5px;border-radius:7px;font-size:.95em;line-height:1.35}
 .qt table.mt,.q table.mt{width:auto;min-width:min(100%,340px);margin:8px 0;font-size:15px;font-weight:500}.exp .mis+.mis{margin-top:4px}
 .trk{display:flex;gap:8px;margin-top:8px;background:color-mix(in srgb,var(--acc) 14%,var(--card));border-radius:12px;padding:8px 12px}.trk .ic{color:var(--acc);margin-top:3px}.nt{margin-top:8px;background:var(--chip);border-radius:12px;padding:8px 12px;font-size:13.5px}
+.sgm{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 .14em}.sgm>i{order:2;font-size:1.4em;font-style:normal}.sgm>span{order:3;font-size:.68em}.sgm>span:last-child{order:1}
+.bp{display:inline-block;transform:scaleY(1.7);font-weight:300;margin:0 .03em}.bp+sup{vertical-align:.95em}
+.n0{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1}.n0::after{content:'↑';font-size:.8em;line-height:.95;color:var(--brand)}
+.say{min-height:44px}.say.ico{min-width:48px;padding:0;justify-content:center;font-size:16px}
+.orig{margin-top:10px;border-top:1px solid var(--line)}.orig>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--ink2);list-style:none}.orig>summary::-webkit-details-marker{display:none}
 /* result, lists, pager */
 .bigm{font-size:19px;margin:6px 0 2px}.bigm b{font-size:50px;letter-spacing:-.03em;line-height:1.05}
 .cols{display:grid;gap:0 14px}@media (min-width:900px){.cols{grid-template-columns:1fr 1fr;align-items:start}}
@@ -169,7 +174,7 @@ main.wide{max-width:1180px}body.exam-on nav.bot{display:none}body.exam-on{paddin
 .pph{display:flex;justify-content:space-between;align-items:center;gap:8px}.pp h3{margin:0}.pp p{margin:6px 0}.units .pp{margin:0;display:flex;flex-direction:column}.units .pp .row{margin-top:auto}
 .flt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}.flt>label{display:flex;align-items:center;gap:8px;max-width:100%;min-width:0}.flt select{flex:1;min-width:0;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 10px;max-width:100%}
 .srch{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:0 14px;box-shadow:var(--shadow)}.srch:focus-within{border-color:var(--brand)}.srch .ic{color:var(--ink3);width:20px;height:20px}.srch input{flex:1;min-width:0;border:0;outline:0;background:none;color:inherit;font:inherit;min-height:52px}
-.qa{display:grid;grid-template-columns:104px 1fr;gap:10px;text-decoration:none;padding:12px 2px;border-bottom:1px solid var(--line)}.qr{font-size:12.5px;font-weight:700;color:var(--brand);padding-top:2px}.qt2{font-size:15px;line-height:1.4}.qt2 .tiny{display:block;margin-top:2px}
+.qa{display:grid;grid-template-columns:104px 1fr;gap:10px;text-decoration:none;padding:12px 2px;border-bottom:1px solid var(--line)}.qr{font-size:12.5px;font-weight:700;color:var(--brand);padding-top:2px}.qt2{font-size:15px;line-height:1.4}.qt2 .tiny{display:block;margin-top:2px}.qc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 .con,.tp>summary{display:grid;gap:8px;padding:12px 2px;border-bottom:1px solid var(--line);text-decoration:none;cursor:pointer}.cot b{display:block;line-height:1.3;font-size:15px}
 .conh{display:grid;gap:4px;position:sticky;top:61px;z-index:8;background:var(--bg);padding:8px 2px}.conh.light{position:static;background:none;margin-top:10px;padding:0}
 .ps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.ps i{font:700 12.5px/1 system-ui;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--chip);color:var(--ink3)}.ph i{height:16px;background:none!important;color:var(--ink2);font-size:12px;font-weight:600}
@@ -184,7 +189,7 @@ main.wide{max-width:1180px}body.exam-on nav.bot{display:none}body.exam-on{paddin
 /* my class (exams.js) */
 .cr{display:flex;gap:12px;align-items:center;text-decoration:none;padding:10px 0;border-top:1px solid var(--line);min-height:60px}.cr:first-of-type{margin-top:12px}.cr .n{min-width:44px;height:38px;padding:0 6px;border-radius:11px;background:color-mix(in srgb,var(--u) 15%,var(--card));color:color-mix(in srgb,var(--u) 78%,var(--ink));display:grid;place-items:center;font-weight:800;font-size:14px;flex:none;white-space:nowrap}.cr .n.on{background:var(--ok);color:var(--card)}.cr .n .ic{width:20px;height:20px}.cr .t{flex:1;min-width:0}.cr .t b{display:block;line-height:1.3;font-size:15.5px}
 .pph h2{margin:0}.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.ch:first-child{margin-top:0}.ch h3{margin:0;line-height:1.3}.ch+ul{margin:4px 0 14px;padding-left:20px}.ch+ul li{margin:5px 0}
-.tm{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px;border-radius:99px;text-decoration:none;font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--brand);background:color-mix(in srgb,var(--brand) 11%,var(--card))}.tm .ic{width:13px;height:13px}.hush .tm{display:none}
+.tm{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px;border-radius:99px;text-decoration:none;font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--brand);background:color-mix(in srgb,var(--brand) 11%,var(--card))}.tm .ic{width:13px;height:13px}.hush .tm,.hush .btn,.hush .orig{display:none}
 .hook.big{display:flex;gap:10px;align-items:flex-start;font-size:16.5px;line-height:1.55;font-weight:600}.hook.big .ic{margin-top:4px;width:20px;height:20px}
 .ex{border-top:1px solid var(--line)}.ex>summary{cursor:pointer;list-style:none;padding:12px 28px 12px 0;position:relative;min-height:46px;line-height:1.5}.ex>summary::-webkit-details-marker{display:none}.ex>summary::after{content:'+';position:absolute;right:4px;top:8px;font-size:22px;font-weight:700;color:var(--brand)}.ex[open]>summary::after{content:'–'}.ex p{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ok) 10%,var(--card))}
 .ql>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--brand)}.ql[open]>summary{color:var(--ink2)}
@@ -212,8 +217,9 @@ a.tiles{color:inherit;text-decoration:none}
 .logc{display:flex;gap:12px;align-items:center}.logc>div{flex:1;min-width:0}.logc p{margin:2px 0 0}
 .mch{display:flex;align-items:flex-end;gap:10px;margin-top:10px}.mch a{flex:1;max-width:72px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none}.mch i{display:block;width:100%;max-width:36px;border-radius:6px 6px 2px 2px;background:var(--brand)}.mch b{font-size:14px;font-variant-numeric:tabular-nums}.mch span{font-size:12px;color:var(--ink3);white-space:nowrap}
 .ldlg h2 .ic{color:var(--brand)}.ldlg pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 system-ui,"Noto Sans Tamil",sans-serif;background:var(--chip);border-radius:12px;padding:10px 12px;max-height:32vh;overflow:auto;margin:0 0 12px}.ldlg .big{width:100%}.inp{display:block;width:100%;min-height:46px;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;font:inherit;padding:0 12px}
+input{accent-color:var(--brand)}
 [data-size=l] :is(.qt,.opts,.exp){zoom:1.13}[data-size=x] :is(.qt,.opts,.exp){zoom:1.28}
-.qimg img,.qfig img{cursor:zoom-in}.zoom{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:rgba(2,8,20,.94)}.zoom>div{width:100%;height:100%;overflow:auto;display:grid;align-items:center}.zoom img{height:auto;background:#fff;display:block}.zoom .ib{position:fixed;top:12px;right:12px;width:48px;height:48px;z-index:1;color:var(--ink)}
+.qimg img,.qfig img{cursor:zoom-in}.zoom{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:rgba(2,8,20,.94)}.zoom>div{width:100%;height:100%;overflow:auto;display:grid;align-items:center}.zoom img{height:auto;margin:auto;background:#fff;display:block}.zoom .ib{position:fixed;top:12px;right:12px;width:48px;height:48px;z-index:1;color:var(--ink)}
 @media (max-width:360px){nav.bot{left:6px;right:6px;padding:0 2px}}
 </style>
 </head>
@@ -222,8 +228,8 @@ a.tiles{color:inherit;text-decoration:none}
 <button class="ib" id="theme" aria-label="Day or night mode" title="Day / night"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg></button></header>
 <main id="main"><div class="card">Loading…</div></main>
 <nav class="bot"><a href="#home" data-nav="home"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></b><span>Home</span></a><a href="#units" data-nav="units"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></b><span>Syllabus</span></a><a href="#exam" data-nav="exam" class="fab" aria-label="Exams"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg></b><span>Exams</span></a><a href="#tnq" data-nav="tnq"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></svg></b><span>Questions</span></a><button id="mbtn" data-nav="menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="mdr"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></b><span>Menu</span></button></nav>
-<script src="exams.js?v=19"></script>
-<script src="menu.js?v=19"></script>
-<script src="app.js?v=19"></script>
+<script src="exams.js?v=20"></script>
+<script src="menu.js?v=20"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
