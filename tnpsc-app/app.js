@@ -1,15 +1,16 @@
 /* TNPSC AE · EEE (Code 400) – a separate study app. Vanilla JS, no build step.
    Data: data/units.json (all 10 units) + data/uNN.json (one per unit, made by tools/tnpsc/app_data.py).
-   Views (hash): #home  #units  #u5  #u5-d3[-warm|-read|-tn|-tneb|-gate|-ese]  #tnq[-tneb]  #tnq-5[-gate]  #mock  #me  #notes (discussion key points)  #classes (Pyramid coaching class list)  #weight[-5] (past-paper weightage map)  #plan (11-week study plan)  #tricks[-5] (formula family mind maps) */
+   Views (hash): #home  #units  #u5  #u5-d3[-warm|-read|-tn|-tneb|-gate|-ese]  #tnq[-tneb]  #tnq-5[-gate]  #mock  #me  #notes (discussion key points)  #classes (Pyramid coaching class list)  #weight[-5] (past-paper weightage map)  #plan (11-week study plan)  #tricks[-5] (formula family mind maps)
+   Exams, past papers by year, "which question asked", strategy and class pages are in exams.js (TN_VIEWS). */
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const main = $('#main');
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const md = s => String(s || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
-  const toast = m => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 2600); };
+  const toast = m => { $$('.toast').forEach(t => t.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 2600); };
   const LET = 'ABCD';
-  const EXN = { TNPSC: ['tn', 'TNPSC'], TNEB: ['tneb', 'TNEB'], GATE: ['gate', 'GATE 1-mark'], ESE: ['ese', 'ESE'], APGENCO: ['ese', 'APGENCO'] };
+  const EXN = { TNPSC: ['tn', 'TNPSC'], TNEB: ['tneb', 'TNEB'], GATE: ['gate', 'GATE 1-mark'], ESE: ['ese', 'ESE'], APGENCO: ['ese', 'APGENCO'], MODEL: ['md', 'Practice paper'] };
 
   /* ---------- icons (Lucide, ISC licence; inline so they work offline) ---------- */
   const ICONS = {
@@ -34,7 +35,21 @@
     'repeat': '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
     'download': '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
     'calendar-check': '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
-    'play': '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>'
+    'play': '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+    'clipboard-check': '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+    'search': '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+    'target': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    'graduation-cap': '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+    'files': '<path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/><path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z"/><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"/>',
+    'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+    'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+    'circle-check': '<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>',
+    'video': '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+    'shuffle': '<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/>',
+    'list-checks': '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
+    'log-out': '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>'
   };
   const ic = (n, fill) => `<svg class="ic" viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
   /* ---------- progress (stays on this phone) ---------- */
@@ -61,9 +76,19 @@
   /* ---------- data ---------- */
   let IDX = null; const UD = {};
   const units = async () => IDX ||= await get('data/units.json');
-  const unit = async n => UD[n] ||= await get(`data/u${String(n).padStart(2, '0')}.json`).then(async U => {
-    if (n > 10) U.B = await get(`data/u${n}_books.json`).catch(() => null);   // Paper I: school-book map
-    return U; });
+  const LOADING = {}, MODELS = ['me', 'mm', 'mh'];
+  const unit = n => UD[n] ? Promise.resolve(UD[n]) : LOADING[n] ||= (MODELS.includes(n)
+    ? get('data/models.json').then(M => { MODELS.forEach(k => { UD[k] = M[k]; }); return M[n]; })   // the three practice papers act like small units
+    : loadUnit(n).then(U => UD[n] = U)).finally(() => { delete LOADING[n]; });
+  async function loadUnit(n) {
+    const f = String(n).padStart(2, '0'), [U, X] = await Promise.all([get(`data/u${f}.json`), n > 10 ? get(`data/u${n}_books.json`).catch(() => null) : get(`data/x${f}.json`).catch(() => null)]);
+    if (n > 10) { U.B = X; return U; }   // Paper I: school-book map
+    if (X) {   // Paper II: Mar 2026, Nov 2024 and Jan 2024 questions, and answer-key notes on the older ones
+      Object.assign(U.Q, X.Q); U.items.forEach(it => { it.tn = it.tn.concat(X.items[it.id] || []); });
+      Object.entries(X.A).forEach(([id, a]) => { const q = U.Q[id]; if (q) { q.A = a; if (a.ka) q.ka = a.ka; if (a.con) q.con = a.con; } });
+    }
+    return U;
+  }
   const ready = () => IDX.units.filter(u => u.ready);
   const itemOf = (U, id) => U.items.find(i => i.id === id);
   const qsOf = (U, it) => [...it.tn, ...it.tneb, ...it.gate, ...it.ese];
@@ -80,13 +105,15 @@
   }
 
   /* ---------- a question ---------- */
+  // q.img = the whole question as a picture · q.h = typed question (HTML) with an optional figure · q.q = plain text
+  const pic = (f, c) => `<div class="${c}"><img loading="lazy" src="${f[0]}" width="${f[1]}" height="${f[2]}" alt="${c === 'qimg' ? 'Question' : 'Figure for this question'}"></div>`;
+  const qBody = q => q.img ? pic(q.img, 'qimg') : `<div class="qt">${q.h || esc(q.q)}</div>${q.fig ? pic(q.fig, 'qfig') : ''}`;
+  const optHtml = (q, five) => q.o && !q.img ? `<div class="opts">${q.o.map(([l, t], i) => `<button class="opt" data-i="${i}"><b>${esc(l)}</b><span>${t}</span></button>`).join('')}${five ? '<button class="opt" data-i="4"><b>E</b><span>Answer not known</span></button>' : ''}</div>`
+    : `<div class="lets${five ? ' five' : ''}">${(q.L.length ? q.L : ['A', 'B', 'C', 'D']).map((l, i) => `<button class="opt" data-i="${i}"><b>${esc(l)}</b></button>`).join('')}${five ? '<button class="opt" data-i="4" title="Answer not known"><b>E</b></button>' : ''}</div>${five ? '<div class="tiny">E = Answer not known</div>' : ''}`;
   function qCard(U, id, o = {}) {
-    const q = U.Q[id], [cls, nm] = EXN[q.ex], mine = o.pick ?? (P.a[id] ? P.a[id][1] : null);
-    const head = `<div class="row"><span class="chip ${cls}">${esc(nm)}</span><span class="chip ${q.num ? 'N' : 'T'}">${q.num ? 'Numerical' : 'Theory'}</span><span class="tiny">${esc(q.src)}</span></div>`;
-    const body = q.img ? `<div class="qimg"><img loading="lazy" src="${q.img[0]}" width="${q.img[1]}" height="${q.img[2]}" alt="Question"></div>` : `<div class="qt">${esc(q.q)}</div>`;
-    const opts = q.o && !q.img ? `<div class="opts">${q.o.map(([l, t], i) => `<button class="opt" data-i="${i}"><b>${esc(l)}</b><span>${t}</span></button>`).join('')}</div>`
-      : `<div class="lets">${(q.L.length ? q.L : ['A', 'B', 'C', 'D']).map((l, i) => `<button class="opt" data-i="${i}"><b>${esc(l)}</b></button>`).join('')}</div>`;
-    return `<div class="q" data-q="${id}" data-u="${U.n}">${head}${body}${opts}<div class="row" style="margin-top:10px">${o.noReveal ? '' : '<button class="btn sm rv">' + ic('eye') + ' Show answer &amp; explanation</button>'}</div><div class="exp hide"></div></div>`;
+    const q = U.Q[id], [cls, nm] = EXN[q.ex];
+    const head = o.bare ? '' : `<div class="row"><span class="chip ${cls}">${esc(nm)}</span><span class="chip ${q.num ? 'N' : 'T'}">${q.num ? 'Numerical' : 'Theory'}</span><span class="tiny">${esc(q.src)}</span></div>`;
+    return `<div class="q" data-q="${id}" data-u="${U.n}">${head}${qBody(q)}${optHtml(q)}<div class="row" style="margin-top:10px">${o.noReveal ? '' : '<button class="btn sm rv">' + ic('eye') + ' Show answer &amp; explanation</button>'}</div><div class="exp hide"></div></div>`;
   }
   // I_a -> I<sub>a</sub> (subscripts typed with an underscore in the source notes)
   const sub = h => h.replace(/(^|[^A-Za-z0-9])([A-Za-zφωθδ])_\{?([A-Za-z0-9]{1,4})\}?/g, '$1$2<sub>$3</sub>');
@@ -105,18 +132,28 @@
       + (m.unit ? `<div>Lesson: <b>${esc(m.unit)}</b></div>` : '') + (m.lines.length ? `<ul>${m.lines.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
       + (m.also || []).map(a => `<div class="tiny">Also: ${esc(bkName(a))}, ${a.page ? 'page ' + a.page : 'PDF page ' + a.pdf}</div>`).join('') + '</div>';
   }
+  const KEYS = { f: ['T', 'TNPSC final key'], t: ['N', 'TNPSC tentative key'], w: ['W', 'Worked answer'] }, SURE = { medium: ' · fairly sure', low: ' · doubtful' };
   function expHtml(q) {
-    const L = q.L.length ? q.L : ['A', 'B', 'C', 'D'];
-    let h = `<span class="ans">✔ Answer: ${esc(q.ans || L[q.ok])}</span>`;
+    const L = q.L.length ? q.L : ['A', 'B', 'C', 'D'], A = q.A || q, ka = q.ka, our = q.ans || L[q.ok];
+    let h = `<span class="ans">✔ ${ka === '*' ? 'TNPSC gave marks for every option' : ka ? 'TNPSC key: ' + [...ka].map(x => `(${x})`).join(' or ') : 'Answer: ' + esc(our)}</span>`;
+    if (KEYS[A.kt]) h += ` <span class="chip ${KEYS[A.kt][0]}">${KEYS[A.kt][1]}${SURE[q.cf] || ''}</span>`;
+    if (ka && ka !== '*' && !ka.includes(L[q.ok])) h += `<div class="nt">Our own working gives ${esc(our)}. In the exam the TNPSC key decides the marks.</div>`;
+    let b = '';
     if (q.exp && q.exp.some(Boolean)) {
       const pic = q.exp[0].startsWith('**');
-      h += `<div class="tiny">Every option explained</div>` + q.exp.map((e, i) => e ? `<div class="eo ${e.includes('✓') ? 'k' : ''}"><b>${pic ? '•' : L[i]}</b><span>${md(esc(e))}</span></div>` : '').join('');
+      b += `<div class="tiny">Every option explained</div>` + q.exp.map((e, i) => e ? `<div class="eo ${e.includes('✓') ? 'k' : ''}"><b>${pic ? '•' : L[i]}</b><span>${md(esc(e))}</span></div>` : '').join('');
     } else {
-      if (q.sol.length) h += q.sol.map(s => `<div>${s}</div>`).join('');
-      if (q.why) h += `<div>${q.why}</div>`;
+      if (q.sol.length) b += q.sol.map(s => `<div>${s}</div>`).join('');
+      if (q.why) b += `<div>${q.why}</div>`;
     }
-    if (q.mis) h += `<div class="mis">${q.mis}</div>`;
-    return sub(h);
+    h += q.h ? b : sub(b);
+    if (q.mis) h += `<div class="mis">${q.h ? '<b>Trap:</b> ' + q.mis : sub(q.mis)}</div>`;
+    if (A.trap) h += `<div class="mis"><b>Trap:</b> ${A.trap}</div>`;
+    if (A.trick) h += `<div class="trk">${ic('lightbulb')} <span>${A.trick}</span></div>`;
+    if (A.nt) h += `<div class="nt">${A.nt}</div>`;
+    if (q.rf && q.rf.length) h += `<div class="small" style="margin-top:8px">Real questions like this: ${q.rf.map(TV.refA).join('')}</div>`;
+    if (q.con) h += `<a class="btn sm" style="margin-top:8px" href="#ask-${q.con}">${ic('repeat')} This idea came in other papers too</a>`;
+    return h;
   }
   function reveal(card, pick) {
     const U = UD[card.dataset.u], q = U.Q[card.dataset.q], btns = [...card.querySelectorAll('.opt')];
@@ -125,23 +162,24 @@
     const rv = card.querySelector('.rv'); if (rv) rv.remove();
   }
   // answers are saved on tap (P.a); show them again when a page is opened
-  const restore = () => $$('.q').forEach(c => { if (c.closest('.mockq')) return; const a = P.a[c.dataset.q]; if (a) reveal(c, a[1]); });
+  const restore = () => $$('.q').forEach(c => { const a = P.a[c.dataset.q]; if (a) reveal(c, a[1]); });
   // top bar on question lists: score so far + clear to retest
   const scoreBar = ids => { const A = ids.filter(q => P.a[q]), r = A.filter(q => P.a[q][0]).length;
     return `<div class="card sbar" data-ids="${ids.join(',')}"><span><b>${A.length}/${ids.length}</b> answered${A.length ? ` · <b style="color:var(--ok)">${r} right</b> · <b style="color:var(--bad)">${A.length - r} wrong</b>` : ''}</span>${A.length ? `<button class="btn sm clr">${ic('repeat')} Clear &amp; retest</button>` : '<span class="tiny">Answers save automatically</span>'}</div>`; };
-  const right = (q, i) => q.allok ? true : i === q.ok;   // allok: a past question where every option is correct
+  // allok: a past question where every option is correct · ka: the TNPSC key where it differs from our working ('*' = marks for all, 'AB' = A or B)
+  const right = (q, i) => q.allok || q.ka === '*' ? true : q.ka ? q.ka.includes(LET[i]) : i === q.ok;
   // shared click handling: answer a question, reveal, read aloud
   main.addEventListener('click', e => {
     const sb = e.target.closest('[data-say]'); if (sb) { const el = $('#' + sb.dataset.say); if (el) say(sb, el.innerText); return; }
     const cb = e.target.closest('.clr'); if (cb) { const ids = cb.closest('.sbar').dataset.ids.split(','); if (confirm(`Clear your ${ids.filter(q => P.a[q]).length} answer(s) here and test again?`)) { ids.forEach(q => delete P.a[q]); save(); route(); } return; }
-    const card = e.target.closest('.q'); if (!card || card.closest('.mockq')) return;
+    const card = e.target.closest('.q'); if (!card || !card.dataset.q) return;
     const ob = e.target.closest('.opt'), rv = e.target.closest('.rv');
     if (ob && !ob.disabled) { const i = +ob.dataset.i, q = UD[card.dataset.u].Q[card.dataset.q]; P.a[card.dataset.q] = [right(q, i) ? 1 : 0, i, Date.now()]; save(); reveal(card, i); const sb = $('.sbar'); if (sb) sb.outerHTML = scoreBar(sb.dataset.ids.split(',')); }
     else if (rv) reveal(card, null);
   });
 
   /* ---------- question sources and the theory / numerical filter ---------- */
-  const SRCS = [['tn', 'TNPSC', 'Real TNPSC past questions. Every option is explained.'], ['tneb', 'TNEB', 'TNEB / TANGEDCO past questions and TNEB book MCQs.'],
+  const SRCS = [['tn', 'TNPSC', 'Real TNPSC past questions, each with the reason.'], ['tneb', 'TNEB', 'TNEB / TANGEDCO past questions and TNEB book MCQs.'],
     ['gate', 'GATE 1-mark', 'GATE 1-mark MCQs – theory, or a one/two-step sum.'], ['ese', 'ESE · APGENCO', 'ESE and APGENCO theory MCQs.']];
   const KIND = () => localStorage.getItem('tn-kind') || 'all';
   const byKind = (U, L) => { const k = KIND(); return k === 'all' ? L : L.filter(id => (k === 'th') !== !!U.Q[id].num); };
@@ -178,10 +216,6 @@
         'Norton: current source I N in parallel with R N, which equals R th. 20 volt, 4 ohm series, 4 ohm across: R N 2 ohm, I N 5 ampere, check 10 volt.',
         'TNPSC past questions: 09 2025 Q57, Q62, PG paper Q85, and definition questions. Practise in Unit 1, Thevenin and Norton.'] }
   ];
-  function notesCard() {
-    const n = NOTES[0]; if (!n) return '';
-    return `<a class="unit" href="#notes" style="--c:#0f766e;display:block;margin:12px 0"><div class="k">${ic('notebook-pen')} Discussion key points · ${NOTES.length} sheet${NOTES.length > 1 ? 's' : ''}</div><h3>${esc(n.title)}</h3><div class="small muted">Latest: ${esc(n.date)} · Unit ${n.unit} · one page, PDF and picture</div></a>`;
-  }
   function vNotes() {
     setNav('home');
     main.innerHTML = `${crumbs(['#home', 'Home'], [0, 'Discussion key points'])}<h1>Discussion key points</h1><p class="muted">One page for each study discussion: the sums we worked, the traps and short Tamil hints. Open the PDF to print or save it.</p>` +
@@ -203,9 +237,6 @@
     try { const W = await wt(), t = W.topics.find(x => x.unit === n && x.id === id); if (!t || !t.ta) return '';
       return `<details class="card" style="border-left:5px solid ${col}"${open ? ' open' : ''}><summary><b>${ic('chart-column')} எந்த அளவு படிக்கணும்</b> ${depTag(t.depth)}</summary>${depthBody(t, 'dp')}<div class="row">${sayBtn('dp')}<a class="btn sm" href="#weight-${n}">${ic('chart-column')} Unit ${n} weightage</a></div></details>`;
     } catch (e) { return ''; }
-  }
-  function weightCard() {
-    return `<a class="unit" href="#weight" style="--c:#7c3aed;display:block;margin:12px 0"><div class="k">${ic('chart-column')} Past-paper weightage map</div><h3>Which units come most, and how deep to go</h3><div class="small muted">4 recent papers by unit · 600 questions by topic · depth limit for each topic</div></a>`;
   }
   async function vWeight(open) {
     setNav('home'); const W = await wt(), I = await units();
@@ -239,7 +270,7 @@
       <div class="card"><h3>${ic('flame')} Most-asked sub-topics</h3>${li(W.hot, ([n, s, c]) => `<li><b>${esc(s)}</b> <span class="tiny">U${n}</span> · ${c}</li>`)}</div>
       <div class="card"><h3>Never asked in these 3 papers</h3><p class="tiny">In the syllabus but no question yet. Read the basics once, do not go deep.</p>${li(W.never, ([n, id, t, g]) => `<li><a href="#u${n}-${id}"><b>U${n}</b> ${esc(t)}</a>${g ? ` <span class="tiny">(GATE asked ${g})</span>` : ''}</li>`)}</div>
       <div class="card"><h3>GATE asks a lot, TNPSC very little</h3><p class="tiny">Stop at the basics here.</p>${li(W.gheavy, ([n, id, t, g, k]) => `<li><a href="#u${n}-${id}"><b>U${n}</b> ${esc(t)}</a> <span class="tiny">GATE ${g} · TNPSC ${k}</span></li>`)}</div>
-      <div class="card"><h3>How the counts were made</h3><ul class="small"><li>Topic counts: the 600 TNPSC questions in this app, from the ${W.papers.topic.join(', ')} papers. Mar 2026 has unit counts only.</li><li>Older papers (2017–2024 AE, CES, CTS) are not in these counts.</li><li>Some questions fit two units, so each unit can be off by 1–3 questions a paper.</li><li>Depth is from the worked solution: one formula, two steps, or three or more.</li></ul></div>`;
+      <div class="card"><h3>How the counts were made</h3><ul class="small"><li>Topic counts: the 600 TNPSC questions in this app, from the ${W.papers.topic.join(', ')} papers. The strategy page has topic counts for all six papers since Jan 2024.</li><li>Older papers (2017–2024 AE, CES, CTS) are not in these counts.</li><li>Some questions fit two units, so each unit can be off by 1–3 questions a paper.</li><li>Depth is from the worked solution: one formula, two steps, or three or more.</li></ul></div>`;
     $$('[data-wt]').forEach(a => a.onclick = e => { e.preventDefault(); const d = $('#wt-' + a.dataset.wt); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth' }); } });
     if (open) { const d = $('#wt-' + open); if (d) setTimeout(() => d.scrollIntoView(), 50); }
   }
@@ -333,11 +364,14 @@
       warm = `<div class="card warm" style="--u:${U.col}"><div class="tiny">Today's warm-up · Unit ${U.n}</div><h3>${esc(it.title)}</h3><p id="wd">${esc(it.warm.what)}</p><div class="hook">${ic('lightbulb')} ${esc(it.warm.hook)}</div>
         <div class="row">${sayBtn('wd')}<a class="btn sm go" href="#u${U.n}-${it.id}-read">Read it</a><a class="btn sm" href="#u${U.n}-${it.id}-tn">TNPSC questions</a></div></div>`; }
     const tot = Object.keys(P.a).length, right = Object.values(P.a).filter(x => x[0]).length;
-    main.innerHTML = `<div class="card hero"><h1>TNPSC AE · Electrical (Code 400)</h1><p>Every question is an MCQ with the same marks, and about 7 in 10 are theory. So: no theory point missed, short sums only, and lots of TNPSC-style practice.</p>
+    const tool = (h, i, c, t, s) => `<a class="item" href="${h}" style="--u:${c}"><span class="n">${ic(i)}</span><span class="t"><b>${t}</b><span class="tiny">${s}</span></span><span aria-hidden="true">›</span></a>`;
+    main.innerHTML = `<div class="card hero"><h1>TNPSC AE · Electrical (Code 400)</h1><p id="hh">Every question has the same marks, and about 7 in 10 are theory. So miss no theory point, do short sums only, and practise with real papers.</p>${sayBtn('hh')}
       <div class="tiles"><div><b>200</b>MCQs · Paper II</div><div><b>54 s</b>per question</div><div><b>~70%</b>theory</div><div><b>${tot}</b>answered${tot ? ` · ${Math.round(right / tot * 100)}% right` : ''}</div></div></div>
-      ${P.last ? `<a class="btn go" href="${P.last}">${ic('play')} Continue where you stopped</a>` : ''}${planCard()}${tricksCard()}${warm}${notesCard()}${classesCard()}${weightCard()}
+      ${TV.resumeCard()}${P.last ? `<a class="btn go" href="${P.last}">${ic('play')} Continue where you stopped</a>` : ''}
+      ${TV.modeTiles()}${planCard()}${warm}
+      <h2>More to study with</h2>${tool('#tricks', 'lightbulb', '#ea580c', 'Formula mind maps', `One picture for each formula family · ${Object.keys(MCK).length} marked தெரியும்`)}${tool('#notes', 'notebook-pen', '#0f766e', 'Discussion key points', `${NOTES.length} one-page sheets · latest: ${esc(NOTES[0].title)}`)}${tool('#weight', 'chart-column', '#2563eb', 'Weightage map', 'How deep to go in each topic')}${tool('#classes', 'play', '#db2777', 'Pyramid class list', `${Object.keys(PYR).length} classes revised · opens the course site`)}
       <h2>Syllabus units</h2><div class="units">${I.units.map(unitCard).join('')}</div>
-      <div class="card"><h3>How to use this app</h3><ul class="small"><li><b>Warm-up</b> – 1 minute to get into a topic, with a memory hook and how TNPSC asks it.</li><li><b>Read</b> – the theory for each syllabus item: key points from TNPSC, TNEB and GATE 1-mark questions, diagrams, formulas, tables, traps and TNEB solved sums.</li><li><b>TNPSC</b> – real TNPSC questions topic-wise, with every option explained.</li><li><b>TNEB · GATE 1-mark · ESE</b> – separate tabs of extra MCQs on the same item; the <b>Questions</b> menu has them unit-wise too. Use <b>Theory only</b> / <b>Numerical only</b> to filter.</li><li><b>Mock</b> – a timed CBT-style test, 54 s a question.</li><li>Works offline once a unit is saved; ${ic('moon')} for night reading; ${ic('volume-2')} to listen while travelling.</li></ul></div>`;
+      <div class="card"><h3>How to use this app</h3><ul class="small" id="hu"><li><b>Study a topic:</b> open a unit, read the topic, then answer its TNPSC questions.</li><li><b>See the pattern:</b> “Which question asked” shows every real question on a word, and the ideas that repeat.</li><li><b>Test:</b> take one full paper as an exam each week. The result shows which topics to read first.</li><li><b>On the bus or in a shift break:</b> press Read aloud, or do 10 questions with “Make my own test”.</li><li><b>No network:</b> open a unit and press “Save this unit for offline”.</li></ul>${sayBtn('hu')}</div>`;
   }
   function unitCard(u) {
     return u.ready ? `<a class="unit" href="#u${u.n}" style="--c:${u.col}"><div class="k">Unit ${u.n} · ${u.q} official Qs</div><h3>${esc(u.name)}</h3><div class="small muted">${u.tn} TNPSC Qs · ${u.nq} questions in all · ${100 - u.num}% theory</div><div class="bar" style="margin-top:8px"><i style="width:${pctUnit(u)}%"></i></div></a>`
@@ -355,7 +389,7 @@
       return `<a class="item" href="#u${n}-${it.id}" style="--u:${U.col}"><span class="n">${it.id.toUpperCase()}</span><span class="t"><b>${esc(it.title)}</b><span class="tiny">${it.tn.length} TNPSC · ${it.tneb.length + it.gate.length + it.ese.length} practice${d ? ` · <span class="done">${d}% done</span>` : ''}</span></span><span>›</span></a>`; }).join('')}</div>`).join('');
     main.innerHTML = `${crumbs(['#units', 'Syllabus'], [0, 'Unit ' + n])}<div class="card" style="border-top:5px solid ${U.col}"><div class="tiny">Unit ${n}</div><h1>${esc(U.name)}</h1>
       <div class="row small"><span class="chip">${U.q} official questions</span><span class="chip">${Math.min(...U.act)}–${Math.max(...U.act)} asked in the last 4 papers</span>${n <= 10 ? `<a class="chip" href="#weight-${n}">${ic('chart-column')} Topic weightage</a>` : ''}</div>
-      <h3>How to approach this unit</h3><ul id="how">${U.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="row">${sayBtn('how')}<button class="btn sm" id="off">${ic('download')} Save this unit for offline</button><a class="btn sm" href="../tnpsc/${unitPdf(n)}" target="_blank" rel="noopener">${ic('file-text')} Unit PDF</a><a class="btn sm" href="#mock-${n}">${ic('timer')} Mock on this unit</a></div>
+      <h3>How to approach this unit</h3><ul id="how">${U.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="row">${sayBtn('how')}<button class="btn sm" id="off">${ic('download')} Save this unit for offline</button><a class="btn sm" href="../tnpsc/${unitPdf(n)}" target="_blank" rel="noopener">${ic('file-text')} Unit PDF</a><a class="btn sm" href="#mock-${n}">${ic('timer')} Test on this unit</a>${n <= 10 ? `<a class="btn sm" href="#strat-${n}">${ic('target')} Strategy</a>` : ''}</div>
       <details><summary class="small"><b>Official syllabus text</b></summary><p class="small muted">${esc(U.syl)}</p></details></div>${coverage(U)}${parts}`;
     $('#off').onclick = () => saveOffline(U);
   }
@@ -376,7 +410,7 @@
       <div class="row"><a class="btn sm" href="${pdf(1)}" target="_blank" rel="noopener">${ic('book-marked')} School-book PDF · part 1</a><a class="btn sm" href="${pdf(2)}" target="_blank" rel="noopener">${ic('book-marked')} Part 2</a></div></div>`;
   }
   async function saveOffline(U) {
-    const L = [...new Set([...Object.values(U.Q).map(q => q.img && q.img[0]), ...U.items.flatMap(i => (i.read.fig || []).map(f => f.img[0]))].filter(Boolean))];
+    const L = [...new Set([...Object.values(U.Q).map(q => (q.img || q.fig || [])[0]), ...U.items.flatMap(i => (i.read.fig || []).map(f => f.img[0]))].filter(Boolean))];
     toast(`Saving ${L.length} pictures…`); let k = 0;
     for (let i = 0; i < L.length; i += 8) await Promise.all(L.slice(i, i + 8).map(u => fetch(u).then(() => k++).catch(() => {})));
     toast(`Saved ${k} of ${L.length} – Unit ${U.n} now works offline.`);
@@ -424,7 +458,7 @@
     const stabs = (base, cnt) => `<div class="tabs">${SRCS.filter(([k]) => cnt(k)).map(([k, l]) => `<a href="${base}-${k}" ${k === src ? 'aria-current="page"' : ''}>${esc(l)} (${cnt(k)})</a>`).join('')}</div>`;
     if (!n) { for (const u of ready()) await unit(u.n);
       const c = (u, k) => UD[u.n].items.reduce((a, i) => a + i[k].length, 0), tot = k => ready().reduce((a, u) => a + c(u, k), 0);
-      main.innerHTML = `<h1>Questions, topic-wise</h1><p class="muted">${SRCS.find(x => x[0] === src)[2]} Pick a unit.</p>${stabs('#tnq', tot)}
+      main.innerHTML = `<h1>Questions, topic-wise</h1>${TV.qTabs('#tnq')}<p class="muted">${SRCS.find(x => x[0] === src)[2]} Pick a unit.</p>${stabs('#tnq', tot).replace('class="tabs"', 'class="tabs flat"')}
         <div class="units">${ready().filter(u => c(u, src)).map(u => `<a class="unit" href="#tnq-${u.n}-${src}" style="--c:${u.col}"><div class="k">Unit ${u.n}</div><h3>${esc(u.name)}</h3><div class="small muted">${c(u, src)} ${esc(SRCS.find(x => x[0] === src)[1])} questions</div></a>`).join('')}</div>`; return; }
     const U = await unit(n), c = k => U.items.reduce((a, i) => a + i[k].length, 0);
     if (!c(src)) src = 'tn';
@@ -435,62 +469,34 @@
     restore();
   }
 
-  /* ---------- mock test (CBT style: one question at a time, palette, mark for review) ---------- */
-  let MK = null, wantWeak = 0;
+  /* ---------- make my own test (runs in the exam screen of exams.js) ---------- */
+  let wantWeak = 0;
   async function vMock(n) {
-    setNav('mock'); await units(); for (const u of ready()) await unit(u.n);
-    if (MK && !MK.done) return mockQ();
-    const R = ready();
-    main.innerHTML = `<h1>Mock test</h1><div class="card"><p class="small muted">Like the real CBT: one question on screen, Save &amp; Next, mark for review, and a timer of 54 seconds a question.</p>
-      <h3>Units</h3><div class="seg" id="mu">${R.map(u => `<label><input type="checkbox" value="${u.n}" ${!n || +n === u.n ? 'checked' : ''}><span>Unit ${u.n} · ${esc(u.name)}</span></label>`).join('')}</div>
-      <h3>Questions</h3><div class="seg" id="mn">${[10, 25, 50, 100].map((k, i) => `<label><input type="radio" name="mn" value="${k}" ${i === 1 ? 'checked' : ''}><span>${k}</span></label>`).join('')}</div>
-      <h3>From</h3><div class="seg" id="ms"><label><input type="radio" name="ms" value="all" checked><span>All sources</span></label><label><input type="radio" name="ms" value="tn"><span>TNPSC only</span></label><label><input type="radio" name="ms" value="weak"><span>My wrong answers</span></label></div>
-      <div class="row" style="margin-top:14px"><button class="btn go" id="start">${ic('play')} Start</button></div></div>
-      ${P.mocks.length ? `<div class="card"><h3>Past mocks</h3>${P.mocks.slice(-8).reverse().map(m => `<div class="concept"><p>${new Date(m.d).toLocaleDateString('en-IN')} · Unit ${m.u} · ${m.n} Qs</p><b>${m.r}/${m.n}</b></div>`).join('')}</div>` : ''}`;
-    if (wantWeak) { wantWeak = 0; $$('#mu input').forEach(i => i.checked = true); $('#ms input[value=weak]').checked = true; }
+    setNav('exam'); await units(); const R = ready(); await Promise.all(R.map(u => unit(u.n)));
+    const wrong = R.reduce((a, u) => a + Object.keys(UD[u.n].Q).filter(id => P.a[id] && !P.a[id][0]).length, 0);
+    main.innerHTML = `${crumbs(['#exam', 'Exams'], [0, 'Make my own test'])}<h1>Make my own test</h1><div class="card"><p class="small muted" id="mki">Choose what you want to test. It opens in the same screen as the real computer test, with 54 seconds for each question.</p>${sayBtn('mki')}
+      <h3>Units</h3><div class="seg" id="mu">${R.map(u => `<label><input type="checkbox" value="${u.n}" ${!n || +n === u.n ? 'checked' : ''}><span>${u.n <= 10 ? u.n + ' · ' : ''}${esc(u.name)}</span></label>`).join('')}</div>${n ? '' : '<button class="btn sm" id="mnone" style="margin-top:8px">Clear all units</button>'}
+      <h3>Questions</h3>${TV.seg('mn', [[10, '10'], [25, '25'], [50, '50'], [100, '100']], 25)}
+      <h3>From</h3>${TV.seg('ms', [['all', 'All sources'], ['tn', 'TNPSC only'], ['weak', `My wrong answers (${wrong})`], ['new', 'Not tried yet']], wantWeak ? 'weak' : 'all')}
+      <h3>Type</h3>${TV.seg('mt', [['all', 'All'], ['th', 'Theory only'], ['nu', 'Sums only']], 'all')}
+      <h3>Clock</h3>${TV.seg('mc', [['1', 'With clock'], ['0', 'No clock']], 1)}
+      <div class="row" style="margin-top:16px"><button class="btn go big" id="start">${ic('play')} Start</button></div></div>`;
+    wantWeak = 0;
+    if ($('#mnone')) $('#mnone').onclick = () => $$('#mu input').forEach(i => { i.checked = false; });
     $('#start').onclick = () => {
-      const us = $$('#mu input:checked').map(i => +i.value), cnt = +$('#mn input:checked').value, src = $('#ms input:checked').value;
-      let pool = us.flatMap(u => Object.keys(UD[u].Q).map(id => [u, id]));
-      if (src === 'tn') pool = pool.filter(([u, id]) => UD[u].Q[id].ex === 'TNPSC');
-      if (src === 'weak') pool = pool.filter(([, id]) => P.a[id] && !P.a[id][0]);
-      if (!pool.length) return toast(src === 'weak' ? 'No wrong answers yet – well done!' : 'Pick at least one unit.');
-      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-      pool = pool.slice(0, cnt);
-      MK = { q: pool, a: Array(pool.length).fill(null), m: Array(pool.length).fill(false), i: 0, end: Date.now() + pool.length * 54e3, u: us.join('+') };
-      mockQ();
+      const us = $$('#mu input:checked').map(i => +i.value), cnt = +TV.pick('mn'), src = TV.pick('ms'), ty = TV.pick('mt');
+      if (!us.length) return toast('Choose at least one unit.');
+      let L = us.flatMap(u => Object.keys(UD[u].Q).map(id => [u, id]));
+      if (src === 'tn') L = L.filter(([u, id]) => UD[u].Q[id].ex === 'TNPSC');
+      if (src === 'weak') L = L.filter(([, id]) => P.a[id] && !P.a[id][0]);
+      if (src === 'new') L = L.filter(([, id]) => !P.a[id]);
+      if (ty !== 'all') L = L.filter(([u, id]) => (ty === 'nu') === !!UD[u].Q[id].num);
+      if (!L.length) return toast(src === 'weak' ? 'No wrong answers here yet. நல்லது!' : 'No question matches these choices.');
+      for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
+      L = L.slice(0, cnt); if (TV.running() && !confirm(`Your unfinished exam (${TV.running().name}) will be removed. Start this test?`)) return;
+      const nm = us.length === 1 ? UD[us[0]].name : us.length === R.length ? 'All units' : us.length + ' units';
+      TV.begin({ id: 'own', name: (src === 'weak' ? 'My wrong answers' : 'My test') + ' · ' + nm, q: L, min: L.length * 0.9, rule: localStorage.getItem('tn-rule') || 'cbt', ck: TV.pick('mc') === '1' });
     };
-  }
-  let tick = 0;
-  function mockQ() {
-    clearInterval(tick); const [u, id] = MK.q[MK.i], U = UD[u];
-    main.innerHTML = `<div class="timer"><span>Q ${MK.i + 1} / ${MK.q.length}</span><span id="tl"></span><button class="btn sm" id="sub">Submit</button></div>
-      <div class="mockq">${qCard(U, id, { noReveal: true })}</div>
-      <div class="row"><button class="btn sm" id="pv">‹ Previous</button><button class="btn sm" id="cl">Clear</button><button class="btn sm" id="mr">${MK.m[MK.i] ? ic('star', 1) + ' Marked' : ic('star') + ' Mark for review'}</button><button class="btn go" id="nx">Save &amp; Next ›</button></div>
-      <div class="card"><div class="pal">${MK.q.map((_, k) => `<button data-k="${k}" class="${MK.a[k] != null ? 'a' : ''} ${MK.m[k] ? 'r' : ''} ${k === MK.i ? 'c' : ''}">${k + 1}</button>`).join('')}</div><p class="tiny">Green = answered · Yellow = marked for review</p></div>`;
-    const card = $('.mockq .q'), btns = [...card.querySelectorAll('.opt')];
-    const paint = () => btns.forEach((b, k) => b.classList.toggle('sel', MK.a[MK.i] === k)); paint();
-    btns.forEach((b, k) => b.onclick = () => { MK.a[MK.i] = k; paint(); });
-    $('#cl').onclick = () => { MK.a[MK.i] = null; paint(); };
-    $('#mr').onclick = () => { MK.m[MK.i] = !MK.m[MK.i]; mockQ(); };
-    $('#pv').onclick = () => { if (MK.i) { MK.i--; mockQ(); } };
-    $('#nx').onclick = () => { if (MK.i < MK.q.length - 1) { MK.i++; mockQ(); } else toast('Last question – press Submit when ready.'); };
-    $$('.pal button').forEach(b => b.onclick = () => { MK.i = +b.dataset.k; mockQ(); });
-    $('#sub').onclick = () => { const left = MK.a.filter(x => x == null).length; if (!left || confirm(`${left} question(s) not answered. Submit anyway?`)) mockEnd(); };
-    const t = () => { const s = Math.max(0, Math.round((MK.end - Date.now()) / 1000)); const el = $('#tl'); if (el) el.innerHTML = `${ic('timer')} ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (!s) mockEnd(); };
-    t(); tick = setInterval(t, 1000); scrollTo(0, 0);
-  }
-  function mockEnd() {
-    clearInterval(tick); MK.done = true;
-    let r = 0; const by = {};
-    MK.q.forEach(([u, id], k) => { const q = UD[u].Q[id], ok = MK.a[k] != null && right(q, MK.a[k]); if (ok) r++; if (MK.a[k] != null) P.a[id] = [ok ? 1 : 0, MK.a[k], Date.now()]; const s = EXN[q.ex][1]; by[s] ||= [0, 0]; by[s][1]++; if (ok) by[s][0]++; });
-    P.mocks.push({ d: Date.now(), n: MK.q.length, r, u: MK.u }); save();
-    main.innerHTML = `<div class="card" style="text-align:center"><div class="tiny">Your score</div><div class="score">${r} / ${MK.q.length}</div><div class="muted">${(r * 1.5).toFixed(1)} marks of ${MK.q.length * 1.5} · ${Math.round(r / MK.q.length * 100)}%</div>
-      <div class="row" style="justify-content:center;margin-top:8px">${Object.entries(by).map(([s, [a, b]]) => `<span class="chip">${esc(s)} ${a}/${b}</span>`).join('')}</div>
-      <div class="row" style="justify-content:center;margin-top:12px"><a class="btn go" href="#mock" id="again">New mock</a></div></div><div class="card"><h3>${ic('chart-column')} Topic-wise result (weakest first)</h3><p class="tiny">Red = below 50% · Orange = below 70%. Tap a topic to read it again.</p>${weakHtml(MK.q.map(([u, id], k) => [u, id, MK.a[k] != null && right(UD[u].Q[id], MK.a[k])]))}</div><h2>Review</h2>` +
-      MK.q.map(([u, id], k) => `<div class="tiny">Q${k + 1} · ${MK.a[k] == null ? 'not answered' : right(UD[u].Q[id], MK.a[k]) ? '✔ right' : '✗ wrong'}</div>` + qCard(UD[u], id, { noReveal: true })).join('');
-    $$('.q').forEach((c, k) => reveal(c, MK.a[k]));
-    $('#again').onclick = () => { MK = null; };
-    scrollTo(0, 0);
   }
 
   async function vMe() {
@@ -501,15 +507,16 @@
     const ut = ready().map(u => { const A = all.filter(x => x[0] === u.n), r = A.filter(x => x[2]).length; return [UD[u.n], A.length, r]; }).filter(x => x[1]);
     const wrong = all.filter(x => !x[2]).length;
     main.innerHTML = `<h1>My progress</h1><p class="small muted">Saved on this phone only.</p>
-      ${ut.length ? `<div class="card"><h3>${ic('chart-column')} Unit-wise result</h3>${ut.sort((a, b) => a[2] / a[1] - b[2] / b[1]).map(([U, a, r]) => { const p = Math.round(r / a * 100), c = p < 50 ? 'var(--bad)' : p < 70 ? 'var(--acc)' : 'var(--ok)'; return `<a class="item" href="#u${U.n}" style="--u:${U.col}"><span class="n">${U.n}</span><span class="t"><b>${esc(U.name)}</b><span class="tiny"><b style="color:${c}">${r}/${a} right (${p}%)</b>${p < 50 ? ' · ' + ic('triangle-alert') + ' weak' : ''}</span><div class="bar"><i style="width:${p}%;background:${c}"></i></div></span>›</a>`; }).join('')}</div>` : '<div class="card"><p>Answer some questions or take a mock – your weak topics will show here.</p></div>'}
+      ${TV.results().length ? `<h2>My exams</h2>${TV.results().slice(0, 5).map(TV.resRow).join('')}` : ''}
+      ${ut.length ? `<div class="card"><h3>${ic('chart-column')} Unit-wise result</h3>${ut.sort((a, b) => a[2] / a[1] - b[2] / b[1]).map(([U, a, r]) => { const p = Math.round(r / a * 100), c = p < 50 ? 'var(--bad)' : p < 70 ? 'var(--acc)' : 'var(--ok)'; return `<a class="item" href="#u${U.n}" style="--u:${U.col}"><span class="n">${U.n}</span><span class="t"><b>${esc(U.name)}</b><span class="tiny"><b style="color:${c}">${r}/${a} right (${p}%)</b>${p < 50 ? ' · ' + ic('triangle-alert') + ' weak' : ''}</span><div class="bar"><i style="width:${p}%;background:${c}"></i></div></span>›</a>`; }).join('')}</div>` : '<div class="card"><p>Answer some questions or take an exam – your weak topics will show here.</p></div>'}
       ${weak.length ? `<div class="card"><h3>${ic('triangle-alert')} Where I am weak – revise these first</h3><p class="tiny">Topics below 70% right, weakest first. Tap to read again.</p>${weakHtml(all.filter(([u, id]) => weak.some(([U, it]) => U.n === u && itemOfQ(U, id) === it)))}
-        ${wrong ? `<div class="row" style="margin-top:8px"><a class="btn go" href="#mock" id="redo">${ic('repeat')} Mock on my ${wrong} wrong answers</a></div>` : ''}</div>` : ''}
+        ${wrong ? `<div class="row" style="margin-top:8px"><a class="btn go" href="#mock" id="redo">${ic('repeat')} Test my ${wrong} wrong answers</a></div>` : ''}</div>` : ''}
       <div class="card"><h3>Every syllabus item</h3>${rows.map(([U, it, a, r, t]) => `<a class="item" href="#u${U.n}-${it.id}" style="--u:${U.col}"><span class="n">${it.id.toUpperCase()}</span><span class="t"><b>${esc(it.title)}</b><span class="tiny">${a}/${t} tried${a ? ` · ${Math.round(r / a * 100)}% right` : ''}</span><div class="bar"><i style="width:${t ? a / t * 100 : 0}%;background:${U.col}"></i></div></span></a>`).join('')}</div>
       <div class="card"><h3>Read-aloud speed</h3><input type="range" min="0.7" max="1.3" step="0.05" value="${localStorage.getItem('tn-rate') || 0.95}" id="rate" style="width:100%"></div>
       <div class="row"><button class="btn sm" id="reset">Reset my progress</button></div>`;
-    if ($('#redo')) $('#redo').onclick = () => { MK = null; wantWeak = 1; };
+    if ($('#redo')) $('#redo').onclick = () => { wantWeak = 1; };
     $('#rate').onchange = e => localStorage.setItem('tn-rate', e.target.value);
-    $('#reset').onclick = () => { if (confirm('Clear all your answers and mock history on this phone?')) { localStorage.removeItem('tn-p'); location.reload(); } };
+    $('#reset').onclick = () => { if (confirm('Clear all your answers and exam results on this phone?')) { ['tn-p', 'tn-exams', 'tn-exam'].forEach(k => localStorage.removeItem(k)); location.reload(); } };
   }
 
   /* ---------- memory mind maps (#tricks, #tricks-5): one light image per formula family; data/maps.json + img/maps/*.svg from tools/tnpsc/mind_maps.py ---------- */
@@ -539,10 +546,6 @@
       <details class="mc-q"><summary><b>Quick check:</b> ${esc(c.q)} <span class="tiny">(tap for answer)</span></summary><div class="mc-a">${esc(c.a)} <span class="tiny">· checked by calculation</span></div></details>
       <div class="row"><button class="say" data-ta="1" data-sayta="${c.id}-r">${ic('volume-2')} தமிழில் கேள்</button><a class="btn sm" href="#u${c.u}-${c.it}-read">${ic('book-open')} Read the topic</a></div></div>`;
   }
-  function tricksCard() {
-    const n = Object.keys(MCK).length;
-    return `<a class="unit" href="#tricks" style="--c:#f97316;display:block;margin:12px 0"><div class="k">${ic('lightbulb')} Formula mind maps · ${n} marked "தெரியும்"</div><h3>One picture per formula family</h3><div class="small muted">Parent formula on top, every derived formula below, step on each arrow, cross-question box · EEE core first, then Aptitude and GS</div></a>`;
-  }
   async function vTricks(n) {
     setNav('home'); const D = await mtGet(); n = n && D.units.some(u => u.n === n) ? n : D.units[0].n;
     const U = D.units.find(u => u.n === n), C = D.maps.filter(c => c.u === n), k = C.filter(c => MCK[c.id]).length;
@@ -563,10 +566,6 @@
   let PY = null; const py = async () => PY ||= await get('data/pyramid-classes.json');
   const PYR = JSON.parse(localStorage.getItem('tn-pyr') || '{}'); const pySave = () => localStorage.setItem('tn-pyr', JSON.stringify(PYR));
   const pyDate = s => new Date(s + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-  function classesCard() {
-    const n = PY ? PY.eee.reduce((a, c) => a + c.classes.length, 0) : 26, r = Object.keys(PYR).length;
-    return `<a class="unit" href="#classes" style="--c:#ea580c;display:block;margin:12px 0"><div class="k">${ic('play')} Pyramid coaching classes · ${r}/${n} revised</div><h3>EEE class list with your notes</h3><div class="small muted">Machines, ADE, Circuits, Aptitude · GS courses and their notes PDFs</div></a>`;
-  }
   async function vClasses() {
     setNav('home'); const D = await py();
     const row = (c, k) => { const on = !!PYR[k];
@@ -588,7 +587,10 @@
   }
 
   /* ---------- router ---------- */
+  // exams.js gets the helpers it needs from here
+  const TV = window.TN_VIEWS({ $, $$, main, esc, get, toast, ic, sayBtn, units, unit, UD, itemOf, itemOfQ, qCard, qBody, optHtml, reveal, restore, right, scoreBar, setNav, crumbs, P, save });
   async function route() {
+    TV.leave();
     speechSynthesis && speechSynthesis.cancel();
     const h = location.hash.slice(1) || 'home';
     try {
@@ -599,8 +601,14 @@
       if ((m = h.match(/^u(\d+)-([a-z]\d)(?:-(warm|read|tn|prac))?$/))) return await vItem(+m[1], m[2], m[3]);
       if ((m = h.match(/^tnq(?:-(\d+))?(?:-(tn|tneb|gate|ese))?$/))) return await vTnq(m[1], m[2]);
       if ((m = h.match(/^mock(?:-(\d+))?$/))) return await vMock(m[1]);
+      if ((m = h.match(/^exam(?:-(\w+))?$/))) return await (m[1] ? TV.vStart(m[1]) : TV.vExam());
+      if (h === 'run') return await TV.vRun();
+      if ((m = h.match(/^result-(\d+)$/))) return await TV.vResult(+m[1]);
+      if ((m = h.match(/^pyq(?:-(\w+?)(?:-(\d+))?)?$/))) return await TV.vPyq(m[1], m[2] && +m[2]);
+      if ((m = h.match(/^ask(?:-(\d+))?$/))) return await (m[1] ? TV.vIdea(+m[1]) : TV.vAsk());
+      if ((m = h.match(/^strat(?:-(\d+))?$/))) return await (m[1] ? TV.vStratUnit(+m[1]) : TV.vStrat());
       if (h === 'notes') return vNotes();
-      if (h === 'classes') return await vClasses();
+      if (h === 'classes' || h === 'class') return await vClasses();
       if (h === 'plan') return await vPlan();
       if ((m = h.match(/^tricks(?:-(\d+))?$/))) return await vTricks(m[1] && +m[1]);
       if ((m = h.match(/^weight(?:-(\d+))?$/))) return await vWeight(m[1] && +m[1]);
